@@ -522,19 +522,19 @@ export const getPlayerTrueSkill = (
   return playerRatings.get(playerId);
 };
 
-// Get TrueSkill μ value for a specific player, with fallback to default
-export const getPlayerMu = (playerId: string): number => {
-  const playerSkill = playerRatings.get(playerId);
-  return playerSkill ? playerSkill.mu : TRUESKILL_CONSTANTS.DEFAULT_MU;
-};
-
 // Update players with their TrueSkill μ values
 export const updatePlayersWithTrueSkill = (players: Player[]): Player[] => {
   return players.map((player) => {
     const playerTrueSkill = playerRatings.get(player._id);
+
+    // If player has no matches, calculate mu based on their rating
+    const mu = playerTrueSkill
+      ? playerTrueSkill.mu
+      : ratingToMu(player.average);
+
     return {
       ...player,
-      mu: getPlayerMu(player._id),
+      mu,
       sigma: playerTrueSkill?.sigma,
       conservativeRating: playerTrueSkill?.conservativeRating,
     };
@@ -544,7 +544,10 @@ export const updatePlayersWithTrueSkill = (players: Player[]): Player[] => {
 // Calculate enhanced average with TrueSkill bonus
 export const calculateEnhancedAverage = (player: Player): number => {
   const baseAverage = player.average;
-  const mu = player.mu || TRUESKILL_CONSTANTS.DEFAULT_MU;
+
+  // If player has no matches (no mu value), calculate TrueSkill based on their rating
+  const mu = player.mu || ratingToMu(baseAverage);
+
   const muBonus =
     (mu - TRUESKILL_CONSTANTS.MU_BASELINE) /
     TRUESKILL_CONSTANTS.MU_BONUS_DIVISOR;
