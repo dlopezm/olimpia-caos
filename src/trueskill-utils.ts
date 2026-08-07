@@ -13,11 +13,156 @@ export interface PlayerTrueSkill {
 
 // Convert 1-5 rating to TrueSkill μ value
 export const ratingToMu = (rating: number): number => {
-  // Map 1-5 to TrueSkill range 15-35
+  // Map 1-5 to TrueSkill range 10-40
   // This gives room for improvement/decline while staying in reasonable bounds
   return (
-    TRUESKILL_CONSTANTS.MIN_MU + (rating - TRUESKILL_CONSTANTS.MIN_RATING) * 5
-  ); // 1→15, 2→20, 3→25, 4→30, 5→35
+    TRUESKILL_CONSTANTS.MIN_MU +
+    (rating - TRUESKILL_CONSTANTS.MIN_RATING) *
+      TRUESKILL_CONSTANTS.MU_PER_RATING
+  ); // 1→10, 2→17.5, 3→25, 4→32.5, 5→40
+};
+
+const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
+
+// Weight a match's rating update by its margin of victory.
+// A 3-goal win is the reference; bigger wins teach more, close games less.
+export const getMarginWeight = (goalDifference: number): number => {
+  if (goalDifference <= 0) return TRUESKILL_CONSTANTS.MARGIN_DRAW_WEIGHT;
+  const weight =
+    1 +
+    (goalDifference - TRUESKILL_CONSTANTS.MARGIN_REFERENCE_GOALS) *
+      TRUESKILL_CONSTANTS.MARGIN_PER_GOAL;
+  return Math.min(
+    TRUESKILL_CONSTANTS.MARGIN_MAX_WEIGHT,
+    Math.max(TRUESKILL_CONSTANTS.MARGIN_MIN_WEIGHT, weight),
+  );
+};
+
+// Weight a match's rating update by its age: 0.92^years, so a match loses
+// 8% of its influence per year. Recent form counts for more.
+export const getRecencyWeight = (
+  matchDate: string,
+  reference: number,
+): number => {
+  const ageYears = (reference - new Date(matchDate).getTime()) / MS_PER_YEAR;
+  if (!Number.isFinite(ageYears) || ageYears <= 0) return 1;
+  return Math.pow(TRUESKILL_CONSTANTS.RECENCY_YEARLY_RETENTION, ageYears);
+};
+
+// Recency is measured from the most recent match rather than from today, so a
+// break in play does not decay everyone's history, and ratings stay stable
+// between matches. Always derived from the full match list, so viewing a single
+// past match does not change how earlier matches are weighted.
+export const getRecencyReference = (matches: MatchResult[]): number => {
+  let latest = 0;
+  matches.forEach((match) => {
+    const time = new Date(match.date).getTime();
+    if (Number.isFinite(time) && time > latest) latest = time;
+  });
+  return latest;
+};
+
+// A 1-0 / 0-1 score is a placeholder meaning "we only know who won", not a
+// real one-goal win: these are five-a-side matches averaging ~17 goals.
+const isSignOnlyScore = (localScore: number, awayScore: number): boolean =>
+  (localScore === 1 && awayScore === 0) ||
+  (localScore === 0 && awayScore === 1);
+
+// Goal difference to weight a match by. Matches with no score, and matches
+// recorded as 1-0 / 0-1, are treated as an average win rather than a narrow one.
+export const getEffectiveGoalDifference = (match: MatchResult): number => {
+  const { localScore, awayScore } = match;
+  if (localScore === undefined || awayScore === undefined) {
+    return TRUESKILL_CONSTANTS.MARGIN_UNKNOWN_GOALS;
+  }
+  if (isSignOnlyScore(localScore, awayScore)) {
+    return TRUESKILL_CONSTANTS.MARGIN_UNKNOWN_GOALS;
+  }
+  return Math.abs(localScore - awayScore);
+};
+
+// Combined update weight for a match.
+const getMatchWeight = (match: MatchResult, reference: number): number =>
+  getMarginWeight(getEffectiveGoalDifference(match)) *
+  getRecencyWeight(match.date, reference);
+
+// Ranks for ts.rate(): [0, 0] draw, [0, 1] local wins, [1, 0] away wins.
+const getRanks = (result: MatchResult["result"]): number[] => {
+  if (result === "draw") return [0, 0];
+  return result === "white" ? [0, 1] : [1, 0];
+};
+
+// Apply one match to the given ratings, blending each player's update by the
+// match weight: μ' = μ + w * (μ_new - μ). Guests keep their ratings unchanged.
+// Mutates the PlayerTrueSkill objects in `localTeam` / `awayTeam`.
+const applyMatch = (
+  match: MatchResult,
+  localTeam: PlayerTrueSkill[],
+  awayTeam: PlayerTrueSkill[],
+  now: number,
+) => {
+  const localRatings = localTeam.map((p) => ts.createRating(p.mu, p.sigma));
+  const awayRatings = awayTeam.map((p) => ts.createRating(p.mu, p.sigma));
+
+  const newRatings = ts.rate(
+    [localRatings, awayRatings],
+    getRanks(match.result),
+  );
+  const weight = getMatchWeight(match, now);
+
+  const update = (
+    team: PlayerTrueSkill[],
+    updated: Rating[],
+    players: MatchPlayer[],
+  ) => {
+    team.forEach((player, index) => {
+      if (players[index]?.isGuest) return; // Guests keep their original ratings
+      const next = updated[index];
+      player.mu += weight * (next.mu - player.mu);
+      player.sigma += weight * (next.sigma - player.sigma);
+      player.conservativeRating = player.mu - 3 * player.sigma;
+    });
+  };
+
+  update(localTeam, newRatings[0], match.localTeam);
+  update(awayTeam, newRatings[1], match.awayTeam);
+};
+
+// Sort matches oldest first so they can be processed chronologically.
+const sortByDateAscending = (matches: MatchResult[]): MatchResult[] =>
+  [...matches].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  );
+
+// Seed a player's rating from their 1-5 average, into an arbitrary ratings map.
+// Used by the "up to match" / "including match" calculations, which build their
+// own temporary maps rather than mutating the module-level one.
+const getOrInitializePlayer = (
+  ratings: Map<string, PlayerTrueSkill>,
+  player: MatchPlayer,
+): PlayerTrueSkill => {
+  const existing = ratings.get(player._id);
+  if (existing) return existing;
+
+  const defaults = ts.createRating();
+  const mu =
+    player.average !== undefined ? ratingToMu(player.average) : defaults.mu;
+  const baseSigma =
+    player.average !== undefined
+      ? TRUESKILL_CONSTANTS.DEFAULT_SIGMA
+      : defaults.sigma;
+  // Guest players have 2x the uncertainty
+  const sigma = player.isGuest ? baseSigma * 2 : baseSigma;
+
+  const playerSkill: PlayerTrueSkill = {
+    playerId: player._id,
+    playerName: player.name,
+    mu,
+    sigma,
+    conservativeRating: mu - 3 * sigma,
+  };
+  ratings.set(player._id, playerSkill);
+  return playerSkill;
 };
 
 // Initialize TrueSkill with default parameters
@@ -82,108 +227,6 @@ const getPlayerRating = (
   return playerRatings.get(playerId)!;
 };
 
-// Convert match result to TrueSkill format
-const convertMatchToTrueSkill = (match: MatchResult) => {
-  const localTeam = match.localTeam.map((p) =>
-    getPlayerRating(p._id, p.name, p.average, p.isGuest),
-  );
-  const awayTeam = match.awayTeam.map((p) =>
-    getPlayerRating(p._id, p.name, p.average, p.isGuest),
-  );
-
-  // Convert to TrueSkill format using ts-trueskill Rating objects
-  const localRatings = localTeam.map((p) => ts.createRating(p.mu, p.sigma));
-  const awayRatings = awayTeam.map((p) => ts.createRating(p.mu, p.sigma));
-
-  // Determine result based on match outcome
-
-  // Calculate scores with proper operator precedence
-  let localScore: number;
-  let awayScore: number;
-
-  if (match.localScore !== undefined && match.awayScore !== undefined) {
-    // Use actual scores when available
-    localScore = match.localScore;
-    awayScore = match.awayScore;
-  } else {
-    // Use default scores based on result
-    switch (match.result) {
-      case "white":
-        localScore = 1;
-        awayScore = 0;
-        break;
-      case "dark":
-        localScore = 0;
-        awayScore = 1;
-        break;
-      case "draw":
-        localScore = 1;
-        awayScore = 1;
-        break;
-      default:
-        throw new Error(`Unknown match result: ${match.result}`);
-    }
-  }
-
-  const result = [localScore, awayScore];
-
-  // For TrueSkill, we need to pass ranks to indicate the result
-  // teams: [localRatings, awayRatings] - so local is index 0, away is index 1
-  // ranks: [0, 0] for draw, [0, 1] for second team wins, [1, 0] for first team wins
-  let ranks: number[];
-  if (match.result === "draw") {
-    ranks = [0, 0]; // Draw
-  } else if (match.result === "white") {
-    ranks = [0, 1]; // Local team (index 0) wins
-  } else {
-    ranks = [1, 0]; // Away team (index 1) wins
-  }
-
-  return {
-    teams: [localRatings, awayRatings],
-    result,
-    ranks,
-    localTeam,
-    awayTeam,
-  };
-};
-
-// Update player ratings after a match
-const updatePlayerRatings = (
-  localTeam: PlayerTrueSkill[],
-  awayTeam: PlayerTrueSkill[],
-  newLocalRatings: Rating[],
-  newAwayRatings: Rating[],
-  localPlayers: MatchPlayer[],
-  awayPlayers: MatchPlayer[],
-) => {
-  // Update local team ratings (skip guest players)
-  localTeam.forEach((player, index) => {
-    const isGuest = localPlayers[index]?.isGuest || false;
-    if (!isGuest) {
-      const newRating = newLocalRatings[index];
-      player.mu = newRating.mu;
-      player.sigma = newRating.sigma;
-      player.conservativeRating = newRating.mu - 3 * newRating.sigma;
-      playerRatings.set(player.playerId, player);
-    }
-    // Guest players keep their original ratings unchanged
-  });
-
-  // Update away team ratings (skip guest players)
-  awayTeam.forEach((player, index) => {
-    const isGuest = awayPlayers[index]?.isGuest || false;
-    if (!isGuest) {
-      const newRating = newAwayRatings[index];
-      player.mu = newRating.mu;
-      player.sigma = newRating.sigma;
-      player.conservativeRating = newRating.mu - 3 * newRating.sigma;
-      playerRatings.set(player.playerId, player);
-    }
-    // Guest players keep their original ratings unchanged
-  });
-};
-
 // Process all matches and calculate TrueSkill ratings
 export const calculateTrueSkillRatings = (
   matches: MatchResult[],
@@ -191,26 +234,18 @@ export const calculateTrueSkillRatings = (
   // Clear previous ratings
   playerRatings.clear();
 
-  // Sort matches by date (oldest first) to process chronologically
-  const sortedMatches = [...matches].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+  // Weight matches relative to the latest one, so older results count for less
+  const reference = getRecencyReference(matches);
 
-  sortedMatches.forEach((match) => {
-    const matchData = convertMatchToTrueSkill(match);
-
-    // Calculate new ratings using ranks from matchData
-    const newRatings = ts.rate(matchData.teams, matchData.ranks);
-
-    // Update player ratings
-    updatePlayerRatings(
-      matchData.localTeam,
-      matchData.awayTeam,
-      newRatings[0],
-      newRatings[1],
-      match.localTeam,
-      match.awayTeam,
+  sortByDateAscending(matches).forEach((match) => {
+    const localTeam = match.localTeam.map((p) =>
+      getPlayerRating(p._id, p.name, p.average, p.isGuest),
     );
+    const awayTeam = match.awayTeam.map((p) =>
+      getPlayerRating(p._id, p.name, p.average, p.isGuest),
+    );
+
+    applyMatch(match, localTeam, awayTeam, reference);
 
     // Store snapshot of all players' TrueSkill stats at this point in time
     const snapshot: {
@@ -293,10 +328,7 @@ export const calculateTrueSkillRatingsUpToMatch = (
   // Clear ratings
   const tempRatings = new Map<string, PlayerTrueSkill>();
 
-  // Sort matches by date (oldest first) to process chronologically
-  const sortedMatches = [...matches].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+  const sortedMatches = sortByDateAscending(matches);
 
   // Find the index of the target match
   const targetIndex = sortedMatches.findIndex(
@@ -306,95 +338,19 @@ export const calculateTrueSkillRatingsUpToMatch = (
     throw new Error(`Match with ID ${targetMatchId} not found`);
   }
 
+  // Weight matches relative to the latest one, so older results count for less
+  const reference = getRecencyReference(matches);
+
   // Process only matches before the target match
-  const matchesBeforeTarget = sortedMatches.slice(0, targetIndex);
-
-  matchesBeforeTarget.forEach((match) => {
-    // Get or initialize player ratings for this temporary calculation
-    const getOrInitializeTempPlayer = (
-      playerId: string,
-      playerName: string,
-      initialRating?: number,
-      isGuest: boolean = false,
-    ): PlayerTrueSkill => {
-      if (!tempRatings.has(playerId)) {
-        let mu: number;
-        let sigma: number;
-
-        if (initialRating !== undefined) {
-          mu = ratingToMu(initialRating);
-          // Guest players have 2x the uncertainty
-          sigma = isGuest
-            ? TRUESKILL_CONSTANTS.DEFAULT_SIGMA * 2
-            : TRUESKILL_CONSTANTS.DEFAULT_SIGMA;
-        } else {
-          const rating = ts.createRating();
-          mu = rating.mu;
-          // Guest players have 2x the uncertainty
-          sigma = isGuest ? rating.sigma * 2 : rating.sigma;
-        }
-
-        const playerSkill: PlayerTrueSkill = {
-          playerId,
-          playerName,
-          mu,
-          sigma,
-          conservativeRating: mu - 3 * sigma,
-        };
-
-        tempRatings.set(playerId, playerSkill);
-      }
-      return tempRatings.get(playerId)!;
-    };
-
+  sortedMatches.slice(0, targetIndex).forEach((match) => {
     const localTeam = match.localTeam.map((p) =>
-      getOrInitializeTempPlayer(p._id, p.name, p.average, p.isGuest),
+      getOrInitializePlayer(tempRatings, p),
     );
     const awayTeam = match.awayTeam.map((p) =>
-      getOrInitializeTempPlayer(p._id, p.name, p.average, p.isGuest),
+      getOrInitializePlayer(tempRatings, p),
     );
 
-    // Convert to TrueSkill format
-    const localRatings = localTeam.map((p) => ts.createRating(p.mu, p.sigma));
-    const awayRatings = awayTeam.map((p) => ts.createRating(p.mu, p.sigma));
-
-    // Determine ranks
-    let ranks: number[];
-    if (match.result === "draw") {
-      ranks = [0, 0];
-    } else if (match.result === "white") {
-      ranks = [0, 1];
-    } else {
-      ranks = [1, 0];
-    }
-
-    // Calculate new ratings
-    const newRatings = ts.rate([localRatings, awayRatings], ranks);
-
-    // Update temporary ratings (skip guest players)
-    localTeam.forEach((player, index) => {
-      const isGuest = match.localTeam[index]?.isGuest || false;
-      if (!isGuest) {
-        const newRating = newRatings[0][index];
-        player.mu = newRating.mu;
-        player.sigma = newRating.sigma;
-        player.conservativeRating = newRating.mu - 3 * newRating.sigma;
-        tempRatings.set(player.playerId, player);
-      }
-      // Guest players keep their original ratings unchanged
-    });
-
-    awayTeam.forEach((player, index) => {
-      const isGuest = match.awayTeam[index]?.isGuest || false;
-      if (!isGuest) {
-        const newRating = newRatings[1][index];
-        player.mu = newRating.mu;
-        player.sigma = newRating.sigma;
-        player.conservativeRating = newRating.mu - 3 * newRating.sigma;
-        tempRatings.set(player.playerId, player);
-      }
-      // Guest players keep their original ratings unchanged
-    });
+    applyMatch(match, localTeam, awayTeam, reference);
   });
 
   return tempRatings;
@@ -417,100 +373,22 @@ export const calculateTrueSkillRatingsIncludingMatch = (
     throw new Error(`Match with ID ${targetMatchId} not found`);
   }
 
+  // Copy the "before" ratings so callers can still compare against them:
+  // applyMatch mutates the PlayerTrueSkill objects it is handed.
+  const afterRatings = new Map<string, PlayerTrueSkill>();
+  ratingsBeforeMatch.forEach((rating, playerId) => {
+    afterRatings.set(playerId, { ...rating });
+  });
+
   // Apply the target match to get after ratings
-  const localTeam = targetMatch.localTeam.map((p) => {
-    const existingRating = ratingsBeforeMatch.get(p._id);
-    if (existingRating) {
-      return existingRating;
-    }
+  const localTeam = targetMatch.localTeam.map((p) =>
+    getOrInitializePlayer(afterRatings, p),
+  );
+  const awayTeam = targetMatch.awayTeam.map((p) =>
+    getOrInitializePlayer(afterRatings, p),
+  );
 
-    // Initialize if not found
-    const mu = ratingToMu(p.average || TRUESKILL_CONSTANTS.DEFAULT_MU / 5);
-    const sigma = TRUESKILL_CONSTANTS.DEFAULT_SIGMA;
-    const playerSkill: PlayerTrueSkill = {
-      playerId: p._id,
-      playerName: p.name,
-      mu,
-      sigma,
-      conservativeRating: mu - 3 * sigma,
-    };
-    ratingsBeforeMatch.set(p._id, playerSkill);
-    return playerSkill;
-  });
-
-  const awayTeam = targetMatch.awayTeam.map((p) => {
-    const existingRating = ratingsBeforeMatch.get(p._id);
-    if (existingRating) {
-      return existingRating;
-    }
-
-    // Initialize if not found
-    const mu = ratingToMu(p.average || TRUESKILL_CONSTANTS.DEFAULT_MU / 5);
-    const sigma = TRUESKILL_CONSTANTS.DEFAULT_SIGMA;
-    const playerSkill: PlayerTrueSkill = {
-      playerId: p._id,
-      playerName: p.name,
-      mu,
-      sigma,
-      conservativeRating: mu - 3 * sigma,
-    };
-    ratingsBeforeMatch.set(p._id, playerSkill);
-    return playerSkill;
-  });
-
-  // Convert to TrueSkill format
-  const localRatings = localTeam.map((p) => ts.createRating(p.mu, p.sigma));
-  const awayRatings = awayTeam.map((p) => ts.createRating(p.mu, p.sigma));
-
-  // Determine ranks
-  let ranks: number[];
-  if (targetMatch.result === "draw") {
-    ranks = [0, 0];
-  } else if (targetMatch.result === "white") {
-    ranks = [0, 1];
-  } else {
-    ranks = [1, 0];
-  }
-
-  // Calculate new ratings
-  const newRatings = ts.rate([localRatings, awayRatings], ranks);
-
-  // Update ratings with the match results
-  const afterRatings = new Map(ratingsBeforeMatch);
-
-  localTeam.forEach((player, index) => {
-    const isGuest = targetMatch.localTeam[index]?.isGuest || false;
-    if (!isGuest) {
-      const newRating = newRatings[0][index];
-      const updatedPlayer: PlayerTrueSkill = {
-        ...player,
-        mu: newRating.mu,
-        sigma: newRating.sigma,
-        conservativeRating: newRating.mu - 3 * newRating.sigma,
-      };
-      afterRatings.set(player.playerId, updatedPlayer);
-    } else {
-      // Guest players keep their original ratings unchanged
-      afterRatings.set(player.playerId, player);
-    }
-  });
-
-  awayTeam.forEach((player, index) => {
-    const isGuest = targetMatch.awayTeam[index]?.isGuest || false;
-    if (!isGuest) {
-      const newRating = newRatings[1][index];
-      const updatedPlayer: PlayerTrueSkill = {
-        ...player,
-        mu: newRating.mu,
-        sigma: newRating.sigma,
-        conservativeRating: newRating.mu - 3 * newRating.sigma,
-      };
-      afterRatings.set(player.playerId, updatedPlayer);
-    } else {
-      // Guest players keep their original ratings unchanged
-      afterRatings.set(player.playerId, player);
-    }
-  });
+  applyMatch(targetMatch, localTeam, awayTeam, getRecencyReference(matches));
 
   return afterRatings;
 };
