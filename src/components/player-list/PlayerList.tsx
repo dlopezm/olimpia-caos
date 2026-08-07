@@ -1,51 +1,86 @@
+import { useMemo, useState } from "react";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import { TRUESKILL_CONSTANTS } from "../../constants";
 import { MatchResultWithId } from "../../match-stats-utils";
 import { useData } from "../../stores/DataStore";
 import { ClickableMatchResult } from "../../utils/match-result-utils";
+import { OUTCOME_LETTER } from "../../utils/team-labels";
+import {
+  getOutcomeClass,
+  getStatHeat,
+  STAT_HEAT_INK,
+} from "../../utils/stat-colors";
+import { useIsDesktop } from "../../utils/use-media-query";
+import { Player } from "../../data/players";
 import "./PlayerList.css";
 
-const getBackgroundColor = (value: number): string => {
-  if (value >= 4.25) return "#e0f2f1";
-  if (value >= 3.75) return "#e8f5e9";
-  if (value >= 3) return "#fffde7";
-  if (value >= 2.25) return "#fff3e0";
-  return "#ffebee";
-};
+/** Sort options offered by the mobile list. */
+type SortKey = "enhancedAverage" | "mu" | "winRate" | "totalMatches";
+
+const SORT_OPTIONS: Array<{ key: SortKey; label: string; long: string }> = [
+  { key: "enhancedAverage", label: "Mitjana+TS", long: "Mitjana + TS" },
+  { key: "mu", label: "TrueSkill", long: "TrueSkill" },
+  { key: "winRate", label: "% Vict.", long: "% de victòries" },
+  { key: "totalMatches", label: "Partits", long: "partits jugats" },
+];
+
+type ListedPlayer = Player & { totalMatches: number };
 
 const renderStatCell = (value: number, decimals = 2) => (
   <div
-    style={{
-      backgroundColor: getBackgroundColor(value),
-      width: "100%",
-      height: "100%",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}
+    className="stat-cell heat"
+    style={{ backgroundColor: getStatHeat(value), color: STAT_HEAT_INK }}
   >
     {value.toFixed(decimals)}
   </div>
 );
 
+const formatSortValue = (player: ListedPlayer, key: SortKey): string => {
+  if (key === "mu") {
+    return (player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU).toFixed(1);
+  }
+  if (key === "winRate") return `${(player.winRate ?? 0).toFixed(0)}%`;
+  if (key === "totalMatches") return String(player.totalMatches);
+  return (player.enhancedAverage ?? 0).toFixed(2);
+};
+
 export const PlayerList = () => {
   const { getNonGuestPlayers, loading, error } = useData();
-  const rawPlayers = getNonGuestPlayers();
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
+  const [sortKey, setSortKey] = useState<SortKey>("enhancedAverage");
+
+  const rawPlayers = getNonGuestPlayers();
 
   // Add totalMatches field to players for sorting
-  const players = rawPlayers.map((player) => ({
-    ...player,
-    totalMatches: player.matchStats?.totalMatches || 0,
-  }));
+  const players: ListedPlayer[] = useMemo(
+    () =>
+      rawPlayers.map((player) => ({
+        ...player,
+        totalMatches: player.matchStats?.totalMatches || 0,
+      })),
+    [rawPlayers],
+  );
+
+  const sortedPlayers = useMemo(() => {
+    const value = (player: ListedPlayer): number => {
+      if (sortKey === "mu") {
+        return player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU;
+      }
+      if (sortKey === "winRate") return player.winRate ?? 0;
+      if (sortKey === "totalMatches") return player.totalMatches;
+      return player.enhancedAverage ?? 0;
+    };
+    return [...players].sort((a, b) => value(b) - value(a));
+  }, [players, sortKey]);
 
   if (loading) {
-    return <div>Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
   const handlePlayerClick = (playerId: string) => {
@@ -56,68 +91,64 @@ export const PlayerList = () => {
     {
       field: "name",
       headerName: "Nom",
-      width: 200,
+      width: 180,
       renderCell: (params) => (
-        <span
-          style={{
-            color: "var(--color-text)",
-            cursor: "pointer",
-            textDecoration: "underline",
-            fontWeight: "500",
-          }}
+        <button
+          type="button"
+          className="player-name-link"
           onClick={() => handlePlayerClick(params.row._id)}
         >
           {params.value}
-        </span>
+        </button>
       ),
     },
     {
       field: "attack",
       headerName: "ATK",
       type: "number",
-      width: 120,
+      width: 90,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "defense",
       headerName: "DEF",
       type: "number",
-      width: 120,
+      width: 90,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "physical",
       headerName: "FIS",
       type: "number",
-      width: 120,
+      width: 90,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "vision",
       headerName: "VIS",
       type: "number",
-      width: 120,
+      width: 90,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "technique",
       headerName: "TEC",
       type: "number",
-      width: 120,
+      width: 90,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "average",
       headerName: "Mitjana",
       type: "number",
-      width: 150,
+      width: 110,
       renderCell: (params) => renderStatCell(params.value),
     },
     {
       field: "mu",
       headerName: "TrueSkill",
       type: "number",
-      width: 120,
+      width: 110,
       renderCell: (params) =>
         renderStatCell(params.value || TRUESKILL_CONSTANTS.DEFAULT_MU, 1),
     },
@@ -125,14 +156,14 @@ export const PlayerList = () => {
       field: "enhancedAverage",
       headerName: "Mitjana + TS",
       type: "number",
-      width: 150,
+      width: 130,
       renderCell: (params) => renderStatCell(params.value, 2),
     },
     {
       field: "winRate",
       headerName: "% victòries",
       type: "number",
-      width: 100,
+      width: 110,
       renderCell: (params) => (
         <div className="stat-cell">{params.value.toFixed(1)}%</div>
       ),
@@ -141,18 +172,16 @@ export const PlayerList = () => {
       field: "totalMatches",
       headerName: "Partits",
       type: "number",
-      width: 80,
+      width: 90,
       sortable: true,
       renderCell: (params) => (
-        <div className="stat-cell" style={{ fontWeight: "500" }}>
-          {params.value}
-        </div>
+        <div className="stat-cell strong">{params.value}</div>
       ),
     },
     {
       field: "last5Results",
       headerName: "5 últims",
-      width: 120,
+      width: 130,
       sortable: false,
       renderCell: (params) => {
         const stats = params.row.matchStats;
@@ -163,14 +192,7 @@ export const PlayerList = () => {
         const last5Results = stats.allResults?.slice(-5) || [];
 
         return (
-          <div
-            style={{
-              display: "flex",
-              gap: "2px",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+          <div className="stat-cell form-cell">
             {last5Results.map(
               (resultWithId: MatchResultWithId, index: number) => (
                 <ClickableMatchResult
@@ -189,7 +211,7 @@ export const PlayerList = () => {
     {
       field: "currentStreak",
       headerName: "Ratxa",
-      width: 80,
+      width: 90,
       sortComparator: (v1, v2) => {
         // Handle empty/zero values
         if (v1 === "0" || v1 === "-") return 1;
@@ -226,53 +248,116 @@ export const PlayerList = () => {
           return <div className="stat-cell">-</div>;
         }
 
-        // Parse the streak to get color
         const match = params.value.match(/^(\d+)([WDL])$/);
-        let color = "#666"; // default gray
-        if (match) {
-          const type = match[2];
-          color =
-            type === "W" ? "#4caf50" : type === "D" ? "#ff9800" : "#f44336";
-        }
+        const tone = match
+          ? match[2] === "W"
+            ? "win"
+            : match[2] === "D"
+              ? "draw"
+              : "loss"
+          : "muted";
 
-        return (
-          <div className="stat-cell" style={{ color, fontWeight: "bold" }}>
-            {params.value}
-          </div>
-        );
+        return <div className={`stat-cell streak ${tone}`}>{params.value}</div>;
       },
     },
   ];
 
+  const activeSort =
+    SORT_OPTIONS.find((option) => option.key === sortKey) ?? SORT_OPTIONS[0];
+
   return (
-    <div style={{ height: "100%", width: "100%", padding: 20 }}>
-      <DataGrid
-        rows={players}
-        columns={columns}
-        getRowId={(row) => row._id}
-        initialState={{
-          sorting: {
-            sortModel: [{ field: "enhancedAverage", sort: "desc" }],
-          },
-        }}
-        disableColumnFilter
-        disableDensitySelector
-        disableRowSelectionOnClick
-        autoHeight={false}
-        sx={{
-          height: "calc(100% - 50px)",
-          "& .MuiDataGrid-columnHeaders": {
-            backgroundColor: "#f4f4f4",
-            fontWeight: "bold",
-          },
-          "& .MuiDataGrid-cell": {
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "4px",
-          },
-        }}
-      />
+    <div className="page wide player-list-page">
+      <header className="page-header">
+        <h1>
+          Jugadors
+          <span className="subtitle">
+            {players.length} · ordenat per {activeSort.long}
+          </span>
+        </h1>
+      </header>
+
+      {isDesktop ? (
+        <div className="player-grid-wrap">
+          <DataGrid
+            rows={players}
+            columns={columns}
+            getRowId={(row) => row._id}
+            initialState={{
+              sorting: {
+                sortModel: [{ field: "enhancedAverage", sort: "desc" }],
+              },
+            }}
+            disableColumnFilter
+            disableDensitySelector
+            disableRowSelectionOnClick
+            autoHeight={false}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="oc-segmented" role="tablist" aria-label="Ordena per">
+            {SORT_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                role="tab"
+                className="oc-seg"
+                aria-selected={sortKey === option.key}
+                onClick={() => setSortKey(option.key)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <ol className="rank-list">
+            {sortedPlayers.map((player, index) => {
+              const last5 = player.matchStats?.allResults?.slice(-5) ?? [];
+              return (
+                <li key={player._id}>
+                  <button
+                    type="button"
+                    className={`rank-row ${index < 3 ? "top" : ""}`.trim()}
+                    onClick={() => handlePlayerClick(player._id)}
+                  >
+                    <span className="rank-n">{index + 1}</span>
+
+                    <span className="rank-main">
+                      <span className="rank-name">{player.name}</span>
+                      <span className="rank-sub">
+                        <span>
+                          {(player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU).toFixed(
+                            1,
+                          )}{" "}
+                          TS · {player.totalMatches} partits
+                        </span>
+                        {last5.length > 0 && (
+                          <span className="rank-form" aria-hidden="true">
+                            {last5.map((entry, i) => (
+                              <span
+                                key={i}
+                                className={`oc-pip small ${getOutcomeClass(
+                                  entry.result,
+                                )}`}
+                              >
+                                {OUTCOME_LETTER[entry.result]}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+
+                    <span className="rank-score">
+                      {formatSortValue(player, sortKey)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
     </div>
   );
 };

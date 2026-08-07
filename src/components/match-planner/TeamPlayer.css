@@ -1,78 +1,101 @@
 @import "/src/theme.css";
 
-.player-card {
-  border: 2px solid var(--color-gray);
-  border-radius: 12px;
-  padding: 16px;
-  width: 160px;
-  box-shadow: 0 4px 8px var(--color-shadow);
-  text-align: center;
-  font-family: "Arial", sans-serif;
+.team-player {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
-  transition: transform 0.2s ease;
-  color: var(--color-black);
+  transition: background-color 0.13s ease;
 }
 
-.player-card:hover {
-  transform: translateY(-3px);
+.team-player:first-child {
+  border-top: 0;
 }
 
-.team-light {
-  background: var(--gradient-light);
+.team-player:hover {
+  background: var(--surface-2);
 }
 
-.team-dark {
-  background: var(--gradient-dark);
-  color: var(--color-team-dark-text);
+.team-player:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: -2px;
 }
 
-.player-card-header {
+.team-player-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.team-player-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 12px;
+  gap: 2px;
 }
 
-.player-card-rating {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.enhanced-average {
-  font-size: 32px;
-  font-weight: bold;
-}
-
-.mu-value {
-  font-size: 14px;
+.team-player-name {
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.3);
-  padding: 2px 6px;
-  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.player-card-name {
-  font-size: 16px;
-  font-weight: bold;
-  margin-top: 4px;
-  text-transform: uppercase;
+/* Attribute breakdown is secondary: hidden on the narrowest screens
+   where the two team columns are already tight. */
+.team-player-stats {
+  display: none;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
-.player-card-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  font-size: 14px;
+.team-player-rating {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  flex-shrink: 0;
 }
 
-.player-card-stats div {
-  display: flex;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4px 6px;
-  border-radius: 4px;
-  font-weight: 600;
+@media (min-width: 560px) {
+  .team-player-stats {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .team-player {
+    padding: 10px 12px;
+  }
+
+  .team-player-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .team-player-name {
+    font-size: 0.92rem;
+  }
+
+  .team-player-rating {
+    font-size: 1.1rem;
+  }
 }

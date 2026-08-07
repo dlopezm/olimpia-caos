@@ -3,36 +3,39 @@ import { Player } from "../../data/players";
 import "./TeamView.css";
 import { TeamPlayer } from "./TeamPlayer";
 import { TeamColor } from "../../types/match";
+import { TEAM_LABEL } from "../../utils/team-labels";
+import { calculateTeamEnhancedAverage } from "../../utils/team-utils";
 
 interface TeamProps {
   players: Player[];
-  teamName: string;
   teamColor: TeamColor;
   onClickPlayer: (player: Player) => void;
-  advantage: number;
 }
 
 export const TeamView: React.FC<TeamProps> = ({
   players,
   teamColor,
-  teamName,
   onClickPlayer,
-  advantage,
 }) => {
+  const average = players.length > 0 ? calculateTeamEnhancedAverage(players) : 0;
+
   return (
-    <div className="team">
-      <h3>{teamName}</h3>
-      <div className="team-players-grid">
+    <section className={`team-col ${teamColor}`}>
+      <h3 className="team-col-head">
+        <span className="team-col-name">{TEAM_LABEL[teamColor]}</span>
+        <span className="team-col-avg">{average.toFixed(2)}</span>
+      </h3>
+
+      <div className="team-col-list">
         {players.map((player) => (
           <TeamPlayer
             key={player._id}
             player={player}
             teamColor={teamColor}
             onClick={onClickPlayer}
-            advantage={advantage}
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };

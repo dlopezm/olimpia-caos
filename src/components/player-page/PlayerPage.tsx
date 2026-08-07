@@ -4,6 +4,7 @@ import { TRUESKILL_CONSTANTS } from "../../constants";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { calculatePlayerPairStats } from "../../utils/player-pair-stats";
 import { ClickableMatchResult } from "../../utils/match-result-utils";
+import { useIsDesktop } from "../../utils/use-media-query";
 import {
   DataGrid,
   GridColDef,
@@ -11,52 +12,46 @@ import {
 } from "@mui/x-data-grid";
 import "./PlayerPage.css";
 
-const getBackgroundColor = (value: number): string => {
-  if (value >= 4.25) return "#e0f2f1";
-  if (value >= 3.75) return "#e8f5e9";
-  if (value >= 3) return "#fffde7";
-  if (value >= 2.25) return "#fff3e0";
-  return "#ffebee";
-};
+/** Attribute ratings are on a 1-5 scale. */
+const ATTRIBUTE_MAX = 5;
 
-const renderStatRow = (value: number, label: string) => {
-  return (
-    <div className="stat-row">
-      <span className="stat-label">{label}:</span>
+const AttributeBar = ({
+  label,
+  value,
+  max = ATTRIBUTE_MAX,
+  decimals = 2,
+  tone,
+  title,
+}: {
+  label: string;
+  value: number;
+  max?: number;
+  decimals?: number;
+  tone?: string;
+  title?: string;
+}) => (
+  <div className="oc-attr">
+    <span className="k" title={title} style={title ? { cursor: "help" } : undefined}>
+      {label}
+    </span>
+    <span className="track">
       <span
-        className="stat-value"
-        style={{ backgroundColor: getBackgroundColor(value) }}
-      >
-        {value.toFixed(2)}
-      </span>
-    </div>
-  );
-};
-
-const renderStatRowWithTooltip = (
-  value: number,
-  label: string,
-  tooltip: string,
-) => {
-  return (
-    <div className="stat-row">
-      <span className="stat-label" title={tooltip}>
-        {label}:
-      </span>
-      <span
-        className="stat-value"
-        style={{ backgroundColor: getBackgroundColor(value) }}
-      >
-        {value.toFixed(2)}
-      </span>
-    </div>
-  );
-};
+        className="bar"
+        style={{
+          width: `${Math.max(0, Math.min(1, value / max)) * 100}%`,
+          ...(tone ? { background: tone } : {}),
+        }}
+      />
+    </span>
+    <span className="v">{value.toFixed(decimals)}</span>
+  </div>
+);
 
 export const PlayerPage = () => {
   const { playerId } = useParams<{ playerId: string }>();
   const { getNonGuestPlayers, matches, loading, error } = useData();
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
 
   const players = getNonGuestPlayers();
   const player = players.find((p) => p._id === playerId);
@@ -70,15 +65,15 @@ export const PlayerPage = () => {
   };
 
   if (loading) {
-    return <div className="loading">Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div className="error">Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
   if (!player) {
-    return <div className="error">Jugador no trobat</div>;
+    return <div className="oc-state error">Jugador no trobat</div>;
   }
 
   // Calculate player pair statistics
@@ -118,6 +113,25 @@ export const PlayerPage = () => {
     percentLossesAgainst: pair.againstStats.lossRate.toFixed(1),
   }));
 
+  const outcomeCol = (
+    field: string,
+    headerName: string,
+    tone: "win" | "draw" | "loss",
+    isPercent: boolean,
+  ): GridColDef => ({
+    field,
+    headerName,
+    type: "number",
+    width: isPercent ? 78 : 62,
+    sortable: true,
+    renderCell: (params) => (
+      <div className={`pair-cell ${tone}${isPercent ? "" : " strong"}`}>
+        {params.value}
+        {isPercent ? "%" : ""}
+      </div>
+    ),
+  });
+
   const columns: GridColDef[] = [
     {
       field: "playerName",
@@ -125,194 +139,43 @@ export const PlayerPage = () => {
       width: 150,
       sortable: true,
       renderCell: (params) => (
-        <div
-          style={{
-            cursor: "pointer",
-            color: "#1976d2",
-            textDecoration: "underline",
-          }}
+        <button
+          type="button"
+          className="player-name-link"
           onClick={() => handlePlayerClick(params.value)}
         >
           {params.value}
-        </div>
+        </button>
       ),
     },
     {
       field: "percentTogether",
       headerName: "%",
       type: "number",
-      width: 80,
+      width: 78,
       sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center" }}>{params.value}%</div>
-      ),
+      renderCell: (params) => <div className="pair-cell">{params.value}%</div>,
     },
-    {
-      field: "winsTogether",
-      headerName: "W",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#4caf50", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentWinsTogether",
-      headerName: "%W",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#4caf50" }}>
-          {params.value}%
-        </div>
-      ),
-    },
-    {
-      field: "tiesTogether",
-      headerName: "D",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#ff9800", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentTiesTogether",
-      headerName: "%D",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#ff9800" }}>
-          {params.value}%
-        </div>
-      ),
-    },
-    {
-      field: "lossesTogether",
-      headerName: "L",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#f44336", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentLossesTogether",
-      headerName: "%L",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#f44336" }}>
-          {params.value}%
-        </div>
-      ),
-    },
+    outcomeCol("winsTogether", "V", "win", false),
+    outcomeCol("percentWinsTogether", "%V", "win", true),
+    outcomeCol("tiesTogether", "E", "draw", false),
+    outcomeCol("percentTiesTogether", "%E", "draw", true),
+    outcomeCol("lossesTogether", "D", "loss", false),
+    outcomeCol("percentLossesTogether", "%D", "loss", true),
     {
       field: "percentAgainst",
       headerName: "%",
       type: "number",
-      width: 80,
+      width: 78,
       sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center" }}>{params.value}%</div>
-      ),
+      renderCell: (params) => <div className="pair-cell">{params.value}%</div>,
     },
-    {
-      field: "winsAgainst",
-      headerName: "W",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#4caf50", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentWinsAgainst",
-      headerName: "%W",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#4caf50" }}>
-          {params.value}%
-        </div>
-      ),
-    },
-    {
-      field: "tiesAgainst",
-      headerName: "D",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#ff9800", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentTiesAgainst",
-      headerName: "%D",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#ff9800" }}>
-          {params.value}%
-        </div>
-      ),
-    },
-    {
-      field: "lossesAgainst",
-      headerName: "L",
-      type: "number",
-      width: 60,
-      sortable: true,
-      renderCell: (params) => (
-        <div
-          style={{ textAlign: "center", color: "#f44336", fontWeight: "bold" }}
-        >
-          {params.value}
-        </div>
-      ),
-    },
-    {
-      field: "percentLossesAgainst",
-      headerName: "%L",
-      type: "number",
-      width: 80,
-      sortable: true,
-      renderCell: (params) => (
-        <div style={{ textAlign: "center", color: "#f44336" }}>
-          {params.value}%
-        </div>
-      ),
-    },
+    outcomeCol("winsAgainst", "V", "win", false),
+    outcomeCol("percentWinsAgainst", "%V", "win", true),
+    outcomeCol("tiesAgainst", "E", "draw", false),
+    outcomeCol("percentTiesAgainst", "%E", "draw", true),
+    outcomeCol("lossesAgainst", "D", "loss", false),
+    outcomeCol("percentLossesAgainst", "%D", "loss", true),
   ];
 
   const columnGroupingModel: GridColumnGroupingModel = [
@@ -344,216 +207,264 @@ export const PlayerPage = () => {
     },
   ];
 
+  const mu = player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU;
+  const sigma = player.sigma ?? TRUESKILL_CONSTANTS.DEFAULT_SIGMA;
+  const conservative =
+    player.conservativeRating ??
+    mu - 3 * TRUESKILL_CONSTANTS.DEFAULT_SIGMA;
+
+  // Best and worst team-mates, by win rate when playing together.
+  const rankedMates = [...pairStats.pairs]
+    .filter((pair) => pair.totalMatchesTogether >= 3)
+    .sort((a, b) => b.togetherStats.winRate - a.togetherStats.winRate);
+  const topMates = rankedMates.slice(0, 5);
+
   return (
-    <div className="player-page">
-      <div className="player-header">
-        <div className="player-title">
-          <PlayerAvatar
-            player={player}
-            size={100}
-            className="player-card-avatar"
-          />
-          <h1>{player.name}</h1>
-        </div>
-        <button className="back-button" onClick={() => window.history.back()}>
-          ← Tornar
+    <div className="page wide player-page">
+      <header className="page-header">
+        <button
+          type="button"
+          className="oc-btn ghost icon"
+          onClick={() => navigate(-1)}
+          aria-label="Tornar"
+          title="Tornar"
+        >
+          ←
         </button>
-      </div>
-
-      <div className="player-content">
-        <div className="player-overview">
-          <div className="player-main-section">
-            <div className="player-info-stats">
-              <div className="basic-stats">
-                <h3>Informació bàsica</h3>
-                {player.matchStats && (
-                  <>
-                    <div className="stat-row">
-                      <span className="stat-label">% Victòries:</span>
-                      <span className="stat-value">
-                        {player.matchStats.winRate.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span className="stat-label">Partits:</span>
-                      <span className="stat-value">
-                        {player.matchStats.totalMatches}
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span className="stat-label">Ratxa:</span>
-                      <span className="stat-value">
-                        {player.currentStreak || "0"}
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span
-                        className="stat-label"
-                        title="Estimació més probable de l'habilitat del jugador. Sol estar entre 15 i 40"
-                      >
-                        TrueSkill:
-                      </span>
-                      <span className="stat-value trueskill-value">
-                        {(player.mu || TRUESKILL_CONSTANTS.DEFAULT_MU).toFixed(
-                          1,
-                        )}
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span
-                        className="stat-label"
-                        title="Mitjana dels 5 atributs + TrueSkill / 5."
-                      >
-                        Mitjana + TS actual:
-                      </span>
-                      <span className="stat-value enhanced-avg-value">
-                        {(player.enhancedAverage || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span
-                        className="stat-label"
-                        title="Incertesa sobre l'habilitat. Tendeix a la baixa com més partits juga. Típicament entre 1 i 9"
-                      >
-                        TS Sigma (σ):
-                      </span>
-                      <span className="stat-value sigma-value">
-                        {(
-                          player.sigma || TRUESKILL_CONSTANTS.DEFAULT_SIGMA
-                        ).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="stat-row">
-                      <span
-                        className="stat-label"
-                        title="La mínima habilitat que el sistema està 99% segur que té aquest jugador (TS - 3σ)."
-                      >
-                        TS Conservador:
-                      </span>
-                      <span className="stat-value conservative-value">
-                        {(
-                          player.conservativeRating ||
-                          (player.mu || TRUESKILL_CONSTANTS.DEFAULT_MU) -
-                            3 * TRUESKILL_CONSTANTS.DEFAULT_SIGMA
-                        ).toFixed(1)}
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="attribute-stats">
-                <h3>Estadístiques</h3>
-                {renderStatRow(player.average, "Mitjana")}
-                {renderStatRowWithTooltip(
-                  player.enhancedAverage || 0,
-                  "Mitjana + TS",
-                  "Mitjana tradicional amb bonus/penalització de TrueSkill",
-                )}
-                {renderStatRowWithTooltip(
-                  player.mu || TRUESKILL_CONSTANTS.DEFAULT_MU,
-                  "TrueSkill",
-                  "Estimació de l'habilitat del jugador segons el sistema TrueSkill",
-                )}
-                {renderStatRow(player.attack, "ATK")}
-                {renderStatRow(player.defense, "DEF")}
-                {renderStatRow(player.physical, "FIS")}
-                {renderStatRow(player.vision, "VIS")}
-                {renderStatRow(player.technique, "TEC")}
-              </div>
-            </div>
-          </div>
-
+        <h1>
+          {player.name}
           {player.matchStats && (
-            <div className="player-match-stats">
-              <h2>Historial de partits</h2>
-              <div className="match-stats-grid">
-                <div className="match-stat-item">
-                  <span className="stat-number wins">
-                    {player.matchStats.wins}
-                  </span>
-                  <span className="stat-label">Victòries</span>
-                </div>
-                <div className="match-stat-item">
-                  <span className="stat-number draws">
-                    {player.matchStats.draws}
-                  </span>
-                  <span className="stat-label">Empats</span>
-                </div>
-                <div className="match-stat-item">
-                  <span className="stat-number losses">
-                    {player.matchStats.losses}
-                  </span>
-                  <span className="stat-label">Derrotes</span>
-                </div>
-              </div>
-
-              {player.matchStats.allResults &&
-                player.matchStats.allResults.length > 0 && (
-                  <div className="all-results">
-                    <h3>
-                      Historial complet ({player.matchStats.allResults.length}{" "}
-                      partits)
-                    </h3>
-                    <div className="results-list">
-                      {player.matchStats.allResults.map(
-                        (resultWithId, index) => {
-                          return (
-                            <div key={index} className="result-item">
-                              <ClickableMatchResult
-                                result={resultWithId.result}
-                                matchId={resultWithId.MatchId}
-                                navigate={navigate}
-                                size="medium"
-                              />
-                            </div>
-                          );
-                        },
-                      )}
-                    </div>
-                  </div>
-                )}
-            </div>
+            <span className="subtitle">
+              {player.matchStats.totalMatches} partits
+              {player.currentStreak && player.currentStreak !== "0"
+                ? ` · ratxa ${player.currentStreak}`
+                : ""}
+            </span>
           )}
+        </h1>
+      </header>
 
-          {pairStats.pairs.length > 0 && (
-            <div className="player-pair-stats">
-              <h2>Estadístiques amb altres jugadors</h2>
-              <div className="pair-stats-table">
-                <DataGrid
-                  rows={tableData}
-                  columns={columns}
-                  columnGroupingModel={columnGroupingModel}
-                  getRowId={(row) => row.id}
-                  initialState={{
-                    sorting: {
-                      sortModel: [{ field: "playerName", sort: "asc" }],
-                    },
-                  }}
-                  disableColumnFilter
-                  disableDensitySelector
-                  disableRowSelectionOnClick
-                  autoHeight={true}
-                  sx={{
-                    "& .MuiDataGrid-columnHeaders": {
-                      backgroundColor: "#f4f4f4",
-                      fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-cell": {
-                      borderBottom: "1px solid #e0e0e0",
-                    },
-                    "& .MuiDataGrid-columnGroupHeader": {
-                      backgroundColor: "#e3f2fd",
-                      borderBottom: "1px solid #bbdefb",
-                      fontWeight: "bold",
-                    },
-                  }}
-                />
+      <section className="profile-hero oc-card">
+        <PlayerAvatar
+          player={player}
+          size={100}
+          className="profile-avatar"
+        />
+        <div className="profile-headline">
+          <div className="profile-score">
+            <span className="v">{(player.enhancedAverage || 0).toFixed(2)}</span>
+            <span className="oc-label">Mitjana + TS</span>
+          </div>
+          {player.matchStats?.allResults &&
+            player.matchStats.allResults.length > 0 && (
+              <div className="profile-form">
+                {player.matchStats.allResults.slice(-5).map((entry, index) => (
+                  <ClickableMatchResult
+                    key={index}
+                    result={entry.result}
+                    matchId={entry.MatchId}
+                    navigate={navigate}
+                    size="small"
+                  />
+                ))}
               </div>
-            </div>
-          )}
+            )}
         </div>
+      </section>
+
+      {player.matchStats && (
+        <section className="kpis">
+          <div className="kpi win">
+            <span className="v">{player.matchStats.wins}</span>
+            <span className="k">Victòries</span>
+          </div>
+          <div className="kpi draw">
+            <span className="v">{player.matchStats.draws}</span>
+            <span className="k">Empats</span>
+          </div>
+          <div className="kpi loss">
+            <span className="v">{player.matchStats.losses}</span>
+            <span className="k">Derrotes</span>
+          </div>
+          <div className="kpi">
+            <span className="v">
+              {player.matchStats.winRate.toFixed(0)}
+              <small>%</small>
+            </span>
+            <span className="k">Victòries</span>
+          </div>
+        </section>
+      )}
+
+      <div className="profile-columns">
+        <section className="panel oc-card">
+          <h2 className="panel-title">Atributs</h2>
+          <div className="oc-attrs">
+            <AttributeBar label="ATK" value={player.attack} />
+            <AttributeBar label="DEF" value={player.defense} />
+            <AttributeBar label="FIS" value={player.physical} />
+            <AttributeBar label="VIS" value={player.vision} />
+            <AttributeBar label="TEC" value={player.technique} />
+            <AttributeBar label="Mitjana" value={player.average} />
+            <AttributeBar
+              label="Mit.+TS"
+              value={player.enhancedAverage || 0}
+              title="Mitjana tradicional amb bonus/penalització de TrueSkill"
+            />
+          </div>
+        </section>
+
+        <section className="panel oc-card">
+          <h2 className="panel-title">TrueSkill</h2>
+          <div className="oc-attrs">
+            <AttributeBar
+              label="μ"
+              value={mu}
+              max={40}
+              decimals={1}
+              title="Estimació més probable de l'habilitat del jugador. Sol estar entre 15 i 40"
+            />
+            <AttributeBar
+              label="σ"
+              value={sigma}
+              max={9}
+              tone="var(--ink-3)"
+              title="Incertesa sobre l'habilitat. Tendeix a la baixa com més partits juga. Típicament entre 1 i 9"
+            />
+            <AttributeBar
+              label="Cons."
+              value={conservative}
+              max={40}
+              decimals={1}
+              tone="var(--turf-bright)"
+              title="La mínima habilitat que el sistema està 99% segur que té aquest jugador (TS - 3σ)"
+            />
+          </div>
+          <p className="panel-note">
+            {sigma <= 3
+              ? "σ baixa: el sistema ja té molta confiança en aquesta valoració."
+              : "σ alta: falten partits per afinar aquesta valoració."}
+          </p>
+        </section>
+
+        {topMates.length > 0 && (
+          <section className="panel oc-card">
+            <h2 className="panel-title">Amb qui guanya més</h2>
+            <div className="oc-attrs">
+              {topMates.map((pair) => (
+                <AttributeBar
+                  key={pair.playerName}
+                  label={pair.playerName}
+                  value={pair.togetherStats.winRate}
+                  max={100}
+                  decimals={0}
+                  tone={
+                    pair.togetherStats.winRate >= 50
+                      ? "var(--win)"
+                      : "var(--loss)"
+                  }
+                  title={`${pair.totalMatchesTogether} partits junts`}
+                />
+              ))}
+            </div>
+            <p className="panel-note">
+              Percentatge de victòries jugant al mateix equip (mínim 3 partits).
+            </p>
+          </section>
+        )}
       </div>
+
+      {player.matchStats?.allResults &&
+        player.matchStats.allResults.length > 0 && (
+          <section className="panel oc-card">
+            <h2 className="panel-title">
+              Historial complet
+              <span className="panel-count">
+                {player.matchStats.allResults.length} partits
+              </span>
+            </h2>
+            <div className="results-list">
+              {player.matchStats.allResults.map((resultWithId, index) => (
+                <ClickableMatchResult
+                  key={index}
+                  result={resultWithId.result}
+                  matchId={resultWithId.MatchId}
+                  navigate={navigate}
+                  size="medium"
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+      {pairStats.pairs.length > 0 && isDesktop && (
+        <section className="panel oc-card">
+          <h2 className="panel-title">Estadístiques amb altres jugadors</h2>
+          <div className="pair-stats-table">
+            <DataGrid
+              rows={tableData}
+              columns={columns}
+              columnGroupingModel={columnGroupingModel}
+              getRowId={(row) => row.id}
+              initialState={{
+                sorting: {
+                  sortModel: [{ field: "playerName", sort: "asc" }],
+                },
+              }}
+              disableColumnFilter
+              disableDensitySelector
+              disableRowSelectionOnClick
+              autoHeight={true}
+            />
+          </div>
+        </section>
+      )}
+
+      {pairStats.pairs.length > 0 && !isDesktop && (
+        <section className="panel oc-card">
+          <h2 className="panel-title">Amb altres jugadors</h2>
+          <ul className="pair-list">
+            {pairStats.pairs.map((pair) => (
+              <li key={pair.playerName} className="pair-item">
+                <button
+                  type="button"
+                  className="pair-name"
+                  onClick={() => handlePlayerClick(pair.playerName)}
+                >
+                  {pair.playerName}
+                </button>
+                <div className="pair-splits">
+                  <div className="pair-split">
+                    <span className="oc-label">Junts</span>
+                    <span className="pair-record">
+                      <span className="win">{pair.togetherStats.wins}</span>
+                      <span className="draw">{pair.togetherStats.draws}</span>
+                      <span className="loss">{pair.togetherStats.losses}</span>
+                      <span className="pair-rate">
+                        {pair.togetherStats.winRate.toFixed(0)}%
+                      </span>
+                    </span>
+                  </div>
+                  <div className="pair-split">
+                    <span className="oc-label">Contra</span>
+                    <span className="pair-record">
+                      <span className="win">{pair.againstStats.wins}</span>
+                      <span className="draw">{pair.againstStats.draws}</span>
+                      <span className="loss">{pair.againstStats.losses}</span>
+                      <span className="pair-rate">
+                        {pair.againstStats.winRate.toFixed(0)}%
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="panel-note">
+            Victòries · empats · derrotes, i el percentatge de victòries.
+          </p>
+        </section>
+      )}
     </div>
   );
 };

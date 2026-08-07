@@ -1,68 +1,86 @@
-/* Modal styles */
+@import "/src/theme.css";
+
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background-color: var(--scrim);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   z-index: 1000;
+  padding: 0;
 }
 
 .modal-content {
-  background-color: var(--color-white);
-  padding: 24px;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0));
+  width: 100%;
+  max-height: 92dvh;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .modal-content h4 {
-  margin-top: 0;
-  color: var(--color-text);
-  text-align: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .modal-content p {
-  margin-bottom: 16px;
-  color: var(--color-text);
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-2);
 }
 
 .paste-textarea {
   width: 100%;
-  min-height: 200px;
-  padding: 12px;
-  border: 2px solid var(--color-gray);
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
+  min-height: 180px;
+  padding: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
   resize: vertical;
-  box-sizing: border-box;
+}
+
+.paste-textarea::placeholder {
+  color: var(--ink-3);
 }
 
 .paste-textarea:focus {
-  outline: none;
-  border-color: var(--color-primary);
+  outline: 2px solid var(--turf);
+  outline-offset: 1px;
+  border-color: var(--turf);
 }
 
 .modal-buttons {
   display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 10px;
 }
 
-/* Button styles inherited from MatchPlanner.css */
-.secondary-button {
-  background-color: var(--color-gray);
-  color: var(--color-text);
+.modal-buttons .oc-btn {
+  flex: 1;
 }
 
-.secondary-button:hover:enabled {
-  background-color: #999;
+@media (min-width: 640px) {
+  .modal-overlay {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-content {
+    max-width: 520px;
+    border-radius: var(--r-lg);
+    padding: 22px;
+    max-height: 88dvh;
+  }
 }

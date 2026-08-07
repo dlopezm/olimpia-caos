@@ -1,29 +1,19 @@
 @import "/src/theme.css";
 
-/* 
-  Each CombinedBar will fill the entire width of its parent container in non-compact mode.
-  If the parent container (e.g. .match-center-content) is 900px wide, the bar will also be ~900px.
-*/
 .combined-bar {
-  width: 100%; /* 🔥 fill parent container's width */
-  margin-bottom: 12px;
+  width: 100%;
 }
 
-/* === Default (non-compact) bar === */
 .combined-bar .bar {
-  width: 100%; /* 🔥 again, fill parent's width */
-  height: 24px;
-  font-size: 1rem;
-  font-weight: 600;
-  background: var(--color-bar-bg);
-  border-radius: 6px;
-  overflow: hidden;
-
-  /* We still use flex so we can place left/right values easily */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
+  width: 100%;
+  height: 22px;
+  background: var(--surface-sunk);
+  border-radius: var(--r-pill);
+  overflow: hidden;
 }
 
 /* Colored fill segments */
@@ -31,57 +21,59 @@
   position: absolute;
   top: 0;
   height: 100%;
-  transition:
-    width 0.4s ease,
-    background-color 0.4s ease;
+  transition: width 0.35s ease;
 }
 
 .combined-bar .fill.team1 {
-  background-color: var(--color-bar-light);
+  background-color: var(--kit-light);
   left: 0;
 }
 
 .combined-bar .fill.team2 {
-  background-color: var(--color-bar-dark);
+  background-color: var(--kit-dark);
   right: 0;
 }
 
-/* Stat values on top of the bar */
+/* Stat values sit on top of their own team's fill. */
 .combined-bar .stat-value {
   position: relative;
   z-index: 2;
-  font-weight: bold;
-  padding: 0 8px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .combined-bar .stat-value.left {
-  color: var(--color-black);
+  color: var(--kit-light-ink);
 }
 
 .combined-bar .stat-value.right {
-  color: var(--color-white);
+  color: var(--kit-dark-ink);
 }
 
-/* Optional dotted center line */
+/* Centre reference line: exact parity between the two teams. */
 .combined-bar .bar::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 1px;
-  border-left: 2px dotted var(--color-bar-divider);
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  opacity: 0.45;
   z-index: 1;
 }
 
 /* === Compact Mode === */
 .combined-bar.compact .bar {
-  height: 16px;
-  font-size: 0.85rem;
+  height: 18px;
 }
 
-/* smaller text & padding for stat values in compact mode */
 .combined-bar.compact .stat-value {
-  font-size: 0.85rem;
-  padding: 0 6px;
+  font-size: 0.68rem;
+  padding: 0 7px;
 }

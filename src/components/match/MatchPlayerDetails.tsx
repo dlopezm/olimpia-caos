@@ -64,14 +64,14 @@ export const MatchPlayerDetails: React.FC<MatchPlayerDetailsProps> = ({
       <div className="teams-trueskill">
         <TeamTrueSkillDisplay
           team={match.localTeam}
-          teamName="Equip ◻️"
+          teamColor="light"
           beforeRatings={beforeRatings}
           afterRatings={afterRatings}
         />
 
         <TeamTrueSkillDisplay
           team={match.awayTeam}
-          teamName="Equip ◼️"
+          teamColor="dark"
           beforeRatings={beforeRatings}
           afterRatings={afterRatings}
         />

@@ -1,4 +1,4 @@
-import { Routes, Route, Link, useLocation } from "react-router-dom";
+import { Routes, Route, NavLink } from "react-router-dom";
 import { MatchPlanner } from "./match-planner/MatchPlanner";
 import { PlayerList } from "./player-list/PlayerList";
 import { HistoricalMatches } from "./historical-matches/HistoricalMatches";
@@ -8,41 +8,52 @@ import { TrueSkillChart } from "./trueskill-chart/TrueSkillChart";
 import { DataProvider } from "../stores/DataStore";
 import "./App.css";
 
-const Navigation = () => {
-  const location = useLocation();
+interface NavItem {
+  to: string;
+  /** Short label for the mobile tab bar. */
+  short: string;
+  /** Full label used on desktop, where there is room. */
+  full: string;
+  glyph: string;
+}
 
-  const isActive = (path: string) => {
-    if (path === "/" && location.pathname === "/") return true;
-    if (path !== "/" && location.pathname.startsWith(path)) return true;
-    return false;
-  };
+const NAV_ITEMS: NavItem[] = [
+  { to: "/", short: "Equips", full: "Creador d'equips", glyph: "⚖" },
+  { to: "/historial", short: "Partits", full: "Partits", glyph: "⚽" },
+  { to: "/jugadors", short: "Jugadors", full: "Jugadors", glyph: "👥" },
+  { to: "/grafic-trueskill", short: "Gràfics", full: "Gràfics", glyph: "📈" },
+];
 
-  return (
-    <nav className="navigation">
-      <Link to="/" className={`nav-link ${isActive("/") ? "active" : ""}`}>
-        Creador d'equips
-      </Link>
-      <Link
-        to="/historial"
-        className={`nav-link ${isActive("/historial") ? "active" : ""}`}
-      >
-        Partits
-      </Link>
-      <Link
-        to="/jugadors"
-        className={`nav-link ${isActive("/jugadors") ? "active" : ""}`}
-      >
-        Jugadors
-      </Link>
-      <Link
-        to="/grafic-trueskill"
-        className={`nav-link ${isActive("/grafic-trueskill") ? "active" : ""}`}
-      >
-        Gràfics
-      </Link>
-    </nav>
-  );
-};
+const Navigation = () => (
+  <nav className="navigation" aria-label="Principal">
+    <span className="nav-brand">
+      <span className="nav-brand-kits" aria-hidden="true">
+        <span className="oc-swatch light" />
+        <span className="oc-swatch dark" />
+      </span>
+      Olimpia Caos
+    </span>
+
+    <div className="nav-links">
+      {NAV_ITEMS.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === "/"}
+          className={({ isActive }) =>
+            `nav-link ${isActive ? "active" : ""}`.trim()
+          }
+        >
+          <span className="nav-glyph" aria-hidden="true">
+            {item.glyph}
+          </span>
+          <span className="nav-label-full">{item.full}</span>
+          <span className="nav-label-short">{item.short}</span>
+        </NavLink>
+      ))}
+    </div>
+  </nav>
+);
 
 const AppContent = () => {
   return (

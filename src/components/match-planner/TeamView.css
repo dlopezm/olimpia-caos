@@ -1,30 +1,46 @@
 @import "/src/theme.css";
 
-.team {
-  width: 45%;
-  padding: 10px;
-  margin-bottom: 10px;
+.team-col {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.team-averages {
+.team-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.team-col.light .team-col-head {
+  background: var(--kit-light);
+  color: var(--kit-light-ink);
+}
+
+.team-col.dark .team-col-head {
+  background: var(--kit-dark);
+  color: var(--kit-dark-ink);
+}
+
+.team-col-avg {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.team-col-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.team-players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  justify-items: center;
-}
-
-.team-item {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-gray);
-  border-radius: 5px;
-  padding: 10px;
-  width: 100%;
-  box-sizing: border-box;
 }

@@ -27,8 +27,6 @@ export const PastePlayersModal = ({
     if (!pasteText.trim()) return;
 
     const parsedNames = parsePlayerList(pasteText);
-    console.log("Parsed player names:", parsedNames);
-
     const matchingResult = matchPlayersByName(parsedNames, players);
     logMatchingResults(matchingResult);
 
@@ -48,9 +46,18 @@ export const PastePlayersModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h4>Enganxa la llista de jugadors</h4>
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="paste-modal-title"
+      onClick={handleClose}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") handleClose();
+      }}
+    >
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <h4 id="paste-modal-title">Enganxa la llista de jugadors</h4>
         <p>Enganxa els jugadors, un per línia:</p>
         <textarea
           value={pasteText}
@@ -58,13 +65,23 @@ export const PastePlayersModal = ({
           placeholder="1️⃣ Albert&#10;2️⃣ Andreu&#10;3️⃣ Ribas&#10;..."
           rows={10}
           className="paste-textarea"
+          autoFocus
         />
         <div className="modal-buttons">
-          <button onClick={handlePastePlayerList} className="button">
-            Accepta i genera!
-          </button>
-          <button onClick={handleClose} className="button secondary-button">
+          <button
+            onClick={handleClose}
+            className="oc-btn ghost"
+            type="button"
+          >
             Cancel·la
+          </button>
+          <button
+            onClick={handlePastePlayerList}
+            className="oc-btn"
+            type="button"
+            disabled={!pasteText.trim()}
+          >
+            Accepta i genera
           </button>
         </div>
       </div>

@@ -5,98 +5,133 @@
   flex-direction: column;
   width: 100%;
   gap: 8px;
-  align-items: center; /* center the rows container as a whole */
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Optionally shrink if .compact is present */
 .team-comparison.compact {
-  gap: 4px;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
 /* Team names block above the bars */
 .team-names-block {
-  display: flex;
-  gap: 30px;
-  justify-content: center;
-  text-align: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 
 .team-names {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.team-names:last-child {
+  text-align: right;
 }
 
 .team-names-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.team-names:last-child .team-names-label {
+  justify-content: flex-end;
 }
 
 .team-names-list {
   margin: 0;
-  font-size: 0.85rem;
-  color: var(--color-gray-dark);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-2);
 }
 
 .clickable-player-name {
-  color: #1976d2;
-  text-decoration: underline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--ink);
   cursor: pointer;
   font-weight: 500;
-  transition: color 0.2s ease;
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 0.15s ease;
+}
+
+.clickable-player-name:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 2px;
 }
 
 .clickable-player-name:hover {
-  color: #1565c0;
-  text-decoration: none;
+  color: var(--turf);
+  border-bottom-color: var(--turf);
 }
 
 .guest-player-name {
-  color: var(--color-text-secondary);
+  color: var(--ink-3);
   font-style: italic;
   cursor: default;
 }
 
-/* Smaller font in .compact mode */
-.team-names-list.compact-names {
-  font-size: 0.75rem;
-}
+/* ============================================================
+   STAT ROWS
+   A three-column grid: label, bar, and breathing room. Replaces the
+   absolutely-positioned label that used to hang outside the bar and
+   get clipped on narrow screens.
+   ============================================================ */
 
-/* Each stat row holds bar + label (absolute) */
-.stat-row {
+.team-comparison .stat-row {
   width: 100%;
-  text-align: center;
 }
 
-/* bar-wrapper is the relative container for label + bar */
-.bar-wrapper {
-  display: block;
-  width: 80%;
-  margin: 0 auto;
-  position: relative;
-  line-height: 0;
+.team-comparison .bar-wrapper {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
-/* The label is pinned to the left edge of the bar */
-.stat-label-side {
-  position: absolute;
-  top: 50%;
-  right: 100%;
-  transform: translateY(-50%);
-  margin-right: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text);
-  font-family: monospace;
-  white-space: nowrap;
+
+.team-comparison .stat-label-side {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
   text-align: right;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-/* The bar is within this container and can be fully centered. */
-.centered-bar {
-  display: block;
-  width: 100%;
+.team-comparison .centered-bar {
+  min-width: 0;
 }
-/* If .compact on team-comparison, we could shrink the bar if we want */
-.team-comparison.compact .bar-wrapper {
-  width: 250px;
+
+@media (min-width: 768px) {
+  .team-comparison .bar-wrapper {
+    grid-template-columns: 7rem 1fr;
+  }
+
+  .team-comparison .stat-label-side {
+    font-size: 0.72rem;
+  }
 }

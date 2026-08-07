@@ -5,6 +5,7 @@ import { calculateTeamDifference } from "../../generate-teams";
 import { MatchHeader } from "./MatchHeader";
 import { TeamComparison } from "../shared/TeamComparison";
 import { PlayerTrueSkill } from "../../trueskill-utils";
+import { getBalanceTone } from "../../utils/stat-colors";
 
 interface MatchCardProps {
   match: Match;
@@ -20,9 +21,11 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   beforeRatings,
 }) => {
   const difference = calculateTeamDifference(match.localTeam, match.awayTeam);
+  const magnitude = Math.abs(difference);
+  const tone = getBalanceTone(difference, 0.4);
 
   return (
-    <div className="match-card" data-match-id={match._id}>
+    <article className="match-card" data-match-id={match._id}>
       <MatchHeader
         result={match.result}
         date={match.date}
@@ -32,17 +35,6 @@ export const MatchCard: React.FC<MatchCardProps> = ({
         onExplore={() => onExplore(match)}
       />
 
-      <div className="match-diff">
-        {Math.abs(difference).toFixed(2) === "0.00" ? (
-          "Igualtat màxima"
-        ) : (
-          <>
-            Diferència de {Math.abs(difference).toFixed(2)} punts de crack a
-            favor de {difference > 0 ? "◻️" : "◼️"}
-          </>
-        )}
-      </div>
-
       <div className="match-teams">
         <TeamComparison
           team1={match.localTeam}
@@ -51,6 +43,18 @@ export const MatchCard: React.FC<MatchCardProps> = ({
           beforeRatings={beforeRatings}
         />
       </div>
-    </div>
+
+      <div className="match-foot">
+        <span className={`match-balance ${tone}`}>
+          <span aria-hidden="true">⚖</span>
+          {magnitude.toFixed(2)}
+        </span>
+        <span className="match-balance-note">
+          {magnitude < 0.005
+            ? "Igualtat màxima"
+            : "Diferència de punts de crack"}
+        </span>
+      </div>
+    </article>
   );
 };

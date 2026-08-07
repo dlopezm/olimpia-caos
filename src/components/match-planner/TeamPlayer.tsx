@@ -2,67 +2,55 @@ import { Player } from "../../data/players";
 import { TRUESKILL_CONSTANTS } from "../../constants";
 import { calculateEnhancedAverage } from "../../trueskill-utils";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
+import { TeamColor } from "../../types/match";
+import { TEAM_LABEL } from "../../utils/team-labels";
 import "./TeamPlayer.css";
 
 interface SelectedPlayerProps {
   player: Player;
-  teamColor: "light" | "dark";
+  teamColor: TeamColor;
   onClick?: (player: Player) => void;
-  advantage: number;
 }
 
 export const TeamPlayer = ({
   player,
   teamColor,
   onClick,
-  advantage,
 }: SelectedPlayerProps) => {
-  console.log("teamColor", teamColor, "advantage", advantage);
+  const otherTeam = teamColor === "light" ? "dark" : "light";
 
   return (
-    <div
-      className={`player-card ${teamColor === "light" ? "team-light" : "team-dark"}`}
+    <button
+      type="button"
+      className="team-player"
       onClick={() => onClick?.(player)}
+      title={`Mou ${player.name} a ${TEAM_LABEL[otherTeam]}`}
+      aria-label={`${player.name}. Mou a ${TEAM_LABEL[otherTeam]}`}
     >
-      <div className="player-card-header">
-        <div className="player-card-rating">
-          <div className="enhanced-average">
-            {calculateEnhancedAverage(player).toFixed(2)}
-          </div>
-        </div>
-        <PlayerAvatar
-          player={player}
-          size={100}
-          teamColor={teamColor}
-          className="player-card-avatar"
-        />
-        <div className="player-card-name">{player.name}</div>
-      </div>
-      {!player.isGuest && (
-        <div className="player-card-stats">
-          <div>
-            ATK <span>{player.attack.toFixed(2)}</span>
-          </div>
-          <div>
-            DEF <span>{player.defense.toFixed(2)}</span>
-          </div>
-          <div>
-            FIS <span>{player.physical.toFixed(2)}</span>
-          </div>
-          <div>
-            VIS <span>{player.vision.toFixed(2)}</span>
-          </div>
-          <div>
-            TEC <span>{player.technique.toFixed(2)}</span>
-          </div>
-          <div>
-            TS{" "}
-            <span>
-              {(player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU).toFixed(1)}
-            </span>
-          </div>
-        </div>
-      )}
-    </div>
+      <PlayerAvatar
+        player={player}
+        size={36}
+        teamColor={teamColor}
+        className="team-player-avatar"
+      />
+
+      <span className="team-player-main">
+        <span className="team-player-name">{player.name}</span>
+        {!player.isGuest && (
+          <span className="team-player-stats">
+            <span>ATK {player.attack.toFixed(1)}</span>
+            <span>DEF {player.defense.toFixed(1)}</span>
+            <span>FIS {player.physical.toFixed(1)}</span>
+            <span>VIS {player.vision.toFixed(1)}</span>
+            <span>TEC {player.technique.toFixed(1)}</span>
+            <span>TS {(player.mu ?? TRUESKILL_CONSTANTS.DEFAULT_MU).toFixed(1)}</span>
+          </span>
+        )}
+      </span>
+
+      <span className="team-player-rating">
+        {calculateEnhancedAverage(player).toFixed(2)}
+      </span>
+    </button>
   );
 };

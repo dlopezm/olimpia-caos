@@ -7,10 +7,14 @@ import {
 } from "../../generate-teams";
 import { TeamView } from "./TeamView";
 import { TeamComparison } from "../shared/TeamComparison";
+import { BalanceMeter } from "../shared/BalanceMeter";
 import "./MatchPlanner.css";
 import { ShareButton } from "./ShareButton";
 import { calculateEnhancedAverage } from "../../trueskill-utils";
-import { formatTeamForSharing } from "../../utils/team-utils";
+import {
+  formatTeamForSharing,
+  calculateTeamEnhancedAverage,
+} from "../../utils/team-utils";
 import { useData } from "../../stores/DataStore";
 import { PastePlayersModal } from "./PastePlayersModal";
 import { AllCombinationsTable } from "./AllCombinationsTable";
@@ -23,6 +27,10 @@ function getParamIds(param: string | null): string[] {
       .filter(Boolean) || []
   );
 }
+
+const MIN_PLAYERS_TO_GENERATE = 2;
+const MIN_PLAYERS_TO_ANALYZE = 4;
+const MAX_PLAYERS_TO_ANALYZE = 12;
 
 export const MatchPlanner = () => {
   const { players, loading, error } = useData();
@@ -105,7 +113,6 @@ export const MatchPlanner = () => {
       formatTeamForSharing(teams.team2, "◾️"),
     ].join("\n");
     setShareMessage(output);
-    console.log(output);
   }, [teams]);
 
   const handlePlayerSelect = (player: Player) => {
@@ -136,7 +143,7 @@ export const MatchPlanner = () => {
       setSelectedPlayers(matchedPlayers);
 
       // Auto-generate teams if we have enough players (2 or more)
-      if (matchedPlayers.length >= 2) {
+      if (matchedPlayers.length >= MIN_PLAYERS_TO_GENERATE) {
         setTimeout(() => {
           const teams = generateTeams(matchedPlayers, calculateEnhancedAverage);
           setTeams(teams);
@@ -178,91 +185,109 @@ export const MatchPlanner = () => {
   };
 
   if (loading) {
-    return <div>Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
-  return (
-    <div className="match-planner">
-      <h3>Convocatòria</h3>
-      <div className="player-list">
-        {nonGuestPlayers.map((player) => (
-          <div
-            key={player._id}
-            className={`player-item ${
-              selectedPlayers.includes(player) ? "selected" : ""
-            }`}
-            onClick={() => handlePlayerSelect(player)}
-          >
-            {player.name}
-          </div>
-        ))}
-      </div>
+  const selectedCount = selectedPlayers.length;
+  const canGenerate = selectedCount >= MIN_PLAYERS_TO_GENERATE;
+  const canAnalyze =
+    selectedCount >= MIN_PLAYERS_TO_ANALYZE &&
+    selectedCount <= MAX_PLAYERS_TO_ANALYZE;
 
-      <div className="button-wrapper">
+  const analyzeTitle =
+    selectedCount < MIN_PLAYERS_TO_ANALYZE
+      ? `Mínim ${MIN_PLAYERS_TO_ANALYZE} jugadors`
+      : selectedCount > MAX_PLAYERS_TO_ANALYZE
+        ? `Màxim ${MAX_PLAYERS_TO_ANALYZE} jugadors (massa combinacions)`
+        : "Analitza totes les combinacions possibles";
+
+  return (
+    <div className="page match-planner">
+      <section className="squad oc-card">
+        <div className="squad-head">
+          <span className="oc-label">Convocatòria</span>
+          <span className="squad-count">
+            {selectedCount} / {nonGuestPlayers.length}
+          </span>
+        </div>
+
+        <div className="squad-chips">
+          {nonGuestPlayers.map((player) => {
+            const isSelected = selectedPlayers.includes(player);
+            return (
+              <button
+                key={player._id}
+                type="button"
+                className="squad-chip"
+                aria-pressed={isSelected}
+                onClick={() => handlePlayerSelect(player)}
+              >
+                <span className="tick" aria-hidden="true">
+                  ✓
+                </span>
+                {player.name}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="planner-actions">
         <button
           onClick={() => setShowPasteModal(true)}
-          className="button paste-button"
+          className="oc-btn ghost icon"
+          title="Enganxa la llista de jugadors"
+          aria-label="Enganxa la llista de jugadors"
         >
           📋
         </button>
         <button
           onClick={onGenerateTeams}
-          className="button"
-          disabled={selectedPlayers.length < 2}
+          className="oc-btn generate"
+          disabled={!canGenerate}
         >
           Genera equips
         </button>
         <button
           onClick={onAnalyzeAllCombinations}
-          className="button analyze-button"
-          disabled={selectedPlayers.length < 4 || selectedPlayers.length > 12}
-          title={
-            selectedPlayers.length < 4
-              ? "Mínim 4 jugadors"
-              : selectedPlayers.length > 12
-                ? "Màxim 12 jugadors (massa combinacions)"
-                : "Analitza totes les combinacions possibles"
-          }
+          className="oc-btn ghost icon"
+          disabled={!canAnalyze}
+          title={analyzeTitle}
+          aria-label={analyzeTitle}
         >
-          📊 Analitza totes
+          📊
         </button>
       </div>
 
       {teams && (
         <>
-          <div className="difference-message">
-            {Math.abs(teams.difference).toFixed(2) === "0.00" ? (
-              <div>Igualtat màxima al terreny de joc!</div>
-            ) : (
-              <div>
-                Diferència de {Math.abs(teams.difference).toFixed(2)} punts de
-                crack a favor de l'equip {teams.difference > 0 ? "◻️" : "◼️"}
-              </div>
-            )}
-          </div>
-
-          <TeamComparison team1={teams.team1} team2={teams.team2} />
+          <BalanceMeter
+            difference={teams.difference}
+            lightValue={calculateTeamEnhancedAverage(teams.team1)}
+            darkValue={calculateTeamEnhancedAverage(teams.team2)}
+          />
 
           <div className="teams-container">
             <TeamView
               players={teams.team1}
-              teamName="Equip ◻️"
               teamColor="light"
               onClickPlayer={onClickPlayer}
-              advantage={teams.difference}
             />
             <TeamView
               players={teams.team2}
-              teamName="Equip ◼️"
               teamColor="dark"
               onClickPlayer={onClickPlayer}
-              advantage={-teams.difference}
             />
           </div>
+
+          <p className="planner-hint">Toca un jugador per canviar-lo d'equip</p>
+
+          <TeamComparison team1={teams.team1} team2={teams.team2} />
+
           <ShareButton text={shareMessage} />
         </>
       )}

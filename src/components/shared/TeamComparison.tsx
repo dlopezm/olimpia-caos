@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Player } from "../../data/players";
 import { CombinedBar } from "./CombinedBar";
+import { TEAM_LABEL } from "../../utils/team-labels";
 import "./TeamComparison.css";
 import {
   calculateEnhancedAverage,
@@ -161,38 +162,48 @@ export const TeamComparison: React.FC<Props> = ({
       {compact && (
         <div className="team-names-block">
           <div className="team-names">
-            <span className="team-names-label">Equip ◻️</span>
+            <span className="team-names-label">
+              <span className="oc-swatch light" aria-hidden="true" />
+              {TEAM_LABEL.light}
+            </span>
             <p className="team-names-list">
               {team1.map((p, index) => (
                 <React.Fragment key={p._id}>
-                  <span
-                    className={
-                      p.isGuest ? "guest-player-name" : "clickable-player-name"
-                    }
-                    onClick={() => handlePlayerClick(p)}
-                    style={{ cursor: p.isGuest ? "default" : "pointer" }}
-                  >
-                    {p.name}
-                  </span>
+                  {p.isGuest ? (
+                    <span className="guest-player-name">{p.name}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="clickable-player-name"
+                      onClick={() => handlePlayerClick(p)}
+                    >
+                      {p.name}
+                    </button>
+                  )}
                   {index < team1.length - 1 && ", "}
                 </React.Fragment>
               ))}
             </p>
           </div>
           <div className="team-names">
-            <span className="team-names-label">Equip ◼️</span>
+            <span className="team-names-label">
+              <span className="oc-swatch dark" aria-hidden="true" />
+              {TEAM_LABEL.dark}
+            </span>
             <p className="team-names-list">
               {team2.map((p, index) => (
                 <React.Fragment key={p._id}>
-                  <span
-                    className={
-                      p.isGuest ? "guest-player-name" : "clickable-player-name"
-                    }
-                    onClick={() => handlePlayerClick(p)}
-                    style={{ cursor: p.isGuest ? "default" : "pointer" }}
-                  >
-                    {p.name}
-                  </span>
+                  {p.isGuest ? (
+                    <span className="guest-player-name">{p.name}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="clickable-player-name"
+                      onClick={() => handlePlayerClick(p)}
+                    >
+                      {p.name}
+                    </button>
+                  )}
                   {index < team2.length - 1 && ", "}
                 </React.Fragment>
               ))}

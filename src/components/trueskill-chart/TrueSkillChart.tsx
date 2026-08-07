@@ -6,6 +6,7 @@ import {
   getAllPlayerTrueSkillFromSnapshot,
   calculateEnhancedAverage,
 } from "../../trueskill-utils";
+import { useThemeTokens } from "../../utils/use-theme-tokens";
 import "./TrueSkillChart.css";
 
 interface PlayerSeries {
@@ -16,8 +17,15 @@ interface PlayerSeries {
   participationRate: number;
 }
 
+const METRIC_OPTIONS = [
+  { key: "trueskill", label: "TrueSkill" },
+  { key: "enhanced", label: "Mitjana + TS" },
+  { key: "winrate", label: "% Victòries" },
+] as const;
+
 export const TrueSkillChart: React.FC = () => {
   const { matches, players, loading, error } = useData();
+  const theme = useThemeTokens();
 
   // Legend control state
   const [showLegend, setShowLegend] = useState(true);
@@ -135,7 +143,7 @@ export const TrueSkillChart: React.FC = () => {
       chart: {
         type: "line",
         height: 550,
-        backgroundColor: "#ffffff",
+        backgroundColor: theme.surface,
         marginRight: 20,
         marginBottom: 180,
         style: {
@@ -150,18 +158,25 @@ export const TrueSkillChart: React.FC = () => {
               ? "Mitjana + TS"
               : "% de Victòries",
         style: {
-          fontSize: "24px",
+          fontSize: "20px",
           fontWeight: "bold",
+          color: theme.ink,
         },
       },
       subtitle: {
         text: "Clica a la llegenda per mostrar/amagar jugadors",
+        style: { color: theme.ink3 },
       },
       xAxis: {
         type: "datetime",
         title: {
           text: "Data",
+          style: { color: theme.ink3 },
         },
+        labels: { style: { color: theme.ink3 } },
+        lineColor: theme.line,
+        tickColor: theme.line,
+        gridLineColor: theme.line,
         dateTimeLabelFormats: {
           day: "%d/%m",
           month: "%m/%Y",
@@ -169,7 +184,7 @@ export const TrueSkillChart: React.FC = () => {
         plotLines: [
           {
             value: new Date("2025-08-21").getTime(), // Day before 22/08/2025
-            color: "#2196F3",
+            color: theme.turf,
             dashStyle: "Dash",
             width: 2,
             label: {
@@ -178,7 +193,7 @@ export const TrueSkillChart: React.FC = () => {
               rotation: -90,
               verticalAlign: "middle",
               style: {
-                color: "#2196F3",
+                color: theme.turf,
                 fontWeight: "bold",
                 fontSize: "12px",
               },
@@ -197,7 +212,12 @@ export const TrueSkillChart: React.FC = () => {
               : selectedMetric === "enhanced"
                 ? "Mitjana + TS"
                 : "% Victòries (W + 0.5×D)",
+          style: { color: theme.ink3 },
         },
+        labels: { style: { color: theme.ink3 } },
+        lineColor: theme.line,
+        tickColor: theme.line,
+        gridLineColor: theme.line,
         plotLines: [
           {
             value:
@@ -206,7 +226,7 @@ export const TrueSkillChart: React.FC = () => {
                 : selectedMetric === "enhanced"
                   ? 3.5
                   : 50,
-            color: "#ff0000",
+            color: theme.ink3,
             dashStyle: "ShortDash",
             width: 1,
             label: {
@@ -218,7 +238,7 @@ export const TrueSkillChart: React.FC = () => {
                     : "Equilibri (50%)",
               align: "right",
               style: {
-                color: "#666666",
+                color: theme.ink3,
               },
             },
           },
@@ -238,6 +258,9 @@ export const TrueSkillChart: React.FC = () => {
       },
       tooltip: {
         shared: false,
+        backgroundColor: theme.surface,
+        borderColor: theme.line,
+        style: { color: theme.ink },
         formatter: function () {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const point = this as any;
@@ -267,28 +290,30 @@ export const TrueSkillChart: React.FC = () => {
         x: 0,
         y: 0,
         floating: false,
-        backgroundColor: "rgba(255,255,255,0.95)",
+        backgroundColor: theme.surface,
+        borderColor: theme.line,
         borderWidth: 1,
         borderRadius: 5,
-        shadow: true,
+        shadow: false,
         maxHeight: 140,
         width: undefined,
         itemMarginTop: 5,
         itemMarginBottom: 5,
         navigation: {
-          activeColor: "#3E576F",
-          inactiveColor: "#CCC",
+          activeColor: theme.turf,
+          inactiveColor: theme.ink3,
         },
         itemStyle: {
           fontSize: "10px",
           fontWeight: "normal",
           textOverflow: "ellipsis",
+          color: theme.ink2,
         },
         itemHoverStyle: {
-          color: "#000",
+          color: theme.ink,
         },
         itemHiddenStyle: {
-          color: "#CCC",
+          color: theme.ink3,
         },
       },
       plotOptions: {
@@ -319,7 +344,11 @@ export const TrueSkillChart: React.FC = () => {
         name: s.name,
         data: s.data,
         visible: s.visible,
-        color: `hsl(${((index * 360) / series.length) % 360}, 70%, 50%)`, // Generate distinct colors
+        // Distinct hues; lifted in dark mode so lines stay legible on the
+        // dark ground instead of sinking into it.
+        color: `hsl(${((index * 360) / series.length) % 360}, ${
+          theme.isDark ? "65%" : "70%"
+        }, ${theme.isDark ? "62%" : "44%"})`,
       })),
       credits: {
         enabled: false,
@@ -354,72 +383,59 @@ export const TrueSkillChart: React.FC = () => {
     };
 
     return options;
-  }, [matches, players, selectedMetric, showLegend]);
+  }, [matches, players, selectedMetric, showLegend, theme]);
 
   if (loading) {
-    return <div className="loading">Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div className="error">Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
   if (!chartOptions) {
     return (
-      <div className="no-data">
+      <div className="oc-state">
         No hi ha dades suficients per mostrar el gràfic.
       </div>
     );
   }
 
   return (
-    <div className="trueskill-chart">
-      <div className="chart-controls">
-        <div className="metric-controls">
-          <span>Mètrica:</span>
-          <label className="control-group">
-            <input
-              type="radio"
-              name="metric"
-              value="trueskill"
-              checked={selectedMetric === "trueskill"}
-              onChange={() => setSelectedMetric("trueskill")}
-            />
-            <span>TrueSkill</span>
-          </label>
-          <label className="control-group">
-            <input
-              type="radio"
-              name="metric"
-              value="enhanced"
-              checked={selectedMetric === "enhanced"}
-              onChange={() => setSelectedMetric("enhanced")}
-            />
-            <span>Mitjana + TS</span>
-          </label>
-          <label className="control-group">
-            <input
-              type="radio"
-              name="metric"
-              value="winrate"
-              checked={selectedMetric === "winrate"}
-              onChange={() => setSelectedMetric("winrate")}
-            />
-            <span>% Victòries</span>
-          </label>
-        </div>
+    <div className="page wide trueskill-chart">
+      <header className="page-header">
+        <h1>
+          Evolució
+          <span className="subtitle">
+            {matches.length} partits · {players.filter((p) => !p.isGuest).length}{" "}
+            jugadors
+          </span>
+        </h1>
+      </header>
 
-        <div className="legend-controls">
-          <label className="control-group">
-            <input
-              type="checkbox"
-              checked={showLegend}
-              onChange={(e) => setShowLegend(e.target.checked)}
-            />
-            <span>Mostrar llegenda</span>
-          </label>
-        </div>
+      <div className="oc-segmented" role="tablist" aria-label="Mètrica">
+        {METRIC_OPTIONS.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            role="tab"
+            className="oc-seg"
+            aria-selected={selectedMetric === option.key}
+            onClick={() => setSelectedMetric(option.key)}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
+
+      <label className="legend-toggle">
+        <input
+          type="checkbox"
+          checked={showLegend}
+          onChange={(e) => setShowLegend(e.target.checked)}
+        />
+        <span>Mostra la llegenda</span>
+      </label>
 
       <div className="chart-container">
         <HighchartsReact highcharts={Highcharts} options={chartOptions} />

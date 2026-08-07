@@ -14,8 +14,9 @@ export const ShareButton = (props: ShareButtonProps) => {
   const [copied, setCopied] = useState(false);
   const canShare = !!navigator.share;
   return (
-    <div className="button-wrapper">
+    <div className="share-wrapper">
       <button
+        type="button"
         onClick={() => {
           if (canShare) {
             navigator.share({
@@ -30,7 +31,7 @@ export const ShareButton = (props: ShareButtonProps) => {
             setCopied(true);
           }
         }}
-        className="button"
+        className="oc-btn"
       >
         {canShare ? (
           <>

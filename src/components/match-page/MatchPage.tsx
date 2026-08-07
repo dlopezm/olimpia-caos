@@ -68,15 +68,15 @@ export const MatchPage = () => {
   }, [matchId, rawMatches]);
 
   if (loading) {
-    return <div className="loading">Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div className="error">Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
   if (!match) {
-    return <div className="error">Partit no trobat</div>;
+    return <div className="oc-state error">Partit no trobat</div>;
   }
 
   const handleExplore = () => {
@@ -101,24 +101,28 @@ export const MatchPage = () => {
   };
 
   return (
-    <div className="match-page">
-      <div className="match-page-header">
-        <h1>Detalls del partit</h1>
-        <button className="back-button" onClick={() => window.history.back()}>
-          ← Tornar
+    <div className="page match-page">
+      <header className="page-header">
+        <button
+          type="button"
+          className="oc-btn ghost icon"
+          onClick={() => navigate(-1)}
+          aria-label="Tornar"
+          title="Tornar"
+        >
+          ←
         </button>
-      </div>
+        <h1>Detalls del partit</h1>
+      </header>
 
-      <div className="match-content">
-        <MatchCard
-          match={match}
-          onExplore={handleExplore}
-          compact={false}
-          beforeRatings={beforeRatings}
-        />
+      <MatchCard
+        match={match}
+        onExplore={handleExplore}
+        compact={false}
+        beforeRatings={beforeRatings}
+      />
 
-        <MatchPlayerDetails match={match} allMatches={rawMatches} />
-      </div>
+      <MatchPlayerDetails match={match} allMatches={rawMatches} />
     </div>
   );
 };

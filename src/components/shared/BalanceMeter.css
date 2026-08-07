@@ -1,0 +1,96 @@
+@import "/src/theme.css";
+
+.balance-meter {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.balance-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.balance-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.balance-num {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.balance-verdict {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.balance-verdict.even {
+  background: var(--win-wash);
+  color: var(--win);
+}
+
+.balance-verdict.fair {
+  background: var(--turf-wash);
+  color: var(--turf);
+}
+
+.balance-verdict.skewed {
+  background: var(--draw-wash);
+  color: var(--draw);
+}
+
+.balance-track {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+
+.balance-side {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.balance-side.light {
+  background: var(--kit-light);
+}
+
+.balance-side.dark {
+  background: var(--kit-dark);
+}
+
+.balance-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  opacity: 0.5;
+}
+
+.balance-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

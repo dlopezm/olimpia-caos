@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Player } from "../../data/players";
@@ -42,16 +42,22 @@ export const HistoricalMatches = () => {
   }, [rawMatches, players]);
 
   if (loading) {
-    return <div>Carregant dades...</div>;
+    return <div className="oc-state">Carregant dades...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="oc-state error">Error: {error}</div>;
   }
 
   const handleExplore = (match: Match) => {
     navigate(`/partit/${match._id}`);
   };
+
+  const monthLabel = (date: string) =>
+    new Date(date).toLocaleDateString("ca-ES", {
+      month: "long",
+      year: "numeric",
+    });
 
   // Helper function to get TrueSkill ratings for a specific match
   const getTrueSkillRatingsForMatch = (
@@ -78,18 +84,32 @@ export const HistoricalMatches = () => {
   };
 
   return (
-    <div className="historical-matches">
-      {matches.map((match) => {
+    <div className="page historical-matches">
+      <header className="page-header">
+        <h1>
+          Partits
+          <span className="subtitle">{matches.length} jugats</span>
+        </h1>
+      </header>
+
+      {matches.map((match, index) => {
         const { before } = getTrueSkillRatingsForMatch(match._id);
+        const previous = index > 0 ? matches[index - 1] : null;
+        const showDivider =
+          !previous || monthLabel(previous.date) !== monthLabel(match.date);
 
         return (
-          <MatchCard
-            key={match._id}
-            match={match}
-            onExplore={handleExplore}
-            compact={true}
-            beforeRatings={before}
-          />
+          <Fragment key={match._id}>
+            {showDivider && (
+              <h2 className="month-divider">{monthLabel(match.date)}</h2>
+            )}
+            <MatchCard
+              match={match}
+              onExplore={handleExplore}
+              compact={true}
+              beforeRatings={before}
+            />
+          </Fragment>
         );
       })}
     </div>

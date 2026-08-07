@@ -107,18 +107,29 @@ export const PlayerTrueSkillDisplay: React.FC<PlayerTrueSkillDisplayProps> = ({
 
   return (
     <div className="player-trueskill-display">
-      <div
-        className={`player-info ${player.isGuest ? "guest-player" : "clickable-player"}`}
-        onClick={handlePlayerClick}
-        style={{ cursor: player.isGuest ? "default" : "pointer" }}
-      >
-        <PlayerAvatar
-          player={player}
-          size={100}
-          className="player-avatar-small"
-        />
-        <span className="player-name">{player.name}</span>
-      </div>
+      {player.isGuest ? (
+        <div className="player-info guest-player">
+          <PlayerAvatar
+            player={player}
+            size={100}
+            className="player-avatar-small"
+          />
+          <span className="player-name">{player.name}</span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="player-info clickable-player"
+          onClick={handlePlayerClick}
+        >
+          <PlayerAvatar
+            player={player}
+            size={100}
+            className="player-avatar-small"
+          />
+          <span className="player-name">{player.name}</span>
+        </button>
+      )}
 
       <div className="ratings-table">
         <div className="ratings-header">

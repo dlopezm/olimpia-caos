@@ -2,17 +2,19 @@ import React from "react";
 import { Player } from "../../data/players";
 import { PlayerTrueSkill } from "../../trueskill-utils";
 import { PlayerTrueSkillDisplay } from "./PlayerTrueSkillDisplay";
+import { TeamColor } from "../../types/match";
+import { TEAM_LABEL } from "../../utils/team-labels";
 
 interface TeamTrueSkillDisplayProps {
   team: Player[];
-  teamName: string;
+  teamColor: TeamColor;
   beforeRatings?: Map<string, PlayerTrueSkill>;
   afterRatings?: Map<string, PlayerTrueSkill>;
 }
 
 export const TeamTrueSkillDisplay: React.FC<TeamTrueSkillDisplayProps> = ({
   team,
-  teamName,
+  teamColor,
   beforeRatings,
   afterRatings,
 }) => {
@@ -25,7 +27,10 @@ export const TeamTrueSkillDisplay: React.FC<TeamTrueSkillDisplayProps> = ({
 
   return (
     <div className="team-trueskill-display">
-      <h3 className="team-header">{teamName}</h3>
+      <h3 className={`team-header ${teamColor}`}>
+        <span className={`oc-swatch ${teamColor}`} aria-hidden="true" />
+        {TEAM_LABEL[teamColor]}
+      </h3>
 
       <div className="players-list">
         {sortedTeam.map((player) => (

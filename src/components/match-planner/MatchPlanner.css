@@ -1,130 +1,146 @@
 @import "/src/theme.css";
 
-.App {
-  font-family: Arial, sans-serif;
-  text-align: center;
+/* ============================================================
+   SQUAD PICKER
+   Chips wrap to fill the row instead of fixed 150px boxes, so a
+   25-player squad fits in a couple of thumb-scrolls.
+   ============================================================ */
+
+.squad {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.match-planner {
-  padding-bottom: 10px;
+.squad-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.trueskill-note {
-  background: var(--color-success-bg);
-  border: 1px solid var(--color-success-border);
-  border-radius: 8px;
-  padding: 8px 16px;
-  margin: 10px 0;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text);
+.squad-count {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--turf);
+  font-variant-numeric: tabular-nums;
 }
 
-.player-list {
+.squad-chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 6px;
 }
 
-.player-item {
-  padding: 10px;
-  border: 1px solid var(--color-gray);
-  border-radius: 5px;
+.squad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  min-height: 38px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
   cursor: pointer;
-  width: 150px;
-  box-sizing: border-box;
+  transition:
+    background-color 0.13s ease,
+    border-color 0.13s ease,
+    color 0.13s ease;
 }
 
-.player-item.selected {
-  background-color: var(--color-success-bg);
-  border-color: var(--color-success-border);
+.squad-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
-.button-wrapper {
+.squad-chip:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 2px;
+}
+
+.squad-chip[aria-pressed="true"] {
+  background: var(--turf-wash);
+  border-color: var(--turf);
+  color: var(--turf);
+  font-weight: 600;
+}
+
+.squad-chip .tick {
+  font-size: 0.7rem;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.13s ease;
+}
+
+.squad-chip[aria-pressed="true"] .tick {
+  width: auto;
+  opacity: 1;
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.planner-actions {
+  display: grid;
+  grid-template-columns: var(--tap) 1fr var(--tap);
+  gap: 8px;
+}
+
+.planner-actions .generate {
+  width: 100%;
+}
+
+.share-wrapper {
   display: flex;
   justify-content: center;
-  gap: 15px;
-  margin-top: 20px;
 }
 
-.button {
-  padding: 12px 24px;
-  font-size: 18px;
-  font-weight: bold;
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+.share-wrapper .oc-btn {
+  min-width: 200px;
 }
 
-.button:hover:enabled {
-  background-color: var(--color-primary-alt);
-}
-
-.button:disabled {
-  background-color: var(--color-gray);
-  cursor: not-allowed;
-}
-
-.difference-message {
-  margin-top: 20px;
+.planner-hint {
+  margin: 0;
   text-align: center;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--color-text);
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  font-style: italic;
 }
+
+/* ============================================================
+   TEAMS
+   ============================================================ */
 
 .teams-container {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.team {
-  width: 45%;
-}
-
-.team-averages {
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-.team-players-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  justify-items: center;
+  align-items: start;
 }
 
-.team-item {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-gray);
-  border-radius: 5px;
-  padding: 10px;
-  width: 100%;
-  box-sizing: border-box;
-}
+@media (min-width: 768px) {
+  .squad-chips {
+    gap: 7px;
+  }
 
-.paste-button {
-  background-color: #28a745;
-}
+  .planner-actions {
+    grid-template-columns: var(--tap) auto var(--tap);
+    justify-content: center;
+  }
 
-.paste-button:hover:enabled {
-  background-color: #218838;
-}
+  .planner-actions .generate {
+    padding-inline: 32px;
+  }
 
-.analyze-button {
-  background-color: #17a2b8;
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.analyze-button:hover:enabled {
-  background-color: #138496;
+  .teams-container {
+    gap: 16px;
+  }
 }

@@ -1,86 +1,497 @@
+/* ============================================================
+   OLIMPIA CAOS — DESIGN TOKENS
+   Single source of truth for color, type, spacing and radii.
+
+   Themes: the bare :root block defines the complete light palette.
+   The dark palette is redefined twice — once behind
+   prefers-color-scheme (guarded so an explicit light choice wins)
+   and once behind [data-theme="dark"] (so an explicit dark choice
+   wins over a light OS). Never declare a color only inside one of
+   those blocks: components must always read through a token.
+   ============================================================ */
+
 :root {
-  /* Base colors */
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-gray-light: #eeeeee;
-  --color-gray: #cccccc;
-  --color-gray-dark: #666666;
+  /* --- Neutrals: biased slightly green-cool, never pure grey --- */
+  --ground: #f5f6f2;
+  --surface: #ffffff;
+  --surface-2: #ecefe8;
+  --surface-sunk: #e2e6dc;
+  --line: #d3d8cb;
+  --line-strong: #b4bca9;
 
-  /* Text */
-  --color-text: #333333;
+  --ink: #171b16;
+  --ink-2: #4a5247;
+  --ink-3: #68705f;
 
-  /* Primary (football green) */
-  --color-primary: #2e7d32;
-  --color-primary-alt: #4caf50;
+  /* --- Accent: turf, dark enough to carry white label text --- */
+  --turf: #2f6b34;
+  --turf-bright: #3e8e43;
+  --turf-wash: #e4f0e1;
+  --on-turf: #ffffff;
 
-  /* Selection / highlights */
-  --color-success-bg: #e6f4ea;
-  --color-success-border: #c3e6cb;
+  /* --- Kit identities (light ◻️ / dark ◼️ teams) --- */
+  --kit-light: #efe7a6;
+  --kit-light-ink: #3a3411;
+  --kit-light-line: #d8ce84;
+  --kit-dark: #383d46;
+  --kit-dark-ink: #f1f3ef;
+  --kit-dark-line: #4e5560;
 
-  /* Team identities */
-  --color-team-light: #fcffcd;
-  --color-team-dark: #3f3f3f;
+  /* --- Semantic W / D / L (separate from the accent) --- */
+  --win: #2f6b34;
+  --win-wash: #e4f0e1;
+  --draw: #7e5a15;
+  --draw-wash: #f6eeda;
+  --loss: #9b3a36;
+  --loss-wash: #f7e4e3;
 
-  /* Result indicators */
-  --color-win-light: #e6f7d9;
-  --color-win-light-text: #1a4d00;
-  --color-draw: #f7f7f7;
+  /* --- Heat scale for stat cells (replaces inline hex) --- */
+  --heat-5: #d6ead8;
+  --heat-4: #e6f1e2;
+  --heat-3: #f3f0dc;
+  --heat-2: #f7e9d8;
+  --heat-1: #f7dedc;
+  --heat-ink: #171b16;
 
-  /* Borders and dividers */
-  --color-border: var(--color-gray);
-  --color-border-dark: #444444;
-  --color-bar-divider: #ff4d4d;
+  /* --- Elevation --- */
+  --shadow-sm: 0 1px 2px rgba(23, 27, 22, 0.07), 0 1px 1px rgba(23, 27, 22, 0.04);
+  --shadow-md: 0 4px 14px rgba(23, 27, 22, 0.09);
+  --shadow-lg: 0 12px 32px rgba(23, 27, 22, 0.14);
+  --scrim: rgba(23, 27, 22, 0.55);
 
-  /* Stat bar */
-  --color-bar-bg: var(--color-gray-light);
-  --color-bar-light: var(--color-team-light);
-  --color-bar-dark: #484a52;
-  --color-team-dark-text: var(--color-white);
+  /* --- Radii --- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
 
-  /* Gradients */
+  /* --- Type --- */
+  --font-display: "Archivo Narrow", "Roboto Condensed", "Oswald", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-body: "Inter Tight", "Source Sans 3", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", monospace;
+
+  /* --- Layout --- */
+  --tabbar-h: 58px;
+  --tap: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #10130f;
+    --surface: #191d18;
+    --surface-2: #212620;
+    --surface-sunk: #14180f;
+    --line: #2e342c;
+    --line-strong: #454d42;
+
+    --ink: #edf0ea;
+    --ink-2: #b0b8ab;
+    --ink-3: #7e877a;
+
+    --turf: #6bc565;
+    --turf-bright: #86d97f;
+    --turf-wash: #1c2a1b;
+    --on-turf: #10130f;
+
+    --kit-light: #e8df9b;
+    --kit-light-ink: #2e290c;
+    --kit-light-line: #8c8547;
+    --kit-dark: #2a2f37;
+    --kit-dark-ink: #e7eae4;
+    --kit-dark-line: #454c57;
+
+    --win: #6bc565;
+    --win-wash: #1c2a1b;
+    --draw: #d9ac4e;
+    --draw-wash: #2c2412;
+    --loss: #e0706b;
+    --loss-wash: #2e1918;
+
+    --heat-5: #1f3520;
+    --heat-4: #22301f;
+    --heat-3: #2f2d1c;
+    --heat-2: #33271b;
+    --heat-1: #35201f;
+    --heat-ink: #edf0ea;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --scrim: rgba(0, 0, 0, 0.66);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground: #10130f;
+  --surface: #191d18;
+  --surface-2: #212620;
+  --surface-sunk: #14180f;
+  --line: #2e342c;
+  --line-strong: #454d42;
+
+  --ink: #edf0ea;
+  --ink-2: #b0b8ab;
+  --ink-3: #7e877a;
+
+  --turf: #6bc565;
+  --turf-bright: #86d97f;
+  --turf-wash: #1c2a1b;
+  --on-turf: #10130f;
+
+  --kit-light: #e8df9b;
+  --kit-light-ink: #2e290c;
+  --kit-light-line: #8c8547;
+  --kit-dark: #2a2f37;
+  --kit-dark-ink: #e7eae4;
+  --kit-dark-line: #454c57;
+
+  --win: #6bc565;
+  --win-wash: #1c2a1b;
+  --draw: #d9ac4e;
+  --draw-wash: #2c2412;
+  --loss: #e0706b;
+  --loss-wash: #2e1918;
+
+  --heat-5: #1f3520;
+  --heat-4: #22301f;
+  --heat-3: #2f2d1c;
+  --heat-2: #33271b;
+  --heat-1: #35201f;
+  --heat-ink: #edf0ea;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.66);
+}
+
+/* ============================================================
+   LEGACY ALIASES
+   Older components still reference these names. They now resolve
+   to the tokens above so both stay in sync. Prefer the new names
+   in any new code.
+   ============================================================ */
+
+:root {
+  --color-white: var(--surface);
+  --color-black: var(--ink);
+  --color-gray-light: var(--surface-2);
+  --color-gray: var(--line);
+  --color-gray-dark: var(--ink-3);
+
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-2);
+
+  --color-primary: var(--turf);
+  --color-primary-alt: var(--turf-bright);
+  --color-primary-dark: var(--turf);
+
+  --color-success-bg: var(--turf-wash);
+  --color-success-border: var(--turf);
+
+  --color-team-light: var(--kit-light);
+  --color-team-dark: var(--kit-dark);
+  --color-team-dark-text: var(--kit-dark-ink);
+
+  --color-win-light: var(--win-wash);
+  --color-win-light-text: var(--win);
+  --color-draw: var(--draw-wash);
+
+  --color-border: var(--line);
+  --color-border-dark: var(--line-strong);
+  --color-bar-divider: var(--line-strong);
+
+  --color-bar-bg: var(--surface-sunk);
+  --color-bar-light: var(--kit-light);
+  --color-bar-dark: var(--kit-dark);
+
+  --color-background: var(--ground);
+  --color-error: var(--loss);
+  --color-shadow: rgba(0, 0, 0, 0.1);
+
   --gradient-light: linear-gradient(
     to bottom,
-    var(--color-white),
-    var(--color-team-light)
+    var(--surface),
+    var(--kit-light)
   );
-  --gradient-dark: linear-gradient(to bottom, #4a4f5a, var(--color-team-dark));
-
-  /* Shadows */
-  --color-shadow: rgba(0, 0, 0, 0.1);
+  --gradient-dark: linear-gradient(
+    to bottom,
+    var(--line-strong),
+    var(--kit-dark)
+  );
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Base theme overrides */
-    --color-white: #121212;
-    --color-text: #e0e0e0;
-    --color-gray: #444;
-    --color-gray-light: #2a2a2a;
-    --color-gray-dark: #aaa;
 
-    --color-border: #444;
-    --color-border-dark: #666;
+/* ============================================================
+   PRIMITIVES
+   Shared across components so each screen doesn't reinvent them.
+   ============================================================ */
 
-    --color-success-bg: #1e442b;
-    --color-success-border: #3e995e;
+/* --- Buttons --- */
+.oc-btn {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 12px 16px;
+  min-height: var(--tap);
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: var(--turf);
+  color: var(--on-turf);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.14s ease;
+}
 
-    --color-primary: #4caf50;
-    --color-primary-alt: #66bb6a;
+.oc-btn:hover:enabled {
+  background: var(--turf-bright);
+}
 
-    --color-shadow: rgba(0, 0, 0, 0.4);
+.oc-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 
-    /* ❗ Team identity colors */
-    --color-team-light: #f6ffcd;
-    --color-team-dark: #2e2e2e;
-    --color-bar-light: var(--color-team-light);
-    --color-bar-dark: #484a52;
-    --color-team-dark-text: var(--color-text);
+.oc-btn:disabled {
+  background: var(--surface-sunk);
+  color: var(--ink-3);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
 
-    /* Gradients maintain identity */
-    --gradient-light: linear-gradient(to bottom, #333, var(--color-team-light));
-    --gradient-dark: linear-gradient(
-      to bottom,
-      #4a4f5a,
-      var(--color-team-dark)
-    );
+.oc-btn.ghost {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+
+.oc-btn.ghost:hover:enabled {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.oc-btn.icon {
+  padding: 0;
+  width: var(--tap);
+  min-height: var(--tap);
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+/* --- Cards & labels --- */
+.oc-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.oc-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* --- Segmented control --- */
+.oc-segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--surface-sunk);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.oc-segmented::-webkit-scrollbar {
+  display: none;
+}
+
+.oc-seg {
+  flex: 1;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  min-height: 34px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.oc-seg:hover {
+  color: var(--ink);
+}
+
+.oc-seg:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 1px;
+}
+
+.oc-seg[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Kit swatch + team naming --- */
+.oc-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.oc-swatch.light {
+  background: var(--kit-light);
+  border: 1px solid var(--kit-light-line);
+}
+
+.oc-swatch.dark {
+  background: var(--kit-dark);
+  border: 1px solid var(--kit-dark-line);
+}
+
+/* --- W/D/L pips --- */
+.oc-pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 0;
+  padding: 0;
+}
+
+.oc-pip.small {
+  width: 18px;
+  height: 18px;
+  font-size: 0.62rem;
+  border-radius: 4px;
+}
+
+.oc-pip.win {
+  background: var(--win-wash);
+  color: var(--win);
+}
+
+.oc-pip.draw {
+  background: var(--draw-wash);
+  color: var(--draw);
+}
+
+.oc-pip.loss {
+  background: var(--loss-wash);
+  color: var(--loss);
+}
+
+button.oc-pip {
+  cursor: pointer;
+}
+
+button.oc-pip:focus-visible {
+  outline: 2px solid var(--turf);
+  outline-offset: 2px;
+}
+
+/* --- Attribute bars --- */
+.oc-attrs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.oc-attr {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr 3rem;
+  align-items: center;
+  gap: 10px;
+}
+
+.oc-attr .k {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.oc-attr .track {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+
+.oc-attr .bar {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--turf);
+}
+
+.oc-attr .v {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* --- Player avatars ---
+   The generated SVG carries its own viewBox; the wrapper sizes it and
+   clips it to a circle so callers only set width/height. */
+.player-avatar {
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 50%;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.player-avatar > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Status text --- */
+.oc-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--ink-3);
+}
+
+.oc-state.error {
+  color: var(--loss);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

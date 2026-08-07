@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DataGrid, GridColDef, GridRowParams } from "@mui/x-data-grid";
+import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { FaClipboardCheck, FaRegClipboard } from "react-icons/fa6";
 import { Player } from "../../data/players";
 import {
@@ -7,8 +7,10 @@ import {
   formatTeamForSharing,
   calculateTeamEnhancedAverage,
   calculateTeamTrueSkillAverage,
-  getGradientColor,
 } from "../../utils/team-utils";
+import { getBalanceTone } from "../../utils/stat-colors";
+import { useIsDesktop } from "../../utils/use-media-query";
+import { TEAM_LABEL } from "../../utils/team-labels";
 import "./AllCombinationsTable.css";
 
 interface TeamCombination {
@@ -32,6 +34,7 @@ export const AllCombinationsTable = ({
     new Set(),
   );
   const [copied, setCopied] = useState(false);
+  const isDesktop = useIsDesktop();
 
   // Calculates how many players switched teams between combinations
   const calculateTeamChanges = (
@@ -149,38 +152,36 @@ export const AllCombinationsTable = ({
   const columns: GridColDef[] = [
     {
       field: "selected",
-      headerName: "☑️",
-      width: 60,
+      headerName: "",
+      width: 56,
       sortable: false,
       renderCell: (params) => (
         <input
           type="checkbox"
+          className="combination-checkbox"
           checked={selectedCombinations.has(params.row.id)}
+          aria-label={`Selecciona la combinació ${params.row.id + 1}`}
           onChange={(e) =>
             handleCheckboxChange(params.row.id, e.target.checked)
           }
-          style={{
-            transform: "scale(1.2)",
-            cursor: "pointer",
-          }}
         />
       ),
     },
     {
       field: "team1Names",
-      headerName: "Equip ◻️",
-      width: 460,
+      headerName: TEAM_LABEL.light,
+      width: 420,
       sortable: false,
     },
     {
       field: "team2Names",
-      headerName: "Equip ◼️",
-      width: 460,
+      headerName: TEAM_LABEL.dark,
+      width: 420,
       sortable: false,
     },
     {
       field: "team1TrueSkill",
-      headerName: "TS ◻️",
+      headerName: `TS ${TEAM_LABEL.light}`,
       width: 120,
       type: "number",
       valueFormatter: (value) => Number(value).toFixed(2),
@@ -192,7 +193,7 @@ export const AllCombinationsTable = ({
     },
     {
       field: "team2TrueSkill",
-      headerName: "TS ◼️",
+      headerName: `TS ${TEAM_LABEL.dark}`,
       width: 120,
       type: "number",
       valueFormatter: (value) => Number(value).toFixed(2),
@@ -208,26 +209,14 @@ export const AllCombinationsTable = ({
       width: 120,
       type: "number",
       renderCell: (params) => (
-        <div
-          style={{
-            backgroundColor: getGradientColor(params.value, 3.5),
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "'Courier New', monospace",
-            fontWeight: "bold",
-            color: params.value > 1.75 ? "white" : "black",
-          }}
-        >
+        <div className={`diff-cell ${getBalanceTone(params.value, 1.75)}`}>
           {Number(params.value).toFixed(2)}
         </div>
       ),
     },
     {
       field: "team1EnhancedAvg",
-      headerName: "Mitja ◻️",
+      headerName: `Mitjana ${TEAM_LABEL.light}`,
       width: 140,
       type: "number",
       valueFormatter: (value) => Number(value).toFixed(2),
@@ -239,7 +228,7 @@ export const AllCombinationsTable = ({
     },
     {
       field: "team2EnhancedAvg",
-      headerName: "Mitja ◼️",
+      headerName: `Mitjana ${TEAM_LABEL.dark}`,
       width: 140,
       type: "number",
       valueFormatter: (value) => Number(value).toFixed(2),
@@ -255,126 +244,129 @@ export const AllCombinationsTable = ({
       width: 140,
       type: "number",
       renderCell: (params) => (
-        <div
-          style={{
-            backgroundColor: getGradientColor(params.value, 0.4),
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "'Courier New', monospace",
-            fontWeight: "bold",
-            color: params.value > 0.2 ? "white" : "black",
-          }}
-        >
+        <div className={`diff-cell ${getBalanceTone(params.value, 0.2)}`}>
           {Number(params.value).toFixed(2)}
         </div>
       ),
     },
   ];
 
-  const handleRowClick = (params: GridRowParams) => {
-    const combination = params.row._combination;
-    console.log(`=== Combination ${params.row.id} (Click Debug) ===`);
-    console.log(
-      "Team 1:",
-      combination.team1.map((p: Player) => p.name),
-    );
-    console.log(
-      "Team 2:",
-      combination.team2.map((p: Player) => p.name),
-    );
-    console.log("Pre-calculated differences:");
-    console.log("  TrueSkill:", combination.trueSkillDiff);
-    console.log("  Enhanced Avg:", combination.enhancedAvgDiff);
-  };
-
   return (
-    <div className="combinations-fullscreen">
-      <div className="combinations-header-fullscreen">
-        <div>
-          <h2>
-            Totes les Combinacions Possibles ({rows.length}/
-            {combinations.length})
-          </h2>
-          {selectedCombinations.size > 0 && (
-            <p style={{ margin: "5px 0", fontSize: "0.9rem", color: "#666" }}>
-              {selectedCombinations.size} combinacions seleccionades · Mostrant
-              combinacions amb &gt;2 canvis d'equip
-            </p>
-          )}
+    <div className="combinations-fullscreen" role="dialog" aria-modal="true">
+      <header className="combinations-header">
+        <div className="combinations-heading">
+          <h2>Combinacions possibles</h2>
+          <p className="combinations-sub">
+            {rows.length} de {combinations.length}
+            {selectedCombinations.size > 0 &&
+              ` · ${selectedCombinations.size} seleccionades · només amb >2 canvis`}
+          </p>
         </div>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+
+        <div className="combinations-actions">
           {selectedCombinations.size > 0 && (
             <button
+              type="button"
               onClick={handleCopySelected}
-              className="copy-button-fullscreen"
+              className="oc-btn copy-action"
               title="Copia les combinacions seleccionades"
             >
               {copied ? (
                 <>
-                  <FaClipboardCheck /> Copiat!
+                  <FaClipboardCheck aria-hidden="true" /> Copiat
                 </>
               ) : (
                 <>
-                  <FaRegClipboard /> Copia
+                  <FaRegClipboard aria-hidden="true" /> Copia
                 </>
               )}
             </button>
           )}
-          <button className="close-button-fullscreen" onClick={onClose}>
-            ✕ Tanca
+          <button
+            type="button"
+            className="oc-btn ghost icon"
+            onClick={onClose}
+            aria-label="Tanca"
+            title="Tanca"
+          >
+            ✕
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="combinations-table-fullscreen">
-        <DataGrid
-          rows={rows}
-          columns={columns}
-          initialState={{
-            sorting: {
-              sortModel: [{ field: "enhancedAvgDiff", sort: "asc" }],
-            },
-          }}
-          onRowClick={handleRowClick}
-          disableColumnFilter
-          disableDensitySelector
-          disableRowSelectionOnClick
-          autoHeight={false}
-          sx={{
-            height: "100%",
-            "& .MuiDataGrid-columnHeaders": {
-              backgroundColor: "#f1f3f4",
-              fontWeight: "bold",
-              fontSize: "0.9rem",
-            },
-            "& .MuiDataGrid-cell": {
-              display: "flex",
-              alignItems: "center",
-              fontFamily: "'Courier New', monospace",
-              fontSize: "0.85rem",
-            },
-            "& .balanced-cell": {
-              backgroundColor: "#e8f5e8",
-              color: "#2e7d32",
-              fontWeight: "bold",
-            },
-            "& .unbalanced-cell": {
-              backgroundColor: "#ffebee",
-              color: "#d32f2f",
-              fontWeight: "bold",
-            },
-            "& .advantage-cell": {
-              backgroundColor: "rgba(76, 175, 80, 0.1)",
-            },
-            "& .disadvantage-cell": {
-              backgroundColor: "rgba(244, 67, 54, 0.1)",
-            },
-          }}
-        />
-      </div>
+      {isDesktop ? (
+        <div className="combinations-grid-wrap">
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            initialState={{
+              sorting: {
+                sortModel: [{ field: "enhancedAvgDiff", sort: "asc" }],
+              },
+            }}
+            disableColumnFilter
+            disableDensitySelector
+            disableRowSelectionOnClick
+            autoHeight={false}
+          />
+        </div>
+      ) : (
+        <ul className="combination-list">
+          {rows.map((row) => {
+            const isSelected = selectedCombinations.has(row.id);
+            return (
+              <li
+                key={row.id}
+                className={`combination-card ${isSelected ? "selected" : ""}`.trim()}
+              >
+                <label className="combination-pick">
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={(e) =>
+                      handleCheckboxChange(row.id, e.target.checked)
+                    }
+                  />
+                  <span className="combination-diffs">
+                    <span className="combination-diff">
+                      <span className="oc-label">Diff mitjana</span>
+                      <span className="v">{row.enhancedAvgDiff.toFixed(2)}</span>
+                    </span>
+                    <span className="combination-diff">
+                      <span className="oc-label">Diff TS</span>
+                      <span className="v">{row.trueSkillDiff.toFixed(2)}</span>
+                    </span>
+                  </span>
+                </label>
+
+                <div className="combination-teams">
+                  <div className="combination-team light">
+                    <span className="combination-team-head">
+                      <span className="oc-swatch light" aria-hidden="true" />
+                      {TEAM_LABEL.light}
+                      <span className="combination-team-avg">
+                        {row.team1EnhancedAvg.toFixed(2)}
+                      </span>
+                    </span>
+                    <span className="combination-names">{row.team1Names}</span>
+                  </div>
+
+                  <div className="combination-team dark">
+                    <span className="combination-team-head">
+                      <span className="oc-swatch dark" aria-hidden="true" />
+                      {TEAM_LABEL.dark}
+                      <span className="combination-team-avg">
+                        {row.team2EnhancedAvg.toFixed(2)}
+                      </span>
+                    </span>
+                    <span className="combination-names">{row.team2Names}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 };
