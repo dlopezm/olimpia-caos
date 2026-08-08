@@ -18,6 +18,7 @@ import {
 import { useData } from "../../stores/DataStore";
 import { PastePlayersModal } from "./PastePlayersModal";
 import { AllCombinationsTable } from "./AllCombinationsTable";
+import { MatchTrivia } from "./MatchTrivia";
 
 function getParamIds(param: string | null): string[] {
   return (
@@ -287,6 +288,8 @@ export const MatchPlanner = () => {
           <p className="planner-hint">Toca un jugador per canviar-lo d'equip</p>
 
           <TeamComparison team1={teams.team1} team2={teams.team2} />
+
+          <MatchTrivia team1={teams.team1} team2={teams.team2} />
 
           <ShareButton text={shareMessage} />
         </>
