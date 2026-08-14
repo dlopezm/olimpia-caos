@@ -9,6 +9,8 @@ export interface MatchPlayer {
 
 export interface MatchResult {
   _id: string;
+  /** Sanity document creation time, used to order matches sharing a date. */
+  _createdAt?: string;
   date: string;
   result: "white" | "dark" | "draw";
   localScore?: number;

@@ -1,0 +1,12 @@
+@import "/src/theme.css";
+
+.match-trivia.history-match-trivia {
+  margin-left: 10px;
+  padding: 10px 12px;
+  gap: 8px;
+  box-shadow: none;
+}
+
+.history-match-trivia .trivia-item {
+  padding: 8px 10px;
+}

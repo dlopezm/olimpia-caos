@@ -8,6 +8,8 @@ import {
   PlayerTrueSkill,
   getAllPlayerTrueSkillFromSnapshot,
 } from "../../trueskill-utils";
+import { findMatchTriviaForMatch } from "../../utils/match-history-trivia";
+import { HistoricalMatchTrivia } from "../historical-matches/HistoricalMatchTrivia";
 import "./MatchPage.css";
 
 export const MatchPage = () => {
@@ -42,6 +44,11 @@ export const MatchPage = () => {
   }, [rawMatches, players]);
 
   const match = matches.find((m) => m._id === matchId);
+
+  const matchTrivia = useMemo(() => {
+    if (!matchId) return [];
+    return findMatchTriviaForMatch(rawMatches, matchId);
+  }, [matchId, rawMatches]);
 
   // Calculate TrueSkill ratings for this match
   const { beforeRatings } = useMemo(() => {
@@ -121,6 +128,8 @@ export const MatchPage = () => {
         compact={false}
         beforeRatings={beforeRatings}
       />
+
+      <HistoricalMatchTrivia trivia={matchTrivia} />
 
       <MatchPlayerDetails match={match} allMatches={rawMatches} />
     </div>

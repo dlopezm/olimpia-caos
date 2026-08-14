@@ -27,6 +27,7 @@ export const allPlayersQuery = (
 
 export const allMatchesQuery = `*[_type == "match"] | order(date desc){
   _id,
+  _createdAt,
   date,
   result,
   localScore,
