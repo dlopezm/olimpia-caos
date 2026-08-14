@@ -1,22 +1,52 @@
 import { Player } from "../data/players";
 import { calculateEnhancedAverage } from "../trueskill-utils";
+import { TEAM_LABEL } from "./team-labels";
 
 export const formatTeamNames = (team: Player[]): string => {
   return team.map((p) => p.name).join(", ");
 };
 
-// Formats team for sharing/copying (matches MatchPlanner format)
-export const formatTeamForSharing = (
-  players: Player[],
-  symbol: string,
+const formatTeamShareStats = (players: Player[]) => ({
+  rating: calculateTeamEnhancedAverage(players).toFixed(2),
+  trueSkill: calculateTeamTrueSkillAverage(players).toFixed(1),
+});
+
+/**
+ * Formats a complete team distribution for copying/sharing. Plain text labels
+ * avoid the platform-dependent light/dark square emoji used previously.
+ */
+export const formatTeamDistributionForSharing = (
+  lightTeam: Player[],
+  darkTeam: Player[],
 ): string => {
-  const average =
-    players.reduce((acc, p) => acc + calculateEnhancedAverage(p), 0) /
-    players.length;
-  const trueSkillAvg = calculateTeamTrueSkillAverage(players);
+  const playerRowCount = Math.max(lightTeam.length, darkTeam.length);
+  const playerRows = Array.from({ length: playerRowCount }, (_, index) => [
+    lightTeam[index]?.name ?? "",
+    darkTeam[index]?.name ?? "",
+  ]);
+  const leftColumn = [
+    TEAM_LABEL.light.toUpperCase(),
+    ...playerRows.map(([name]) => name),
+  ];
+  const leftColumnWidth = Math.max(...leftColumn.map((value) => value.length));
+  const formatColumns = (left: string, right: string) =>
+    `${left.padEnd(leftColumnWidth + 3)}${right}`.trimEnd();
+
+  const lightStats = formatTeamShareStats(lightTeam);
+  const darkStats = formatTeamShareStats(darkTeam);
+
   return [
-    `Equip ${symbol}: ${average.toFixed(2)} TS:${trueSkillAvg.toFixed(1)}`,
-    ...players.map((p) => ` ${symbol} ${p.name}`),
+    "```",
+    formatColumns(
+      TEAM_LABEL.light.toUpperCase(),
+      TEAM_LABEL.dark.toUpperCase(),
+    ),
+    ...playerRows.map(([lightPlayer, darkPlayer]) =>
+      formatColumns(lightPlayer, darkPlayer),
+    ),
+    "```",
+    `Rating: ${lightStats.rating} / ${darkStats.rating}`,
+    `TS: ${lightStats.trueSkill} / ${darkStats.trueSkill}`,
   ].join("\n");
 };
 

@@ -3,9 +3,8 @@ import { MatchOutcomeLetter, TeamColor } from "../types/match";
 /**
  * Team naming used across the UI.
  *
- * The ◻️/◼️ emoji render inconsistently across devices, so the interface
- * identifies teams by name + kit colour instead. The emoji are still used
- * in text shared to WhatsApp, where they work fine — see team-utils.ts.
+ * The ◻️/◼️ emoji render inconsistently across devices, so both the interface
+ * and copied/shared text identify teams by name instead.
  */
 export const TEAM_LABEL: Record<TeamColor, string> = {
   light: "Clars",

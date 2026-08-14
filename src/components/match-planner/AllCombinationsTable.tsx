@@ -4,7 +4,7 @@ import { FaClipboardCheck, FaRegClipboard } from "react-icons/fa6";
 import { Player } from "../../data/players";
 import {
   formatTeamNames,
-  formatTeamForSharing,
+  formatTeamDistributionForSharing,
   calculateTeamEnhancedAverage,
   calculateTeamTrueSkillAverage,
 } from "../../utils/team-utils";
@@ -91,9 +91,11 @@ export const AllCombinationsTable = ({
         const combinationUrl = `${window.location.origin}/olimpia-caos?${params.toString()}`;
 
         return [
-          `=== Combinació ${idx + 1} ===`,
-          formatTeamForSharing(combination.team1, "▫️"),
-          formatTeamForSharing(combination.team2, "◾️"),
+          `*${String.fromCharCode(65 + idx)}*`,
+          formatTeamDistributionForSharing(
+            combination.team1,
+            combination.team2,
+          ),
           combinationUrl,
           "",
         ].join("\n");
@@ -330,7 +332,9 @@ export const AllCombinationsTable = ({
                   <span className="combination-diffs">
                     <span className="combination-diff">
                       <span className="oc-label">Diff mitjana</span>
-                      <span className="v">{row.enhancedAvgDiff.toFixed(2)}</span>
+                      <span className="v">
+                        {row.enhancedAvgDiff.toFixed(2)}
+                      </span>
                     </span>
                     <span className="combination-diff">
                       <span className="oc-label">Diff TS</span>

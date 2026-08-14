@@ -12,7 +12,7 @@ import "./MatchPlanner.css";
 import { ShareButton } from "./ShareButton";
 import { calculateEnhancedAverage } from "../../trueskill-utils";
 import {
-  formatTeamForSharing,
+  formatTeamDistributionForSharing,
   calculateTeamEnhancedAverage,
 } from "../../utils/team-utils";
 import { useData } from "../../stores/DataStore";
@@ -109,10 +109,7 @@ export const MatchPlanner = () => {
   useEffect(() => {
     if (!teams) return;
 
-    const output = [
-      formatTeamForSharing(teams.team1, "▫️"),
-      formatTeamForSharing(teams.team2, "◾️"),
-    ].join("\n");
+    const output = formatTeamDistributionForSharing(teams.team1, teams.team2);
     setShareMessage(output);
   }, [teams]);
 
