@@ -64,8 +64,7 @@
 .heat-fixtures a:hover {
   background: #ffcf77;
 }
-.heat-fixtures time,
-.weather-source {
+.heat-fixtures time {
   font: 600 0.76rem/1.35 var(--font-mono);
 }
 .heat-fixtures strong {
@@ -79,13 +78,6 @@
   font-weight: bold;
   border: 2px solid var(--ink);
   padding: 11px 16px;
-}
-.weather-source {
-  display: block;
-  margin-top: 12px;
-}
-.weather-source a {
-  color: inherit;
 }
 .weather-book {
   padding: 0;

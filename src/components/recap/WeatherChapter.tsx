@@ -6,7 +6,7 @@ import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { weather2026 } from "./weather-2026";
 import "./weather-chapter.css";
 
-type Fixture = { match: MatchResult; temp: number; rain: number };
+type Fixture = { match: MatchResult; temp: number };
 type Group = { label: string; includes: (f: Fixture) => boolean };
 const groups: Group[] = [
   { label: "≤15 °C", includes: (f) => f.temp <= 15 },
@@ -37,7 +37,7 @@ export function WeatherChapter({
   } | null>(null);
   const fixtures = games.flatMap((match) => {
     const reading = weather2026[match.date.slice(0, 10)];
-    return reading ? [{ match, temp: reading[0], rain: reading[1] }] : [];
+    return reading ? [{ match, temp: reading[0] }] : [];
   });
   const albert = roster.find((p) => p.name === "Albert");
   const hottest = fixtures.filter(
@@ -46,7 +46,6 @@ export function WeatherChapter({
   const wins = hottest.filter(
     (f) => albert && outcome(f.match, albert._id) === "V",
   ).length;
-  const wet = fixtures.filter((f) => f.rain > 0).length;
   const bands = groups.map((g) => ({
     label: g.label,
     fixtures: fixtures.filter(g.includes),
@@ -131,11 +130,6 @@ export function WeatherChapter({
           ))}
         </ul>
       )}
-      <p>
-        {wet === 1 ? "Només en un partit" : "En " + wet + " partits"} dels{" "}
-        {fixtures.length} amb dades, el model estima pluja entre les 17 i les 18
-        h.
-      </p>
       <button
         ref={opener}
         className="weather-open"
@@ -145,12 +139,6 @@ export function WeatherChapter({
       >
         Compara els {roster.length} jugadors ↗
       </button>
-      <small className="weather-source">
-        Temperatura estimada a les 17 h, hora de Barcelona.{" "}
-        <a href="https://open-meteo.com/en/docs/historical-forecast-api">
-          Météo-France AROME · Open-Meteo
-        </a>
-      </small>
       <dialog
         ref={dialog}
         className="weather-book"
