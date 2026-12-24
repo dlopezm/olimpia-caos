@@ -1,0 +1,14 @@
+/* The opaque shapes describe the player's skin, hair and kit. Keep the
+   translucent shadows and small expression details from the original art. */
+.manga-recap .player-avatar svg g path[fill]:not([fill-opacity]),
+.print-portrait g path[fill]:not([fill-opacity]) {
+  stroke: #202936;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.manga-recap .player-avatar svg g [fill-opacity=".6"],
+.print-portrait g [fill-opacity=".6"] {
+  fill: #202936;
+  fill-opacity: 0.92;
+}

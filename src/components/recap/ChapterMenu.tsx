@@ -8,6 +8,8 @@ export function ChapterMenu({ editorial }: { editorial: boolean }) {
     ...(editorial
       ? [
           ["victories", "Victòries"],
+          ["ratxa", "La ratxa de l’any"],
+          ["duel", "De companys a rivals"],
           ["lliga-individual", "Classificació"],
         ]
       : []),

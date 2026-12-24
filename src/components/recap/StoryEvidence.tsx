@@ -1,5 +1,6 @@
+import { marcStreakMatches } from "./stories-2026";
 import { StreakComic } from "./StreakComic";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
@@ -61,8 +62,9 @@ function LineupHistory({
   players: Map<string, Player>;
 }) {
   const [step, setStep] = useState(0);
-  const games = own.filter(
-    (m) => m.date >= "2026-04-17" && m.date.slice(0, 10) <= "2026-06-19",
+  const games = useMemo(
+    () => marcStreakMatches(own, player._id),
+    [own, player._id],
   );
   const selected = games[step];
   if (!selected) return null;

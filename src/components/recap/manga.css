@@ -1,0 +1,1386 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../../assets/fonts/BarlowCondensed-BlackItalic-latin.woff2")
+    format("woff2");
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+}
+
+.manga-recap {
+  --ink: #1b2531;
+  --night: #192534;
+  --paper: #fcf6e8;
+  --line: #c9c4b8;
+  --lime: #ffc96a;
+  --vermillion: #b52e25;
+  --aqua: #a7ceca;
+  --lettering: "Barlow Condensed", Impact, sans-serif;
+  --screen-tone: radial-gradient(circle, #17253330 0.9px, transparent 1.1px) 0
+    0 / 5px 5px;
+}
+.manga-recap :is(a, button, input):focus-visible {
+  outline: 3px solid #08788b;
+  outline-offset: 3px;
+}
+.manga-recap :is(h1, h2),
+.manga-recap .rec-headline h3 {
+  font: italic 900 clamp(3rem, 6.8vw, 6.4rem) / 0.94 var(--lettering);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.manga-recap .rec-cap {
+  display: table;
+  color: inherit;
+  font: 700 0.76rem/1.35 var(--font-mono);
+  letter-spacing: 0.075em;
+  margin-bottom: clamp(14px, 2.2vh, 23px);
+  border-top: 3px solid currentColor;
+  padding-top: 6px;
+}
+.manga-recap .rec-scene {
+  border-top: 3px solid var(--ink);
+}
+.manga-recap .rec-cover {
+  isolation: isolate;
+  overflow: clip;
+  color: var(--ink);
+  background: var(--paper);
+  padding-block: clamp(26px, 5svh, 70px);
+}
+.manga-recap .rec-cover::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  z-index: -1;
+  background: var(--screen-tone);
+  mask-image: linear-gradient(transparent, black);
+}
+.manga-recap .rec-cover .rec-wrap {
+  width: min(91%, 1250px);
+}
+.manga-recap .rec-brand {
+  padding: 8px 0;
+  border-block: 4px solid var(--ink);
+  border-bottom-width: 1px;
+}
+.manga-recap .rec-brand a {
+  color: inherit;
+  text-decoration: none;
+  font: italic 900 1.45rem/0.95 var(--lettering);
+  letter-spacing: -0.025em;
+}
+.manga-recap .rec-hero {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(16px, 3vw, 44px);
+  padding: clamp(24px, 5vh, 60px) 0;
+}
+.manga-recap .rec-cover h1 {
+  font-size: clamp(4.7rem, 8.9vw, 9.2rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+  text-wrap: initial;
+}
+.manga-recap .rec-cover h1 span {
+  color: var(--vermillion);
+}
+.manga-recap .rec-lead {
+  max-width: 33ch;
+  line-height: 1.45;
+}
+.manga-recap .rec-next {
+  color: var(--paper);
+  background: var(--ink);
+  border-left: 6px solid #ed6344;
+  padding: 12px 19px;
+  text-decoration: none;
+}
+.opening-shot {
+  position: relative;
+  aspect-ratio: 1.16;
+  border: clamp(3px, 0.4vw, 6px) solid #1b2531;
+  box-shadow: 6px 7px 0 #1b2531;
+  background: #a8d1d1;
+  transform: rotate(-2deg);
+  overflow: hidden;
+}
+.opening-shot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.opening-year {
+  position: absolute;
+  bottom: -0.02em;
+  right: 0.12em;
+  font: italic 900 clamp(3.2rem, 7vw, 7.4rem) / 1 var(--lettering);
+  letter-spacing: -0.035em;
+  color: var(--paper);
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 3px 4px 0 var(--ink);
+}
+.impact-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.manga-recap .rec-score {
+  overflow: clip;
+}
+.manga-recap .rec-score-red {
+  background: #f0bf61;
+  color: var(--ink);
+}
+.manga-recap .rec-score-dark {
+  background: #213340;
+  color: var(--paper);
+}
+.manga-recap .rec-score .rec-sheet {
+  position: static;
+}
+.manga-recap .rec-score .impact-lines {
+  opacity: 0.15;
+}
+.manga-recap .rec-score-dark .impact-lines {
+  color: #b1dbd6;
+  opacity: 0.14;
+}
+.manga-recap .rec-score-layout {
+  position: relative;
+}
+.manga-recap .rec-score h2 {
+  text-transform: uppercase;
+}
+.manga-recap .rec-bigscore {
+  font-family: var(--lettering);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.045em;
+  font-size: clamp(5rem, 11vw, 10.5rem);
+}
+.manga-recap .rec-bigscore small {
+  letter-spacing: 0.07em;
+  font-style: normal;
+}
+.manga-recap .rec-field {
+  border: 4px solid var(--ink);
+  outline: 2px solid var(--paper);
+  box-shadow: 7px 8px 0 var(--ink);
+  background:
+    var(--screen-tone),
+    repeating-linear-gradient(0deg, #74a49b 0 12.5%, #8cb3a6 12.5% 25%);
+}
+.manga-recap .rec-field-player b {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding-inline: 8px;
+  box-shadow: 1px 2px 0 var(--ink);
+}
+.manga-recap .rec-field-player.dark b {
+  color: var(--paper);
+  background: var(--ink);
+}
+.manga-recap .rec-field-player:is(:hover, :focus-visible) .player-avatar {
+  transform: translateY(-3px);
+}
+.manga-recap .record-thread span,
+.manga-recap .chapter-label {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.manga-recap .rec-progress {
+  background: #c53b2b;
+}
+.manga-recap .long-field {
+  position: relative;
+  height: clamp(210px, 42svh, 460px);
+  overflow: hidden;
+  pointer-events: none;
+  background: #89ad98;
+  border-block: 3px solid var(--ink);
+}
+.manga-recap .rec-shirts {
+  background: #ecd6ad;
+}
+.manga-recap .rec-strip {
+  border: 2px solid var(--ink);
+}
+.manga-recap .rec-strip b {
+  font-family: var(--lettering);
+  font-weight: 900;
+  font-style: italic;
+}
+.manga-recap .rec-strip b:first-child {
+  background: var(--paper);
+}
+.manga-recap .rec-strip b:last-child {
+  background: var(--ink);
+}
+.manga-recap .rec-strip small {
+  font-style: normal;
+}
+.manga-recap .rec-chart i {
+  background: repeating-linear-gradient(-50deg, #1d4851 0 7px, #34616a 7px 9px);
+  border-top: 4px solid var(--ink);
+}
+.manga-recap .rec-league td:nth-child(7) {
+  background: #eee1b6;
+}
+.manga-recap .rec-league-toggle {
+  border-radius: 0;
+}
+.manga-recap .duel-chapter {
+  background: #eee8d8;
+}
+.manga-recap .duel-chapter .rec-sheet {
+  max-width: 990px;
+  margin: auto;
+}
+.manga-recap .duel-page {
+  display: block;
+  max-width: none;
+  margin: clamp(18px, 3vw, 36px) 0 0;
+}
+.duel-prologue {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.duel-prologue h3,
+.duel-stage h3 {
+  font: italic 900 clamp(1.55rem, 3.3vw, 3.4rem) / 1 var(--lettering);
+  margin: 0;
+}
+.manga-recap .duel-stamps {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.manga-recap .duel-stamps a {
+  display: grid;
+  padding: 5px clamp(7px, 1.4vw, 18px);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-top-width: 3px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.duel-stamps strong {
+  font: italic 900 1.6rem/1 var(--lettering);
+}
+.duel-stamps small {
+  font: 600 0.68rem var(--font-mono);
+}
+.duel-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  background: #a9cdca;
+}
+.duel-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--screen-tone);
+  mask-image: linear-gradient(155deg, black, transparent 68%, black);
+}
+.duel-stage .impact-lines {
+  color: var(--ink);
+  opacity: 0.78;
+}
+.duel-stage h3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 8px 20px 10px 12px;
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  background: var(--ink);
+  color: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%);
+}
+.duel-stage h3 span {
+  color: #ffc96a;
+}
+.duel-cutins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+}
+.duel-cutin {
+  height: clamp(190px, 29vw, 320px);
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+.duel-cutin .player-avatar {
+  display: block;
+  transform: translateY(10%) rotate(-5deg);
+}
+.duel-cutin:last-child .player-avatar {
+  transform: translateY(11%) rotate(5deg);
+}
+.duel-cutin svg {
+  display: block;
+  width: clamp(165px, 32vw, 350px);
+  height: auto;
+}
+.duel-cutin b {
+  position: absolute;
+  bottom: 3%;
+  left: 9%;
+  font: italic 900 clamp(1.55rem, 3.8vw, 4rem) / 1 var(--lettering);
+  color: white;
+  padding: 0.05em 0.26em 0.12em;
+  background: var(--ink);
+  transform: rotate(-5deg);
+}
+.duel-cutin:last-child b {
+  left: auto;
+  right: 7%;
+  transform: rotate(3deg);
+}
+.manga-recap .duel-score {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 7px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(12px, 2.5vw, 25px);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+.duel-result {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 0.55em;
+}
+.duel-result span {
+  display: grid;
+  text-align: center;
+  font: bold 0.78rem var(--font-mono);
+  text-transform: uppercase;
+}
+.duel-result b {
+  font: italic 900 clamp(4.4rem, 9vw, 9rem) / 0.88 var(--lettering);
+}
+.duel-result i {
+  font: italic 900 2.2rem var(--lettering);
+  align-self: center;
+}
+.duel-result span:first-child b {
+  color: var(--vermillion);
+}
+.manga-recap .duel-aftermath p {
+  font:
+    400 clamp(1.3rem, 2.9vw, 2.4rem) / 1.07 "Instrument Serif",
+    serif;
+  max-width: 24ch;
+  margin: 0;
+}
+.duel-aftermath .rec-match-link {
+  margin-top: 9px;
+  font-size: 0.85rem;
+}
+.manga-recap .duel-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  grid-column: 1/-1;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.manga-recap .duel-teams b {
+  display: block;
+  color: var(--ink);
+}
+.manga-recap .rec-person {
+  background: var(--paper);
+  color: var(--ink);
+}
+.manga-recap .rec-person .rec-sheet {
+  outline: 0;
+  border: 3px solid var(--ink);
+  background: #fffaf0;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.personal-splash {
+  position: relative;
+}
+.manga-recap .personal-splash {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(110px, 0.7fr);
+  align-content: center;
+  min-height: clamp(185px, 24vw, 310px);
+  margin: calc(-1 * clamp(16px, 4vw, 42px));
+  margin-bottom: 24px;
+  padding: clamp(16px, 4vw, 42px);
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 4px solid var(--ink);
+  background: linear-gradient(
+    110deg,
+    var(--ink) 57%,
+    var(--paper) 57% 58%,
+    var(--ink) 58% 58.55%,
+    var(--portrait-tone) 58.55%
+  );
+  color: var(--paper);
+}
+.personal-splash .impact-lines {
+  z-index: -1;
+  color: var(--ink);
+  clip-path: polygon(72% 0, 100% 0, 100% 100%, 56% 100%);
+  opacity: 0.8;
+}
+.manga-recap .personal-splash .cover-face {
+  position: absolute;
+  right: 3.5%;
+  bottom: -6%;
+  width: 35%;
+  height: 100%;
+  display: grid;
+  align-items: end;
+  background: none;
+  border-radius: 0;
+  margin: 0;
+}
+.manga-recap .cover-face .player-avatar {
+  width: 100%;
+}
+.manga-recap .cover-face svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 270px;
+}
+.manga-recap .personal-splash h2,
+.manga-recap .personal-splash .rec-cap {
+  grid-column: 1;
+  position: relative;
+}
+.manga-recap .personal-splash h2 {
+  font-size: clamp(2.6rem, 6.5vw, 6.6rem);
+}
+.manga-recap .personal-splash .rec-cap {
+  justify-self: start;
+  color: #ffce75;
+  margin-bottom: 12px;
+}
+.manga-recap .rec-person .rec-headline h3 {
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  text-wrap: initial;
+}
+.manga-recap .rec-person .story-evidence {
+  color: var(--ink);
+  background: #efe7d5;
+  border-top: 2px solid var(--ink);
+}
+.manga-recap .rec-person .story-evidence strong {
+  color: var(--ink);
+}
+.manga-recap .sticker-share {
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 2px 2px var(--ink);
+}
+.manga-recap .rec-roster.rec-album button {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 6px 0 0;
+  background:
+    var(--screen-tone), linear-gradient(140deg, #fff4d280, transparent 80%),
+    var(--portrait-tone);
+}
+.manga-recap .rec-album b {
+  width: 100%;
+  padding: 4px 2px 5px;
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+.manga-recap .rec-album button:is(:hover, [aria-pressed="true"]) b {
+  background: var(--ink);
+  color: var(--paper);
+}
+.manga-recap .streak-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(3px, 0.5vw, 7px);
+}
+.manga-recap .streak-panels a {
+  display: grid;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0;
+}
+.manga-recap .streak-panels a > b {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 600 clamp(0.59rem, 1.5vw, 0.9rem) var(--font-mono);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 5%;
+}
+.manga-recap .streak-panels a > b strong {
+  font: italic 900 clamp(1.1rem, 3vw, 2.1rem) / 1.1 var(--lettering);
+  color: var(--paper);
+}
+.manga-recap .streak-panels a > span {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  padding: 2px 3px;
+  align-content: start;
+  background: var(--screen-tone);
+}
+.streak-panels .player-avatar svg {
+  display: block;
+  width: min(100%, 45px);
+  height: auto;
+}
+.streak-panels a:not(:last-child) .player-avatar {
+  filter: grayscale(1);
+}
+.streak-comic button {
+  margin: 10px 0;
+}
+.manga-recap .streak-panels a:last-child {
+  background: #f3c66e;
+}
+.manga-recap .streak-panels a:is(:hover, :focus-visible) > b {
+  background: #972e27;
+}
+.manga-recap .rec-album button,
+.manga-recap .rec-field-player .player-avatar {
+  transition: transform 0.18s ease-out;
+}
+.manga-recap .rec-album button:hover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+.manga-recap .replay-ending {
+  font: italic 900 1.7rem var(--lettering);
+}
+.manga-recap .rec-analytics {
+  background: #efe2c6;
+}
+.manga-recap .rec-skill-chapter {
+  background: #d3e2d9;
+}
+@media (max-width: 700px) {
+  .manga-recap .rec-cover .rec-wrap {
+    width: 88%;
+  }
+  .manga-recap .rec-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-block: 18px 6px;
+  }
+  .manga-recap .rec-cover h1 {
+    font-size: clamp(3.9rem, 11.8vw, 5.9rem);
+  }
+  .manga-recap .rec-hero > div:first-child {
+    display: contents;
+  }
+  .manga-recap .rec-cover h1 {
+    order: 0;
+  }
+  .manga-recap .opening-shot {
+    order: 1;
+    width: 100%;
+    max-height: 36svh;
+    aspect-ratio: 1.72;
+  }
+  .manga-recap .rec-cover .rec-lead {
+    order: 2;
+    margin: 0;
+  }
+  .manga-recap .rec-cover .rec-next {
+    order: 3;
+    justify-self: start;
+  }
+  .manga-recap .rec-score .rec-bigscore {
+    font-size: clamp(3.4rem, 14vw, 5.2rem);
+  }
+  .manga-recap .rec-score h2 {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+  }
+  .manga-recap .duel-stage h3 {
+    font-size: 1.25rem;
+  }
+  .manga-recap .duel-prologue {
+    gap: 8px;
+  }
+  .manga-recap .duel-stamps {
+    width: 100%;
+  }
+  .manga-recap .duel-score {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 12px;
+  }
+  .manga-recap .duel-aftermath p {
+    font-size: 1.32rem;
+  }
+  .manga-recap .duel-teams {
+    font-size: 0.79rem;
+  }
+  .manga-recap .rec-person .rec-sheet {
+    padding: 15px;
+  }
+  .manga-recap .personal-splash {
+    margin: -15px -15px 20px;
+    padding: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manga-recap .long-field {
+    display: none;
+  }
+  .manga-recap *,
+  .manga-recap *::before,
+  .manga-recap *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.manga-recap .rec-cover h1 .cover-setup,
+.manga-recap .rec-cover h1 .cover-finish {
+  display: block;
+  color: var(--ink);
+  font-size: 0.6em;
+  line-height: 1;
+}
+.manga-recap .cover-record {
+  display: block;
+  font: inherit;
+  font-size: 1.22em;
+  color: var(--vermillion);
+  line-height: 0.96;
+  white-space: nowrap;
+}
+.manga-recap .rec-cover h1 .cover-finish {
+  font-size: 0.73em;
+}
+.manga-recap .rec-person .story-evidence .streak-panels strong {
+  color: var(--paper);
+}
+@media (max-width: 700px) {
+  .manga-recap .rec-cover h1 .cover-setup {
+    font-size: 0.58em;
+  }
+  .manga-recap .cover-record {
+    display: inline;
+    font-size: 1em;
+  }
+  .manga-recap .rec-cover h1 .cover-finish {
+    display: inline;
+    font-size: 0.7em;
+  }
+}
+.manga-recap .streak-feature {
+  padding: 0;
+  display: block;
+  align-content: start;
+  background: var(--paper);
+}
+.streak-sticky {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: clamp(42px, 6vh, 86px) max(6vw, calc((100vw - 1060px) / 2));
+}
+.streak-feature h2 {
+  max-width: 16ch;
+}
+.streak-feature p {
+  max-width: 60ch;
+  line-height: 1.45;
+}
+.streak-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  margin: clamp(15px, 3vh, 28px) 0 12px;
+  max-width: 830px;
+}
+.streak-anchor {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-right: 3px solid var(--ink);
+  background: var(--screen-tone), #a9ccc6;
+}
+.streak-frame[data-final="true"] .streak-anchor {
+  background: var(--screen-tone), #f7bf62;
+}
+.streak-anchor .impact-lines {
+  z-index: -1;
+  opacity: 0.8;
+}
+.streak-anchor .player-avatar {
+  width: 112%;
+  max-width: none;
+  transform: translateY(5%);
+}
+.streak-anchor .player-avatar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.streak-anchor > b {
+  position: absolute;
+  bottom: 3%;
+  left: 7%;
+  padding: 0.02em 0.28em 0.1em;
+  font: italic 900 clamp(1.35rem, 3vw, 2.7rem) / 1 var(--lettering);
+  transform: rotate(-4deg);
+  background: var(--ink);
+  color: var(--paper);
+}
+.streak-changing {
+  display: grid;
+  align-content: space-between;
+  background: #fffaef;
+  min-width: 0;
+}
+.streak-frame-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 5px 12px 7px;
+  font: italic 900 clamp(1.4rem, 3vw, 2.2rem) / 1 var(--lettering);
+}
+.streak-frame-heading time {
+  font: 600 0.73rem var(--font-mono);
+}
+.streak-changing ul {
+  margin: 0;
+  padding: 10px 6px;
+  list-style: none;
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 6px 3px;
+  min-height: 85px;
+  align-items: center;
+}
+.streak-changing li {
+  flex: 0 1 18%;
+  min-width: 0;
+  text-align: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font: 700 clamp(0.65rem, 1.3vw, 0.84rem) / 1.15 var(--font-body);
+}
+.streak-changing li svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 74px;
+}
+.streak-changing .frame-sheet {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+  border-top: 1px solid var(--ink);
+  padding: 9px 12px;
+  text-decoration: none;
+  font: bold 0.82rem var(--font-mono);
+}
+.frame-sheet span {
+  text-decoration: underline;
+}
+.streak-steps {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 830px;
+}
+.streak-steps button {
+  position: relative;
+  padding: 4px;
+  border: 1px solid var(--ink);
+  border-bottom-width: 3px;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.streak-steps b {
+  font: italic 900 clamp(1.3rem, 2.7vw, 2.4rem) / 1 var(--lettering);
+}
+.streak-steps small {
+  font: 600 0.65rem var(--font-mono);
+  margin-left: 0.2em;
+}
+.streak-steps button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.streak-steps button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  top: -5px;
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--ink);
+}
+.streak-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+.streak-actions .rec-match-link {
+  margin: 0;
+}
+.streak-actions button {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .manga-recap .streak-feature[data-fits="true"] {
+    min-height: 195svh;
+  }
+  .streak-feature[data-fits="true"] .streak-sticky {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 540px) {
+  .streak-frame {
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+  }
+  .streak-changing ul {
+    min-height: 145px;
+  }
+  .streak-changing li {
+    flex-basis: 30%;
+  }
+  .streak-changing li svg {
+    max-width: 45px;
+  }
+  .streak-steps {
+    gap: 2px;
+  }
+  .streak-steps small {
+    display: block;
+    margin: 1px 0 0;
+  }
+  .streak-frame-heading {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 700px) and (min-height: 640px) {
+  .manga-recap .rec-cover {
+    align-content: stretch;
+    padding-block: 48px 26px;
+  }
+  .manga-recap .rec-cover .rec-wrap {
+    margin-block: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .manga-recap .rec-hero {
+    flex: 1;
+    align-content: center;
+    gap: clamp(14px, 2.4svh, 23px);
+  }
+  .manga-recap .rec-cover h1 .cover-setup {
+    font-size: 0.62em;
+  }
+  .manga-recap .cover-record {
+    font-size: 1.2em;
+  }
+  .manga-recap .rec-cover h1 .cover-finish {
+    display: block;
+    font-size: 0.68em;
+  }
+  .manga-recap .opening-shot {
+    aspect-ratio: 1.35;
+    max-height: 34svh;
+  }
+}
+@media (max-width: 540px) {
+  .streak-anchor .player-avatar {
+    width: 147%;
+  }
+}
+.goal-net {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  color: #b6d6c8;
+  opacity: 0.25;
+  pointer-events: none;
+  mask-image: linear-gradient(110deg, #000b, #0002 50%, #000);
+}
+.distance-ground {
+  width: 100%;
+  height: 100%;
+}
+.manga-recap .field-goal {
+  position: absolute;
+  left: 47.8%;
+  width: 4.4%;
+  height: 5.5%;
+  top: 18.5%;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    #fff8df75 3px 4px
+  );
+  border: 2px solid #fff9dd;
+  border-bottom-width: 1px;
+  box-shadow: 1px -1px 0 #28373c;
+}
+.distance-ball {
+  position: absolute;
+  width: clamp(60px, 10vw, 128px);
+}
+.distance-ball svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+.manga-recap .rec-chapter-trigger {
+  inset: 0 9px auto auto;
+  width: auto;
+  height: 44px;
+  min-width: 90px;
+  display: grid;
+  align-items: start;
+  padding: 5px 3px 4px;
+}
+.manga-recap .chapter-label {
+  position: static;
+  padding: 6px 10px;
+}
+.manga-recap .rec-chapter-trigger .rec-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+}
+.manga-recap [id].rec-cap {
+  scroll-margin-top: 54px;
+}
+.manga-recap :is(.rec-chapter-dialog, .pitch-preview) {
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 6px 6px var(--ink);
+  max-height: 82svh;
+}
+.manga-recap .rec-chapter-dialog a {
+  min-height: 44px;
+  font-weight: 650;
+}
+.manga-recap .rec-chapter-dialog a:hover {
+  color: var(--vermillion);
+}
+.manga-recap .pitch-preview h3 {
+  font: italic 900 2.7rem var(--lettering);
+}
+.manga-recap .attendance-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+}
+.attendance-faces {
+  flex: 0 0 auto;
+  display: flex;
+}
+.attendance-faces .player-avatar + .player-avatar {
+  margin-left: -10px;
+}
+.manga-recap .attendance-note p {
+  margin: 0;
+}
+.manga-recap .rec-chart {
+  position: relative;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--ink);
+}
+.manga-recap .rec-chart i {
+  min-width: 3px;
+  margin-inline: 8%;
+}
+.manga-recap .rec-ticket {
+  margin-top: 12px;
+  padding: 0;
+  gap: 0;
+  background: #fffaef;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px var(--ink);
+  max-width: 840px;
+}
+.manga-recap .rec-pair-faces {
+  flex: 1 1 230px;
+  gap: 0;
+}
+.manga-recap .rec-pair-faces > span {
+  align-self: stretch;
+  background: var(--screen-tone), #b8cfc4;
+  border-right: 2px solid var(--ink);
+  padding: 4px 7px;
+}
+.manga-recap .rec-pair-faces b {
+  margin: 8px 12px;
+}
+.manga-recap .rec-ticket > span {
+  padding: 8px 14px;
+}
+.manga-recap .rec-ticket strong {
+  font: italic 900 1.65rem/0.9 var(--lettering);
+}
+.manga-recap .rec-replay {
+  padding: clamp(12px, 2.4vw, 25px);
+  border: 2px solid var(--ink);
+  background: #fffaed;
+  box-shadow: 4px 4px var(--ink);
+}
+.manga-recap .replay-date {
+  align-items: baseline;
+  border-top: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.manga-recap .replay-date b {
+  font: italic 900 clamp(1.7rem, 3vw, 2.6rem) / 1 var(--lettering);
+}
+.manga-recap .replay-row > b {
+  font: italic 900 1.55rem var(--lettering);
+}
+.manga-recap .replay-lane {
+  height: 6px;
+  background:
+    repeating-linear-gradient(90deg, #d2cec0 0 1px, transparent 1px 10%),
+    #eae5d8;
+}
+.manga-recap .replay-run {
+  height: 6px;
+  background: #416e73;
+}
+.manga-recap .replay-controls button {
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.manga-recap .replay-controls input {
+  accent-color: #9c392b;
+  min-height: 44px;
+}
+.manga-recap .replay-ending {
+  color: #983329;
+}
+.manga-recap .replay-tie {
+  color: var(--ink);
+  border-left: 4px solid #c75038;
+  padding: 4px 10px;
+  font-weight: bold;
+}
+.manga-recap .rec-comparison {
+  gap: 6px;
+}
+.manga-recap .rec-comparison > div {
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.manga-recap .rec-comparison > div:nth-child(2) {
+  border-top: 7px solid var(--ink);
+}
+.manga-recap .rec-comparison strong,
+.manga-recap .rec-rating-values b {
+  font: italic 900 clamp(3rem, 7vw, 5.8rem) / 1.1 var(--lettering);
+  color: var(--ink);
+}
+.manga-recap .rec-rating svg {
+  background: repeating-linear-gradient(
+    0deg,
+    #62737044 0 1px,
+    transparent 1px 25%
+  );
+  color: #1b4e56;
+}
+@media (max-width: 600px) {
+  .manga-recap .rec-ticket {
+    display: grid;
+  }
+  .manga-recap .rec-ticket > span {
+    border-top: 1px solid var(--ink);
+  }
+  .manga-recap .rec-rating-values b {
+    font-size: clamp(2.4rem, 10vw, 3.8rem);
+  }
+}
+.duel-together {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.duel-together > span {
+  display: flex;
+  align-items: end;
+  border-bottom: 2px solid var(--ink);
+}
+.duel-together .player-avatar + .player-avatar {
+  margin-left: -20px;
+}
+.duel-together svg {
+  width: clamp(42px, 5.5vw, 68px);
+  height: auto;
+  display: block;
+}
+.duel-fracture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+@media (max-width: 700px) {
+  .duel-cutin {
+    height: clamp(210px, 34svh, 310px);
+  }
+  .duel-cutin svg {
+    width: clamp(200px, 54vw, 266px);
+  }
+  .duel-together h3 {
+    font-size: clamp(1.3rem, 6vw, 1.9rem);
+  }
+}
+.manga-recap .story-cast > span {
+  opacity: 1;
+  color: #595c58;
+}
+.manga-recap .story-cast > span:not(.active) .player-avatar {
+  opacity: 0.46;
+}
+.manga-recap .story-cast > span.active {
+  color: var(--ink);
+}
+.manga-recap .jersey-strip {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 0.46fr) minmax(0, 1fr);
+  max-width: 860px;
+  margin-top: clamp(24px, 5vh, 48px);
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  padding: clamp(8px, 2vw, 24px) 0;
+  background: radial-gradient(ellipse at bottom, #fcf6e8aa, transparent 70%);
+}
+.manga-recap .jersey-strip b:nth-child(n) {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  color: var(--ink);
+  text-align: center;
+  background: transparent;
+  padding: 0;
+}
+.kit-print {
+  display: block;
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 12%;
+}
+.kit-print svg {
+  display: block;
+  width: 100%;
+}
+.kit-print > span {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  font: italic 900 clamp(2.4rem, 7.8vw, 7.8rem) / 1 var(--lettering);
+}
+.jersey-strip b:last-child .kit-print {
+  color: var(--paper);
+}
+.manga-recap .jersey-strip small {
+  font: bold clamp(0.73rem, 1.3vw, 1.05rem) / 1.2 var(--font-body);
+}
+.tie-count {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  width: 1.56em;
+  height: 1.4em;
+  font: italic 900 clamp(1.75rem, 4vw, 3.8rem) / 1 var(--lettering);
+}
+.manga-recap .pitch-preview {
+  padding: 16px 16px 24px;
+}
+.manga-recap .pitch-preview button {
+  z-index: 1;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.manga-recap .preview-portrait {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--screen-tone), var(--aqua);
+  border: 2px solid var(--ink);
+}
+.manga-recap .preview-portrait .impact-lines {
+  z-index: -1;
+}
+.manga-recap .preview-portrait .player-avatar svg {
+  display: block;
+  margin-inline: auto;
+  width: 120px;
+  height: auto;
+}
+.manga-recap .sticker-share:disabled {
+  opacity: 1;
+  background: #e4dcc7;
+  color: #50534e;
+  cursor: wait;
+}
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  /* Scroll continuously while the nine frames fill the viewport, then resume
+     page snapping for the surrounding full-screen chapters. */
+  html:has(.streak-feature[data-reading="true"]) {
+    scroll-snap-type: none;
+  }
+}
+
+@media (max-width: 540px) and (max-height: 740px) {
+  .streak-sticky {
+    padding-block: 27px;
+  }
+  .manga-recap .streak-feature h2 {
+    font-size: clamp(2.4rem, 9vw, 3rem);
+  }
+  .streak-changing ul {
+    min-height: 112px;
+  }
+  .streak-frame {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) and (orientation: portrait) {
+  .manga-recap .rec-cover .rec-wrap {
+    width: min(86%, 760px);
+  }
+  .manga-recap .rec-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 34px 0;
+  }
+  .manga-recap .rec-hero > div:first-child {
+    display: contents;
+  }
+  .manga-recap .rec-cover h1 {
+    grid-column: 1/-1;
+    font-size: clamp(5rem, 11vw, 7.3rem);
+  }
+  .manga-recap .cover-record,
+  .manga-recap .rec-cover h1 .cover-finish {
+    display: inline;
+  }
+  .manga-recap .opening-shot {
+    grid-column: 1/-1;
+    grid-row: 2;
+    aspect-ratio: 1.65;
+  }
+  .manga-recap .rec-lead {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+  }
+  .manga-recap .rec-next {
+    justify-self: end;
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+@media (min-width: 701px) and (max-height: 510px) {
+  .manga-recap .rec-cover {
+    padding-block: 32px 16px;
+  }
+  .manga-recap .rec-hero {
+    padding-block: 16px;
+  }
+  .manga-recap .opening-shot {
+    aspect-ratio: 1.7;
+    max-height: 64svh;
+  }
+  .manga-recap .rec-lead {
+    font-size: 1rem;
+    margin-block: 9px;
+  }
+  .manga-recap .rec-cover h1 {
+    font-size: clamp(3.6rem, 6.6vw, 5.6rem);
+  }
+}
+.manga-recap.rec-empty {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  min-height: 100svh;
+}
+.manga-recap.rec-empty h1 {
+  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  margin: 0;
+}
+.manga-recap.rec-empty a {
+  color: var(--ink);
+}
+.rec-empty-ball {
+  width: clamp(60px, 10vw, 110px);
+  height: auto;
+}

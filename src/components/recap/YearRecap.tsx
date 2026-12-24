@@ -1,19 +1,35 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import type { CSSProperties, ReactNode } from "react";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { useData } from "../../stores/DataStore";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
-import { headlines2026, splitMatchIds } from "./stories-2026";
+import {
+  headlines2026,
+  splitMatchIds,
+  marcStreakMatches,
+} from "./stories-2026";
 import { RatingHistory, WinRate } from "./PlayerNumbers";
 import { LineupPitch } from "./LineupPitch";
 import { ChapterMenu } from "./ChapterMenu";
 import { ShareSticker } from "./ShareSticker";
+import { StreakFeature } from "./StreakFeature";
 import { WinReplay } from "./WinReplay";
 import { StoryEvidence } from "./StoryEvidence";
 import { LongPitch, MatchComic } from "./MatchComic";
+import { portraitTone } from "./match-print";
+import { ShirtRecord } from "./ShirtRecord";
+import { GoalNet } from "./GoalNet";
+import { OpeningShot, ImpactLines, MatchBall } from "./OpeningShot";
 import "./recap.css";
+import "./manga.css";
+import "./portrait-ink.css";
 
 const MIN_RECAP_APPEARANCES = 3;
 
@@ -126,6 +142,7 @@ function Scene({
 
 export default function YearRecap() {
   const { year } = useParams();
+  const { hash } = useLocation();
   const { players, matches, loading, error } = useData();
   const [params, setParams] = useSearchParams();
   const portraitReady = useRef<(() => void) | null>(null);
@@ -167,6 +184,9 @@ export default function YearRecap() {
   const topPairs = pairs.filter((p) => p.wins >= (pairs[1]?.wins ?? 0));
   const editorial = year === "2026";
   const headline = editorial && player ? headlines2026[player._id] : undefined;
+  const streakPlayer = editorial
+    ? roster.find((p) => p.name === "Marc M")
+    : undefined;
   const splitGames = editorial
     ? splitMatchIds.flatMap((id) => games.filter((m) => m._id === id))
     : [];
@@ -248,6 +268,17 @@ export default function YearRecap() {
       portraitReady.current = null;
     }
   }, [player]);
+  const ready = !loading && !error && games.length > 0;
+  useLayoutEffect(() => {
+    // Direct chapter links arrive before the asynchronous match list mounts.
+    if (!ready || !hash || player) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const frame = requestAnimationFrame(() =>
+      target.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [ready, hash, player]);
   useLayoutEffect(
     () => () => {
       portraitReady.current?.();
@@ -257,7 +288,22 @@ export default function YearRecap() {
   );
   if (loading || error || !games.length)
     return (
-      <main className="recap rec-empty">
+      <main
+        className={
+          editorial ? "recap manga-recap rec-empty" : "recap rec-empty"
+        }
+        lang="ca"
+        aria-busy={loading}
+      >
+        {editorial && (
+          <svg
+            className="rec-empty-ball"
+            viewBox="-121 -112 240 230"
+            aria-hidden="true"
+          >
+            <MatchBall />
+          </svg>
+        )}
         <h1>
           {loading
             ? "Carregant el resum…"
@@ -269,7 +315,7 @@ export default function YearRecap() {
       </main>
     );
   return (
-    <main className="recap" lang="ca">
+    <main className={editorial ? "recap manga-recap" : "recap"} lang="ca">
       <ChapterMenu editorial={editorial} />
       <header className="rec-cover">
         <div className="rec-wrap">
@@ -282,9 +328,11 @@ export default function YearRecap() {
               <h1>
                 {doubleRecord ? (
                   <>
-                    Dos partits.
-                    <br />
-                    27 gols cadascun<span>.</span>
+                    <span className="cover-setup">Dos partits.</span>{" "}
+                    <strong className="cover-record">27 gols</strong>{" "}
+                    <span className="cover-finish">
+                      cadascun<span>.</span>
+                    </span>
                   </>
                 ) : (
                   <>
@@ -305,13 +353,17 @@ export default function YearRecap() {
                 Reviu la temporada ↓
               </a>
             </div>
-            <div className="rec-poster" aria-hidden="true">
-              <div className="rec-pitch">
-                <i />
-                <b />
+            {editorial ? (
+              <OpeningShot year={year} />
+            ) : (
+              <div className="rec-poster" aria-hidden="true">
+                <div className="rec-pitch">
+                  <i />
+                  <b />
+                </div>
+                <span>{year}</span>
               </div>
-              <span>{year}</span>
-            </div>
+            )}
           </div>
         </div>
       </header>
@@ -330,6 +382,7 @@ export default function YearRecap() {
                   "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
                 }
               >
+                {editorial && (i % 2 ? <GoalNet /> : <ImpactLines />)}
                 <div className="rec-score-layout">
                   <div>
                     <div className="rec-cap">
@@ -358,7 +411,11 @@ export default function YearRecap() {
                       Fitxa del partit ↗
                     </Link>
                   </div>
-                  <LineupPitch match={m} players={rosterById} />
+                  <LineupPitch
+                    match={m}
+                    players={rosterById}
+                    comic={editorial}
+                  />
                 </div>
               </Scene>
             </Fragment>
@@ -386,11 +443,23 @@ export default function YearRecap() {
               </div>
             ))}
           </div>
-          <p>
-            Al capdavant en assistència:{" "}
-            <strong>{regulars.map((p) => p.name).join(" i ")}</strong>, amb{" "}
-            {regulars[0]?.played} dels {games.length} partits.
-          </p>
+          <div className="attendance-note">
+            {editorial && (
+              <span className="attendance-faces" aria-hidden="true">
+                {regulars.map((p) => {
+                  const member = rosterById.get(p.id);
+                  return member ? (
+                    <PlayerAvatar key={p.id} player={member} size={48} />
+                  ) : null;
+                })}
+              </span>
+            )}
+            <p>
+              Al capdavant en assistència:{" "}
+              <strong>{regulars.map((p) => p.name).join(" i ")}</strong>, amb{" "}
+              {regulars[0]?.played} dels {games.length} partits.
+            </p>
+          </div>
           <Link className="rec-match-link" to="/historial">
             Consulta l’historial de partits →
           </Link>
@@ -434,42 +503,21 @@ export default function YearRecap() {
                   <b>{pair.names.join(" + ")}</b>
                 </div>
                 <span>
-                  {pair.wins} victòries en {pair.played} partits junts
+                  {editorial ? <strong>{pair.wins}</strong> : pair.wins}{" "}
+                  victòries en {pair.played} partits junts
                 </span>
               </div>
             ))}
           </Scene>
         )}
-        {editorial && (
-          <Scene>
-            <div className="rec-cap">La ratxa de l’any</div>
-            <h2>Marc M: nou victòries seguides.</h2>
-            <div className="rec-nine" aria-hidden="true">
-              {Array.from({ length: 9 }, (_, i) => (
-                <i key={i}>V</i>
-              ))}
-            </div>
-            <p>
-              Del 17 d’abril al 19 de juny va guanyar tots els partits que va
-              jugar. És la ratxa més llarga del {year}.
-            </p>
-            {games
-              .filter(
-                (m) =>
-                  m.date.slice(0, 10) === "2026-06-19" &&
-                  members(m).some((p) => p.name === "Marc M"),
-              )
-              .slice(-1)
-              .map((m) => (
-                <Link
-                  className="rec-match-link"
-                  key={m._id}
-                  to={"/partit/" + m._id}
-                >
-                  Reviu la novena victòria →
-                </Link>
-              ))}
-          </Scene>
+        {streakPlayer && (
+          <StreakFeature
+            games={marcStreakMatches(games, streakPlayer._id)}
+            year={year ?? ""}
+            player={streakPlayer}
+            players={rosterById}
+            selectPlayer={selectPlayer}
+          />
         )}
         <Scene className="rec-shirts">
           <div className="rec-cap">El sorteig de cada setmana</div>
@@ -478,21 +526,31 @@ export default function YearRecap() {
             Els equips se sortegen cada setmana. Aquí comptem les victòries de
             cada color.
           </p>
-          <div className="rec-strip">
-            <b>
-              {total("white")} <small>victòries dels clars</small>
-            </b>
-            <b>
-              {total("draw")} <small>empats</small>
-            </b>
-            <b>
-              {total("dark")} <small>victòries dels foscos</small>
-            </b>
-          </div>
+          {editorial ? (
+            <ShirtRecord
+              clars={total("white")}
+              draws={total("draw")}
+              foscos={total("dark")}
+            />
+          ) : (
+            <div className="rec-strip">
+              <b>
+                {total("white")} <small>victòries dels clars</small>
+              </b>
+              <b>
+                {total("draw")} <small>empats</small>
+              </b>
+              <b>
+                {total("dark")} <small>victòries dels foscos</small>
+              </b>
+            </div>
+          )}
         </Scene>
         {splitGames.length === 5 && (
           <Scene className="duel-chapter">
-            <div className="rec-cap">Nacho i David M · novembre — desembre</div>
+            <div className="rec-cap" id="duel">
+              Nacho i David M · novembre — desembre
+            </div>
             <h2>De companys a rivals.</h2>
             <MatchComic games={splitGames} players={rosterById} />
           </Scene>
@@ -622,23 +680,29 @@ export default function YearRecap() {
           <div key={player._id}>
             <section
               className="rec-person"
+              style={
+                { "--portrait-tone": portraitTone(player._id) } as CSSProperties
+              }
               tabIndex={-1}
               ref={personal}
               key={player._id}
               aria-label={"El teu any, " + player.name}
             >
               <div className="rec-sheet">
-                <div className="cover-face">
-                  <PlayerAvatar player={player} size={120} />
+                <div className="personal-splash">
+                  {editorial && <ImpactLines />}
+                  <div className="cover-face">
+                    <PlayerAvatar player={player} size={120} />
+                  </div>
+                  <div className="rec-cap">
+                    {year} · {own.length} partits
+                  </div>
+                  <h2>
+                    El teu any,
+                    <br />
+                    {player.name}.
+                  </h2>
                 </div>
-                <div className="rec-cap">
-                  {year} · {own.length} partits
-                </div>
-                <h2>
-                  El teu any,
-                  <br />
-                  {player.name}.
-                </h2>
                 {headline && (
                   <div className="rec-headline">
                     <h3>{headline.title}</h3>

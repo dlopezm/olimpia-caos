@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 import type { AvatarExpression } from "../../utils/avatar-utils";
+import { ImpactLines } from "./OpeningShot";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 
 // Lucas won his only appearance 14–13. NilV's first win was the 18–9.
@@ -19,8 +20,10 @@ const expressions: Record<string, Record<string, AvatarExpression>> = {
 export function LineupPitch({
   match,
   players,
+  comic = false,
 }: {
   match: MatchResult;
+  comic?: boolean;
   players: Map<string, Player>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -118,11 +121,14 @@ export function LineupPitch({
             >
               ×
             </button>
-            <PlayerAvatar
-              player={players.get(picked.id) ?? { name: picked.name }}
-              teamColor={picked.light ? "light" : "dark"}
-              size={96}
-            />
+            <div className="preview-portrait">
+              {comic && <ImpactLines />}
+              <PlayerAvatar
+                player={players.get(picked.id) ?? { name: picked.name }}
+                teamColor={picked.light ? "light" : "dark"}
+                size={96}
+              />
+            </div>
             <h3>{picked.name}</h3>
             <p>
               {picked.light ? "Clars" : "Foscos"} · {match.localScore}–

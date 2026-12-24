@@ -117,7 +117,7 @@ export function WinReplay({
         </div>
       )}
       {caught && (
-        <p>
+        <p className="replay-tie">
           En Pau atrapa l’Uri: {frames[month].get(pau.id)} victòries cadascun.
         </p>
       )}

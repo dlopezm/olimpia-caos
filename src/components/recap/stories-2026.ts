@@ -1,3 +1,5 @@
+import type { MatchResult } from "../../types/match";
+
 // Editorial copy through 18 December. Keys are stable Sanity player IDs.
 export const headlines2026: Record<string, { title: string; detail: string }> =
   {
@@ -137,3 +139,12 @@ export const splitMatchIds = [
   "8e4eebc0-6d67-4062-9e67-7d8a0e5b0e5d",
   "f52d4ba5-323f-4796-868e-7c66edb619bf",
 ];
+
+export function marcStreakMatches(games: MatchResult[], playerId: string) {
+  return games.filter(
+    (m) =>
+      m.date >= "2026-04-17" &&
+      m.date.slice(0, 10) <= "2026-06-19" &&
+      [...m.localTeam, ...m.awayTeam].some((p) => p?._id === playerId),
+  );
+}
