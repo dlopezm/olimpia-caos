@@ -147,6 +147,11 @@ export default function YearRecap() {
     () => seasonStandings(games),
     [games],
   );
+  const winLeaders = leaders.filter((p) => p.wins === leaders[0].wins);
+  const winTitle =
+    winLeaders.length === 1
+      ? `${winLeaders[0].name} lidera amb ${winLeaders[0].wins} victòries.`
+      : `Empat al capdavant amb ${winLeaders[0]?.wins ?? 0} victòries.`;
   const topPairs = pairs.filter((p) => p.wins >= (pairs[1]?.wins ?? 0));
   const editorial = year === "2026";
   const headline = editorial && player ? headlines2026[player._id] : undefined;
@@ -230,9 +235,9 @@ export default function YearRecap() {
               <h1>
                 {doubleRecord ? (
                   <>
-                    27 gols.
+                    Dos partits.
                     <br />
-                    Dos partits<span>.</span>
+                    27 gols cadascun<span>.</span>
                   </>
                 ) : (
                   <>
@@ -243,7 +248,6 @@ export default function YearRecap() {
                 )}
               </h1>
               <p className="rec-lead">
-                {doubleRecord && <>Dues històries. Una temporada de </>}
                 <strong>{games.length} partits</strong>,{" "}
                 <strong>
                   {scored.reduce((sum, m) => sum + goals(m), 0)} gols registrats
@@ -274,7 +278,6 @@ export default function YearRecap() {
           >
             <div className="rec-score-layout">
               <div>
-                {" "}
                 <div className="rec-cap">
                   {formatDate(m.date)} · {record} gols
                 </div>
@@ -286,9 +289,15 @@ export default function YearRecap() {
                     : "El rècord golejador."}
                 </h2>
                 <div className="rec-bigscore">
-                  <span>{m.localScore}</span>
+                  <span>
+                    <small>Clars</small>
+                    {m.localScore}
+                  </span>
                   <i>–</i>
-                  <span>{m.awayScore}</span>
+                  <span>
+                    <small>Foscos</small>
+                    {m.awayScore}
+                  </span>
                 </div>
                 <Link className="rec-match-link" to={"/partit/" + m._id}>
                   Fitxa del partit ↗
@@ -301,8 +310,8 @@ export default function YearRecap() {
 
         <Scene>
           <div className="rec-cap">La temporada</div>
-          <h2>Partit a partit.</h2>
-          <p>Els partits jugats cada mes, de gener a desembre.</p>
+          <h2>{games.length} partits en un any.</h2>
+          <p>Partits jugats cada mes del {year}.</p>
           <div className="rec-chart">
             {counts.map((n, i) => (
               <div key={i}>
@@ -320,33 +329,54 @@ export default function YearRecap() {
               </div>
             ))}
           </div>
+          <p>
+            Al capdavant en assistència:{" "}
+            <strong>{regulars.map((p) => p.name).join(" i ")}</strong>, amb{" "}
+            {regulars[0]?.played} dels {games.length} partits.
+          </p>
+          <Link className="rec-match-link" to="/historial">
+            Consulta l’historial de partits →
+          </Link>
         </Scene>
         {editorial && (
           <Scene>
-            <div className="rec-cap">La cursa per les victòries</div>
-            <h2>Qui en suma més?</h2>
+            <div className="rec-cap">Victòries individuals · {year}</div>
+            <h2>{winTitle}</h2>
             <div className="rec-standings">
               {leaders.map((p) => (
                 <div key={p.id}>
                   {rosterById.get(p.id) && (
                     <PlayerAvatar player={rosterById.get(p.id)!} size={60} />
                   )}
+                  <Link
+                    className="rec-leader-name"
+                    aria-label={"Fitxa individual · " + p.name}
+                    to={"/jugador/" + p.id}
+                  >
+                    {p.name}
+                  </Link>
                   <strong>{p.wins}</strong>
-                  <span>{p.name}</span>
+                  <span>victòries</span>
+                  <small>en {p.played} partits</small>
                 </div>
               ))}
             </div>
-            <p>
-              Al capdavant en assistència:{" "}
-              <strong>{regulars.map((p) => p.name).join(" i ")}</strong>, amb{" "}
-              {regulars[0]?.played} dels {games.length} partits.
-            </p>
+            <a className="rec-match-link" href="#lliga-individual">
+              Veure la classificació per punts ↓
+            </a>
           </Scene>
         )}
         {topPairs.length > 0 && (
           <Scene>
-            <div className="rec-cap">Les millors connexions</div>
-            <h2>{pairs[0].wins} victòries junts.</h2>
+            <div className="rec-cap">Victòries compartides</div>
+            <h2>
+              {pairs.filter((pair) => pair.wins === pairs[0].wins).length === 1
+                ? pairs[0].names.join(" i ") +
+                  ", " +
+                  pairs[0].wins +
+                  " victòries junts."
+                : "Les parelles amb més victòries."}
+            </h2>
             {topPairs.map((pair) => (
               <div className="rec-ticket" key={pair.names.join("|")}>
                 <div className="rec-pair-faces">
@@ -372,22 +402,41 @@ export default function YearRecap() {
         {editorial && (
           <Scene>
             <div className="rec-cap">La ratxa de l’any</div>
-            <h2>Nou de seguits.</h2>
+            <h2>Marc M: nou victòries seguides.</h2>
             <div className="rec-nine" aria-hidden="true">
               {Array.from({ length: 9 }, (_, i) => (
                 <i key={i}>V</i>
               ))}
             </div>
             <p>
-              Del 17 d’abril al 19 de juny, en Marc M va guanyar les nou vegades
-              que va jugar. Amb dos partits pendents el 18 de desembre, ningú ja
-              no podia igualar la seva ratxa.
+              Del 17 d’abril al 19 de juny va guanyar tots els partits que va
+              jugar. És la ratxa més llarga del {year}.
             </p>
+            {games
+              .filter(
+                (m) =>
+                  m.date.slice(0, 10) === "2026-06-19" &&
+                  members(m).some((p) => p.name === "Marc M"),
+              )
+              .slice(-1)
+              .map((m) => (
+                <Link
+                  className="rec-match-link"
+                  key={m._id}
+                  to={"/partit/" + m._id}
+                >
+                  Reviu la novena victòria →
+                </Link>
+              ))}
           </Scene>
         )}
         <Scene className="rec-shirts">
           <div className="rec-cap">El sorteig de cada setmana</div>
-          <h2>Clars o foscos?</h2>
+          <h2>Quina samarreta ha guanyat més?</h2>
+          <p>
+            Els equips se sortegen cada setmana. Aquí comptem les victòries de
+            cada color.
+          </p>
           <div className="rec-strip">
             <b>
               {total("white")} <small>victòries dels clars</small>
@@ -413,7 +462,10 @@ export default function YearRecap() {
               en cinc.
             </p>
             <table className="rec-ribbons">
-              <caption>Resultats en les cinc jornades compartides</caption>
+              <caption>
+                V = victòria · D = derrota. Tria un resultat per veure el
+                partit.
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">Jugador</th>
@@ -458,8 +510,10 @@ export default function YearRecap() {
         )}
         {editorial && (
           <Scene>
-            <div className="rec-cap">La lliga individual</div>
-            <h2>Classificació del {year}.</h2>
+            <div className="rec-cap" id="lliga-individual">
+              La lliga individual
+            </div>
+            <h2>Classificació per punts.</h2>
             <p>
               3 punts per victòria, 1 per empat i 0 per derrota. Amb els
               mateixos punts es comparteix posició.
@@ -631,7 +685,7 @@ export default function YearRecap() {
               </small>
               {mostTogether > 0 && (
                 <>
-                  <h3>Al teu costat</h3>
+                  <h3>Amb qui has jugat més?</h3>
                   <p>
                     <strong>{topPartners.map((p) => p.name).join(", ")}</strong>{" "}
                     · {mostTogether} {mostTogether === 1 ? "partit" : "partits"}{" "}
@@ -640,6 +694,12 @@ export default function YearRecap() {
                   </p>
                 </>
               )}
+              <Link
+                className="rec-match-link rec-profile-link"
+                to={"/jugador/" + player._id}
+              >
+                Fitxa completa · {player.name} →
+              </Link>
               <a href="#tria-jugador" className="rec-match-link">
                 Tria un altre jugador ↑
               </a>

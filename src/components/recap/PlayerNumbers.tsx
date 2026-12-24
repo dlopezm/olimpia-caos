@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import type { MatchResult } from "../../types/match";
 import type { Player } from "../../data/players";
@@ -52,9 +53,11 @@ export function RatingHistory({
   return (
     <>
       <div className="rec-cap">TrueSkill · {player.name}</div>
-      <h2>La teva evolució.</h2>
+      <h2>Com ha canviat el teu TrueSkill?</h2>
       <p>
-        Valoració abans de la primera aparició i després de cada partit.
+        El TrueSkill estima el teu nivell a partir dels resultats i de qui juga
+        a cada equip. La línia comença abans del teu primer partit de l’any i
+        s’actualitza després de cada aparició.
       </p>{" "}
       {ratings.length > 1 && (
         <div className="rec-rating">
@@ -97,6 +100,9 @@ export function RatingHistory({
           </div>
         </div>
       )}
+      <Link className="rec-match-link" to="/grafic-trueskill">
+        Compara les valoracions dels jugadors →
+      </Link>
     </>
   );
 }
@@ -108,27 +114,28 @@ export function WinRate({ form }: { form: string[] }) {
   return (
     <>
       <div className="rec-cap">Percentatge de victòries</div>
-      <h2>El teu ritme.</h2>
+      <h2>Quin percentatge de partits has guanyat?</h2>
       {windowSize ? (
         <>
           <div className="rec-comparison">
             {[first, last].map((set, i) => (
               <div key={i}>
-                <small>{i === 0 ? "Inici" : "Tram final"}</small>
+                <small>
+                  {windowSize === 1
+                    ? i === 0
+                      ? "Primer partit"
+                      : "Últim partit"
+                    : i === 0
+                      ? `Primers ${windowSize} partits`
+                      : `Últims ${windowSize} partits`}
+                </small>
                 <strong>{pct(set)}</strong>
                 <span>
-                  {wins(set)} de {windowSize}
+                  {wins(set)} {wins(set) === 1 ? "victòria" : "victòries"}
                 </span>
               </div>
             ))}
           </div>
-          <p>
-            Comparem{" "}
-            {windowSize === 1
-              ? "el primer partit amb l’últim"
-              : `els primers ${windowSize} partits amb els últims ${windowSize}`}
-            . Els empats compten com a partits jugats.
-          </p>
         </>
       ) : (
         <p className="rec-single">
@@ -136,7 +143,8 @@ export function WinRate({ form }: { form: string[] }) {
         </p>
       )}
       <p>
-        <b>{pct(form)}</b> de victòries en el conjunt de la temporada.
+        <b>{pct(form)}</b> de victòries en el conjunt de la temporada (
+        {wins(form)} de {form.length} partits).
       </p>
     </>
   );
