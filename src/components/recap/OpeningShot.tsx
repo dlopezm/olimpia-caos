@@ -92,16 +92,21 @@ export function CoverScoreboard({
 }) {
   return (
     <dl className="cover-scoreboard" aria-label="La temporada en xifres">
-      {[
-        { label: "Partits", value: matches },
-        { label: "Gols registrats", value: goals },
-        { label: "Jugadors de la plantilla", value: players },
-      ].map(({ label, value }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
+      <div className="cover-goals">
+        <dt>Gols registrats</dt>
+        <dd>
+          <ImpactLines />
+          <span>{goals}</span>
+        </dd>
+      </div>
+      <div className="cover-matches">
+        <dt>Partits</dt>
+        <dd>{matches}</dd>
+      </div>
+      <div className="cover-players">
+        <dt>Jugadors de la plantilla</dt>
+        <dd>{players}</dd>
+      </div>
     </dl>
   );
 }
