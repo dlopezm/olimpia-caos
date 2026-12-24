@@ -29,7 +29,11 @@ function StreakFrame({
   const light = game.localTeam.some((p) => p?._id === player._id);
   const team = light ? game.localTeam : game.awayTeam;
   return (
-    <div className="streak-frame" data-final={step === count - 1}>
+    <div
+      className="streak-frame"
+      id="ratxa-alineacio"
+      data-final={step === count - 1}
+    >
       <div className="streak-anchor">
         <ImpactLines />
         <PlayerAvatar
@@ -165,7 +169,8 @@ export function StreakFeature({
                 type="button"
                 key={game._id}
                 aria-pressed={i === step}
-                aria-label={"Victòria " + (i + 1) + ", " + game.date}
+                aria-controls="ratxa-alineacio"
+                aria-description={"Victòria " + (i + 1) + ", " + game.date}
                 onClick={() => {
                   manualAt.current = scrollYProgress.get();
                   setStep(i);

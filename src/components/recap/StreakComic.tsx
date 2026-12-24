@@ -153,7 +153,7 @@ export function StreakComic({
           <Link
             key={match._id}
             to={"/partit/" + match._id}
-            aria-label={
+            aria-description={
               "Fitxa del " +
               date +
               ", Clars " +
@@ -166,7 +166,7 @@ export function StreakComic({
               {date}
               <strong>{score}</strong>
             </b>
-            <span>
+            <span aria-hidden="true">
               {team.map((p) => (
                 <PlayerAvatar
                   key={p._id}

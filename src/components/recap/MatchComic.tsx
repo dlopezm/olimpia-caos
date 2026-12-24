@@ -133,7 +133,7 @@ export function MatchComic({
             >
               <Link
                 to={"/partit/" + m._id}
-                aria-label={
+                aria-description={
                   "Victòria del " +
                   m.date +
                   " · Clars " +
