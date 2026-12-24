@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, NavLink } from "react-router-dom";
 import { MatchPlanner } from "./match-planner/MatchPlanner";
 import { PlayerList } from "./player-list/PlayerList";
@@ -7,6 +8,8 @@ import { MatchPage } from "./match-page/MatchPage";
 import { TrueSkillChart } from "./trueskill-chart/TrueSkillChart";
 import { DataProvider } from "../stores/DataStore";
 import "./App.css";
+
+const YearRecap = lazy(() => import("./recap/YearRecap"));
 
 interface NavItem {
   to: string;
@@ -76,7 +79,17 @@ const AppContent = () => {
 export const App = () => {
   return (
     <DataProvider>
-      <AppContent />
+      <Routes>
+        <Route
+          path="/resum/:year"
+          element={
+            <Suspense fallback={<p>Carregant el resum…</p>}>
+              <YearRecap />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<AppContent />} />
+      </Routes>
     </DataProvider>
   );
 };
