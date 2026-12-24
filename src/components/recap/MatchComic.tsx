@@ -8,73 +8,8 @@ import {
 } from "motion/react";
 import type { MatchResult } from "../../types/match";
 import type { Player } from "../../data/players";
-import { ImpactLines, MatchBall } from "./OpeningShot";
+import { ImpactLines } from "./OpeningShot";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
-
-export function LongPitch() {
-  const field = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: field,
-    offset: ["start end", "end start"],
-  });
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.82, 1],
-    [1.32, 0.82, 0.16, 0.08],
-  );
-  const top = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.82, 1],
-    ["95%", "67%", "31%", "26%"],
-  );
-  const left = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.82, 1],
-    ["25%", "37%", "49%", "50%"],
-  );
-  const roll = useTransform(scrollYProgress, [0, 1], [-80, 110]);
-  return (
-    <div ref={field} className="long-field" aria-hidden="true">
-      <svg
-        className="distance-ground"
-        viewBox="0 0 800 320"
-        preserveAspectRatio="none"
-      >
-        <path fill="#d2e0d4" d="M0 0h800v320H0z" />
-        <path
-          fill="#7fa49b"
-          d="m0 54 130 6 120 -1 112 8 100 -5 166 -4 172 -12v36H0Z"
-        />
-        <path
-          fill="#223941"
-          d="m0 57 190 6 210 8 200 -9 200 -11v21l-400 5L0 73Z"
-        />
-        <path fill="#89ad98" d="M0 75 400 77 800 72v248H0Z" />
-        <path
-          fill="#729a87"
-          d="M0 90q385 -16 800 -5v9Q380 86 0 106Z M0 138q400 -51 800 -28v22Q410 97 0 173Z M0 246q340 -101 800 -98v48Q370 175 0 321Z"
-        />
-        <g fill="#f3ecd7">
-          <path d="M0 314 388 79 6 320H0ZM800 306 416 79 800 316Z" />
-          <path d="M242 170q163 -23 310 -9l4 2q-153 -12 -317 9Z" />
-        </g>
-        <g fill="#273c41">
-          <path d="m4 267 60 -34 -19 13Z M95 191l40 -19 -15 10Z M131 285l68 -53 -52 45Z M669 214l-39 -25 24 12Z M777 254l-73 -45 63 32Z M685 284l-78 -65 60 43Z M90 117l52 -8 -34 7Z" />
-        </g>
-      </svg>
-      <div className="field-goal" />
-      <motion.div
-        className="distance-ball"
-        style={reduced ? undefined : { left, top, scale, rotate: roll }}
-      >
-        <svg viewBox="-121 -112 240 230">
-          <MatchBall />
-        </svg>
-      </motion.div>
-    </div>
-  );
-}
 
 export function MatchComic({
   games,
@@ -102,6 +37,11 @@ export function MatchComic({
   const nacho = roster.find((p) => p?.name === "Nacho");
   const david = roster.find((p) => p?.name === "David M");
   if (!nacho || !david) return null;
+  const sharedWins = games.slice(0, 4);
+  const chartMax = Math.max(
+    1,
+    ...sharedWins.flatMap((m) => [m.localScore ?? 0, m.awayScore ?? 0]),
+  );
   return (
     <div className="duel-page">
       <div className="duel-prologue">
@@ -120,10 +60,15 @@ export function MatchComic({
               />
             ))}
           </span>
-          <h3>Quatre victòries junts.</h3>
+          <div>
+            <h3>Quatre victòries junts.</h3>
+            <small className="duel-key">
+              Marcadors en ordre Clars – Foscos
+            </small>
+          </div>
         </div>
         <div className="duel-stamps">
-          {games.slice(0, 4).map((m, i) => (
+          {sharedWins.map((m, i) => (
             <motion.div
               key={m._id}
               initial={reduced ? false : { y: 7 }}
@@ -148,6 +93,14 @@ export function MatchComic({
                 <strong>
                   {m.localScore}–{m.awayScore}
                 </strong>
+                <span className="duel-ink-bars" aria-hidden="true">
+                  {[m.localScore, m.awayScore].map((score, side) => (
+                    <i
+                      key={side}
+                      style={{ width: ((score ?? 0) / chartMax) * 100 + "%" }}
+                    />
+                  ))}
+                </span>
               </Link>
             </motion.div>
           ))}
@@ -180,7 +133,7 @@ export function MatchComic({
         </svg>
         <ImpactLines />
         <h3>
-          <span>18 de desembre.</span> Avui, rivals.
+          <span>18 de desembre.</span> <em>Avui, rivals.</em>
         </h3>
         <div className="duel-cutins">
           {[nacho, david].map((p, i) => (

@@ -1,3 +1,4 @@
+import rough from "roughjs";
 import {
   generatePlayerAvatar,
   type AvatarPlayer,
@@ -79,4 +80,36 @@ export async function loadPrintPortrait(
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   await image.decode();
   return image;
+}
+
+export function inkPanelEdge(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) {
+  const pen = rough.canvas(ctx.canvas);
+  const options = {
+    seed: 27,
+    roughness: 1.15,
+    stroke: printInk,
+    strokeWidth: 2.4,
+  };
+  pen.rectangle(x, y, width, height, options);
+  pen.polygon(
+    [
+      [x + width - 65, y + height],
+      [x + width, y + height - 19],
+      [x + width, y + height],
+    ],
+    {
+      ...options,
+      stroke: "none",
+      fill: printInk,
+      fillStyle: "hachure",
+      hachureGap: 4,
+      hachureAngle: 55,
+    },
+  );
 }

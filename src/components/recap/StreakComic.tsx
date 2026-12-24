@@ -4,6 +4,7 @@ import { shareRecapFile } from "./share-recap-file";
 import {
   loadPrintPortrait,
   printBurst,
+  inkPanelEdge,
   printInk,
   printPaper,
   printTitle,
@@ -73,7 +74,7 @@ async function renderStreakCard(
     ctx.fillRect(x, y, w, h);
     ctx.lineWidth = 4;
     ctx.strokeStyle = printInk;
-    ctx.strokeRect(x, y, w, h);
+    inkPanelEdge(ctx, x, y, w, h);
     ctx.fillStyle = printInk;
     ctx.fillRect(x, y, w, 48);
     ctx.fillStyle = printPaper;

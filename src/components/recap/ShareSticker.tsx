@@ -2,6 +2,7 @@ import {
   loadPrintPortrait,
   portraitTone,
   printBurst,
+  inkPanelEdge,
   printInk,
   printPaper,
   printTitle,
@@ -45,7 +46,7 @@ function drawMangaSticker(
   ctx.restore();
   ctx.strokeStyle = ink;
   ctx.lineWidth = 5;
-  ctx.strokeRect(48, 124, 804, 493);
+  inkPanelEdge(ctx, 48, 124, 804, 493);
 
   ctx.save();
   ctx.translate(50, 600);
