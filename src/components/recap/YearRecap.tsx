@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { motion, useReducedMotion, useScroll } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useData } from "../../stores/DataStore";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { headlines2026, splitMatchIds } from "./stories-2026";
 import { RatingHistory, WinRate } from "./PlayerNumbers";
 import { LineupPitch } from "./LineupPitch";
+import { ChapterMenu } from "./ChapterMenu";
+import { ShareSticker } from "./ShareSticker";
+import { WinReplay } from "./WinReplay";
+import { StoryEvidence } from "./StoryEvidence";
 import "./recap.css";
 
 const MIN_RECAP_APPEARANCES = 3;
@@ -123,9 +127,10 @@ export default function YearRecap() {
   const { year } = useParams();
   const { players, matches, loading, error } = useData();
   const [params, setParams] = useSearchParams();
+  const portraitReady = useRef<(() => void) | null>(null);
   const personal = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll();
+
   const games = useMemo(
     () =>
       matches
@@ -200,16 +205,55 @@ export default function YearRecap() {
   );
   const total = (result: MatchResult["result"]) =>
     games.filter((m) => m.result === result).length;
-  function selectPlayer(id: string) {
-    setParams({ jugador: id }, { preventScrollReset: true });
-    if (player?._id === id) personal.current?.scrollIntoView();
+  function selectPlayer(id: string, source?: HTMLElement | null) {
+    const show = () => {
+      setParams({ jugador: id }, { preventScrollReset: true });
+      if (player?._id === id) personal.current?.scrollIntoView();
+    };
+    const portrait = source?.querySelector<HTMLElement>(".album-face");
+    if (
+      !portrait ||
+      reduced ||
+      !document.startViewTransition ||
+      player?._id === id
+    ) {
+      show();
+      return;
+    }
+    portrait.style.viewTransitionName = "rec-sticker";
+    const transition = document.startViewTransition(async () => {
+      portrait.style.viewTransitionName = "";
+      // BrowserRouter commits the selected player asynchronously. Capture the
+      // new portrait only after its cover has mounted and scrolled into view.
+      await new Promise<void>((resolve) => {
+        portraitReady.current = resolve;
+        show();
+      });
+      const cover = personal.current?.querySelector<HTMLElement>(".cover-face");
+      if (cover) cover.style.viewTransitionName = "rec-sticker";
+    });
+    transition.finished.finally(() => {
+      portrait.style.viewTransitionName = "";
+      personal.current
+        ?.querySelector<HTMLElement>(".cover-face")
+        ?.style.removeProperty("view-transition-name");
+    });
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (player && personal.current) {
       personal.current.focus({ preventScroll: true });
       personal.current.scrollIntoView({ block: "start", behavior: "instant" });
+      portraitReady.current?.();
+      portraitReady.current = null;
     }
   }, [player]);
+  useLayoutEffect(
+    () => () => {
+      portraitReady.current?.();
+      portraitReady.current = null;
+    },
+    [],
+  );
   if (loading || error || !games.length)
     return (
       <main className="recap rec-empty">
@@ -225,11 +269,7 @@ export default function YearRecap() {
     );
   return (
     <main className="recap" lang="ca">
-      <motion.div
-        className="rec-progress"
-        aria-hidden="true"
-        style={{ scaleX: scrollYProgress }}
-      />
+      <ChapterMenu editorial={editorial} />
       <header className="rec-cover">
         <div className="rec-wrap">
           <div className="rec-brand">
@@ -275,44 +315,52 @@ export default function YearRecap() {
         </div>
       </header>
       <div className="rec-wrap rec-body" id="temporada">
-        {highlights.map((m, i) => (
-          <Scene
-            key={m._id}
-            className={
-              "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
-            }
-          >
-            <div className="rec-score-layout">
-              <div>
-                <div className="rec-cap">
-                  {formatDate(m.date)} · {record} gols
-                </div>
-                <h2>
-                  {doubleRecord
-                    ? i === 0
-                      ? "Per la mínima."
-                      : "Per golejada."
-                    : "El rècord golejador."}
-                </h2>
-                <div className="rec-bigscore">
-                  <span>
-                    <small>Clars</small>
-                    {m.localScore}
-                  </span>
-                  <i>–</i>
-                  <span>
-                    <small>Foscos</small>
-                    {m.awayScore}
-                  </span>
-                </div>
-                <Link className="rec-match-link" to={"/partit/" + m._id}>
-                  Fitxa del partit ↗
-                </Link>
-              </div>
-              <LineupPitch match={m} players={rosterById} />
+        <div className="rec-score-pair">
+          {doubleRecord && (
+            <div className="record-thread">
+              <span>27 gols</span>
             </div>
-          </Scene>
-        ))}
+          )}
+          {highlights.map((m, i) => (
+            <Scene
+              key={m._id}
+              className={
+                "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
+              }
+            >
+              <div className="rec-score-layout">
+                <div>
+                  <div className="rec-cap">
+                    {formatDate(m.date)}
+                    {!doubleRecord && " · " + record + " gols"}
+                  </div>
+                  <h2>
+                    {doubleRecord
+                      ? i === 0
+                        ? "Per la mínima."
+                        : "Per golejada."
+                      : "El rècord golejador."}
+                  </h2>
+                  <div className="rec-bigscore">
+                    <span>
+                      <small>Clars</small>
+                      {m.localScore}
+                    </span>
+                    <i>–</i>
+                    <span>
+                      <small>Foscos</small>
+                      {m.awayScore}
+                    </span>
+                  </div>
+                  <Link className="rec-match-link" to={"/partit/" + m._id}>
+                    Fitxa del partit ↗
+                  </Link>
+                </div>
+                <LineupPitch match={m} players={rosterById} />
+              </div>
+            </Scene>
+          ))}
+        </div>
 
         <Scene>
           <div className="rec-cap">La temporada</div>
@@ -346,27 +394,11 @@ export default function YearRecap() {
         </Scene>
         {editorial && (
           <Scene>
-            <div className="rec-cap">Victòries individuals · {year}</div>
-            <h2>{winTitle}</h2>
-            <div className="rec-standings">
-              {leaders.map((p) => (
-                <div key={p.id}>
-                  {rosterById.get(p.id) && (
-                    <PlayerAvatar player={rosterById.get(p.id)!} size={60} />
-                  )}
-                  <Link
-                    className="rec-leader-name"
-                    aria-label={"Fitxa individual · " + p.name}
-                    to={"/jugador/" + p.id}
-                  >
-                    {p.name}
-                  </Link>
-                  <strong>{p.wins}</strong>
-                  <span>victòries</span>
-                  <small>en {p.played} partits</small>
-                </div>
-              ))}
+            <div id="victories" className="rec-cap">
+              Victòries individuals · {year}
             </div>
+            <h2>{winTitle}</h2>
+            <WinReplay games={games} leaders={leaders} players={rosterById} />
             <a className="rec-match-link" href="#lliga-individual">
               Veure la classificació per punts ↓
             </a>
@@ -630,20 +662,23 @@ export default function YearRecap() {
           <div className="rec-cap" id="tria-jugador">
             El teu resum
           </div>
-          <h2>I tu, com has jugat?</h2>
+          <h2>El teu cromo del {year}.</h2>
           <p>
             Tria el teu nom. Tenen resum personal els jugadors amb{" "}
             {MIN_RECAP_APPEARANCES} partits o més.
           </p>
-          <div className="rec-roster">
+          <div className="rec-roster rec-album">
             {recapRoster.map((p) => (
               <button
                 type="button"
                 aria-pressed={p._id === player?._id}
                 key={p._id}
-                onClick={() => selectPlayer(p._id)}
+                onClick={(e) => selectPlayer(p._id, e.currentTarget)}
               >
-                {p.name}
+                <span className="album-face" aria-hidden="true">
+                  <PlayerAvatar player={p} size={80} />
+                </span>
+                <b>{p.name}</b>
               </button>
             ))}
           </div>
@@ -658,7 +693,9 @@ export default function YearRecap() {
               aria-label={"El teu any, " + player.name}
             >
               <div className="rec-sheet">
-                <PlayerAvatar player={player} size={90} />
+                <div className="cover-face">
+                  <PlayerAvatar player={player} size={120} />
+                </div>
                 <div className="rec-cap">
                   {year} · {own.length} partits
                 </div>
@@ -678,6 +715,25 @@ export default function YearRecap() {
                   {form.filter((v) => v === "E").length} empats ·{" "}
                   {form.filter((v) => v === "D").length} derrotes
                 </p>
+                {editorial && (
+                  <StoryEvidence
+                    key={player._id}
+                    player={player}
+                    own={own}
+                    players={rosterById}
+                  />
+                )}
+                <ShareSticker
+                  year={year ?? ""}
+                  player={player}
+                  title={headline?.title ?? "El teu any al camp."}
+                  summary={
+                    own.length +
+                    " partits · " +
+                    form.filter((v) => v === "V").length +
+                    " victòries"
+                  }
+                />
               </div>
             </section>
             <Scene className="rec-analytics">

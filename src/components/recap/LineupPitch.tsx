@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
@@ -21,6 +23,12 @@ export function LineupPitch({
   match: MatchResult;
   players: Map<string, Player>;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [picked, setPicked] = useState<{
+    id: string;
+    name: string;
+    light: boolean;
+  } | null>(null);
   const reduced = useReducedMotion();
   return (
     <motion.figure
@@ -64,7 +72,13 @@ export function LineupPitch({
                   }}
                 >
                   {row.map((p) => (
-                    <div
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setPicked({ id: p._id, name: p.name, light: i === 0 });
+                        dialog.current?.showModal();
+                      }}
                       className={
                         "rec-field-player " + (i === 0 ? "light" : "dark")
                       }
@@ -79,7 +93,7 @@ export function LineupPitch({
                         />
                       </span>
                       <b>{p.name}</b>
-                    </div>
+                    </button>
                   ))}
                 </motion.div>
               ))}
@@ -87,6 +101,37 @@ export function LineupPitch({
           );
         })}
       </div>
+      <dialog
+        ref={dialog}
+        className="pitch-preview"
+        aria-label="Jugador del partit"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        {picked && (
+          <>
+            <button
+              type="button"
+              aria-label="Tanca"
+              onClick={() => dialog.current?.close()}
+            >
+              ×
+            </button>
+            <PlayerAvatar
+              player={players.get(picked.id) ?? { name: picked.name }}
+              teamColor={picked.light ? "light" : "dark"}
+              size={96}
+            />
+            <h3>{picked.name}</h3>
+            <p>
+              {picked.light ? "Clars" : "Foscos"} · {match.localScore}–
+              {match.awayScore}
+            </p>
+            <Link to={"/jugador/" + picked.id}>Fitxa del jugador →</Link>
+          </>
+        )}
+      </dialog>
     </motion.figure>
   );
 }
