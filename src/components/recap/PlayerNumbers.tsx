@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import type { MatchResult } from "../../types/match";
@@ -22,6 +23,7 @@ export function RatingHistory({
   own: MatchResult[];
   matches: MatchResult[];
 }) {
+  const reduced = useReducedMotion();
   // Snapshots are written in stable date order by calculateTrueSkillRatings.
   const ratings = useMemo(() => {
     const ordered = [...matches].sort(
@@ -81,7 +83,11 @@ export function RatingHistory({
               stroke="currentColor"
               opacity=".25"
             />
-            <polyline
+            <motion.polyline
+              initial={reduced ? false : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.85, ease: "easeInOut" }}
               points={points.map((p) => p.join(",")).join(" ")}
               fill="none"
               stroke="currentColor"

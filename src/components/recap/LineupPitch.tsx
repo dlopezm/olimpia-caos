@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "motion/react";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 import type { AvatarExpression } from "../../utils/avatar-utils";
@@ -20,8 +21,14 @@ export function LineupPitch({
   match: MatchResult;
   players: Map<string, Player>;
 }) {
+  const reduced = useReducedMotion();
   return (
-    <figure className="rec-lineup-figure">
+    <motion.figure
+      className="rec-lineup-figure"
+      initial={reduced ? false : "ready"}
+      whileInView="field"
+      viewport={{ once: true, amount: 0.35 }}
+    >
       <div className="rec-field">
         <div className="rec-field-lines" aria-hidden="true">
           <i />
@@ -43,7 +50,19 @@ export function LineupPitch({
               aria-label={i === 0 ? "Clars" : "Foscos"}
             >
               {rows.map((row, j) => (
-                <div className="rec-formation-row" key={j}>
+                <motion.div
+                  className="rec-formation-row"
+                  key={j}
+                  variants={{
+                    ready: { opacity: 0, y: i === 0 ? -38 : 38 },
+                    field: { opacity: 1, y: 0 },
+                  }}
+                  transition={{
+                    duration: 0.48,
+                    ease: "easeOut",
+                    delay: (i === 0 ? j : rows.length - 1 - j) * 0.14,
+                  }}
+                >
                   {row.map((p) => (
                     <div
                       className={
@@ -62,15 +81,12 @@ export function LineupPitch({
                       <b>{p.name}</b>
                     </div>
                   ))}
-                </div>
+                </motion.div>
               ))}
             </div>
           );
         })}
       </div>
-      <figcaption>
-        Clars a dalt · Foscos a baix. Posicions orientatives.
-      </figcaption>
-    </figure>
+    </motion.figure>
   );
 }

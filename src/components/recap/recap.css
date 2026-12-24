@@ -677,10 +677,6 @@ html:has(.rec-cover) {
   margin: 0;
   min-width: 0;
 }
-.rec-lineup-figure figcaption {
-  margin-top: 8px;
-  font-size: 0.73rem;
-}
 .rec-field {
   position: relative;
   isolation: isolate;

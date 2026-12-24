@@ -461,7 +461,12 @@ export default function YearRecap() {
               encadenar la cinquena victòria; la ratxa d’en Nacho es va quedar
               en cinc.
             </p>
-            <table className="rec-ribbons">
+            <motion.table
+              className="rec-ribbons"
+              initial={reduced ? false : "ready"}
+              whileInView="result"
+              viewport={{ once: true, amount: 0.45 }}
+            >
               <caption>
                 V = victòria · D = derrota. Tria un resultat per veure el
                 partit.
@@ -480,7 +485,7 @@ export default function YearRecap() {
                 {["Nacho", "David M"].map((name) => (
                   <tr key={name}>
                     <th scope="row">{name}</th>
-                    {splitGames.map((m) => {
+                    {splitGames.map((m, matchIndex) => {
                       const light = m.localTeam.some((p) => p?.name === name);
                       const outcome =
                         m.result === "draw"
@@ -489,7 +494,18 @@ export default function YearRecap() {
                             ? "Victòria"
                             : "Derrota";
                       return (
-                        <td key={m._id}>
+                        <motion.td
+                          key={m._id}
+                          variants={{
+                            ready: { opacity: 0, y: 8 },
+                            result: { opacity: 1, y: 0 },
+                          }}
+                          transition={{
+                            duration: 0.28,
+                            delay:
+                              0.15 * matchIndex + (matchIndex === 4 ? 0.25 : 0),
+                          }}
+                        >
                           <Link
                             data-result={outcome[0]}
                             aria-label={
@@ -499,13 +515,13 @@ export default function YearRecap() {
                           >
                             {outcome[0]}
                           </Link>
-                        </td>
+                        </motion.td>
                       );
                     })}
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </motion.table>
           </Scene>
         )}
         {editorial && (
