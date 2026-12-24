@@ -326,35 +326,30 @@ export default function YearRecap() {
           <div className="rec-hero">
             <div>
               <h1>
-                {doubleRecord ? (
-                  <>
-                    <span className="cover-setup">Dos partits.</span>{" "}
-                    <strong className="cover-record">27 gols</strong>{" "}
-                    <span className="cover-finish">
-                      cadascun<span>.</span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    L’any
-                    <br />
-                    al camp<span>.</span>
-                  </>
-                )}
+                L’any
+                <br />
+                al camp<span>.</span>
               </h1>
-              <p className="rec-lead">
-                <strong>{games.length} partits</strong>,{" "}
-                <strong>
-                  {scored.reduce((sum, m) => sum + goals(m), 0)} gols registrats
-                </strong>{" "}
-                i <strong>{roster.length} jugadors de la plantilla</strong>.
-              </p>
+              {!editorial && (
+                <p className="rec-lead">
+                  <strong>{games.length} partits</strong>,{" "}
+                  <strong>
+                    {scored.reduce((sum, m) => sum + goals(m), 0)} gols
+                    registrats
+                  </strong>{" "}
+                  i <strong>{roster.length} jugadors de la plantilla</strong>.
+                </p>
+              )}
               <a className="rec-next" href="#temporada">
                 Reviu la temporada ↓
               </a>
             </div>
-            {editorial && highlights.length > 0 ? (
-              <CoverScoreboard matches={highlights} />
+            {editorial ? (
+              <CoverScoreboard
+                matches={games.length}
+                goals={scored.reduce((sum, m) => sum + goals(m), 0)}
+                players={roster.length}
+              />
             ) : (
               <div className="rec-poster" aria-hidden="true">
                 <div className="rec-pitch">
@@ -386,6 +381,12 @@ export default function YearRecap() {
                 <div className="rec-score-layout">
                   <div>
                     <div className="rec-cap">
+                      {doubleRecord && i === 0 && (
+                        <>
+                          Dos partits, {record} gols cadascun.
+                          <br />
+                        </>
+                      )}
                       {formatDate(m.date)}
                       {!doubleRecord && " · " + record + " gols"}
                     </div>

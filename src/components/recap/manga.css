@@ -107,34 +107,27 @@
     inset 0 0 0 4px var(--board),
     inset 0 0 0 5px #60786a;
 }
-.cover-scoreboard table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
+.cover-scoreboard {
+  margin: 0;
 }
-.cover-scoreboard th {
-  font: 700 clamp(0.73rem, 1.3vw, 1.1rem) / 1.2 var(--font-mono);
-  text-align: center;
+.cover-scoreboard > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.2em, 40%);
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
 }
-.cover-scoreboard thead th {
-  padding: 0 0 0.85em;
+.cover-scoreboard > div + div {
+  border-top: 1px solid #536c60;
+}
+.cover-scoreboard dt {
+  font: 700 clamp(0.77rem, 1.3vw, 1.1rem) / 1.35 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #d3ddc9;
-  border-bottom: 1px solid #718376;
+  letter-spacing: 0.05em;
 }
-.cover-scoreboard th:first-child {
-  text-align: left;
-  width: 33%;
-}
-.cover-scoreboard tbody th {
-  text-transform: uppercase;
-}
-.cover-scoreboard td {
-  padding: 0.65em 0.2em 0;
+.cover-scoreboard dd {
+  margin: 0;
   text-align: center;
-}
-.cover-scoreboard td span {
   display: block;
   background: linear-gradient(
     to bottom,

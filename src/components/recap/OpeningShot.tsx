@@ -1,5 +1,4 @@
 import { useId } from "react";
-import type { MatchResult } from "../../types/match";
 import { inkRays } from "./match-print";
 
 export function ImpactLines() {
@@ -82,40 +81,27 @@ export function MatchBall() {
   );
 }
 
-const matchDate = new Intl.DateTimeFormat("ca", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-
-export function CoverScoreboard({ matches }: { matches: MatchResult[] }) {
+export function CoverScoreboard({
+  matches,
+  goals,
+  players,
+}: {
+  matches: number;
+  goals: number;
+  players: number;
+}) {
   return (
-    <div className="cover-scoreboard">
-      <table aria-label="Marcadors dels partits amb més gols">
-        <thead>
-          <tr>
-            <th scope="col">Partit</th>
-            <th scope="col">Clars</th>
-            <th scope="col">Foscos</th>
-          </tr>
-        </thead>
-        <tbody>
-          {matches.map((match) => (
-            <tr key={match._id}>
-              <th scope="row">
-                <time dateTime={match.date}>
-                  {matchDate.format(new Date(match.date))}
-                </time>
-              </th>
-              {[match.localScore, match.awayScore].map((score, side) => (
-                <td key={side}>
-                  <span>{score}</span>
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <dl className="cover-scoreboard" aria-label="La temporada en xifres">
+      {[
+        { label: "Partits", value: matches },
+        { label: "Gols registrats", value: goals },
+        { label: "Jugadors de la plantilla", value: players },
+      ].map(({ label, value }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
