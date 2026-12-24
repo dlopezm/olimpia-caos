@@ -10,6 +10,8 @@ import { RatingHistory, WinRate } from "./PlayerNumbers";
 import { LineupPitch } from "./LineupPitch";
 import "./recap.css";
 
+const MIN_RECAP_APPEARANCES = 3;
+
 const months = Array.from({ length: 12 }, (_, i) =>
   new Intl.DateTimeFormat("ca", { month: "short", timeZone: "UTC" }).format(
     Date.UTC(2020, i, 1),
@@ -141,12 +143,16 @@ export default function YearRecap() {
     return players.filter((p) => !p.isGuest && ids.has(p._id));
   }, [games, players]);
   const rosterById = new Map(players.map((p) => [p._id, p]));
-  const player = roster.find((p) => p._id === params.get("jugador"));
   const [expandedTable, setExpandedTable] = useState(false);
   const { leaders, regulars, pairs, table } = useMemo(
     () => seasonStandings(games),
     [games],
   );
+  const eligibleIds = new Set(
+    table.filter((p) => p.played >= MIN_RECAP_APPEARANCES).map((p) => p.id),
+  );
+  const recapRoster = roster.filter((p) => eligibleIds.has(p._id));
+  const player = recapRoster.find((p) => p._id === params.get("jugador"));
   const winLeaders = leaders.filter((p) => p.wins === leaders[0].wins);
   const winTitle =
     winLeaders.length === 1
@@ -575,9 +581,18 @@ export default function YearRecap() {
                             1}
                         </td>
                         <th scope="row">
-                          <button onClick={() => selectPlayer(p.id)}>
-                            {p.name}
-                          </button>
+                          {eligibleIds.has(p.id) ? (
+                            <button onClick={() => selectPlayer(p.id)}>
+                              {p.name}
+                            </button>
+                          ) : (
+                            <Link
+                              to={"/jugador/" + p.id}
+                              aria-label={"Fitxa individual · " + p.name}
+                            >
+                              {p.name}
+                            </Link>
+                          )}
                         </th>
                         <td>{p.played}</td>
                         <td>{p.wins}</td>
@@ -616,9 +631,12 @@ export default function YearRecap() {
             El teu resum
           </div>
           <h2>I tu, com has jugat?</h2>
-          <p>Tria el teu nom per reviure l’any.</p>
+          <p>
+            Tria el teu nom. Tenen resum personal els jugadors amb{" "}
+            {MIN_RECAP_APPEARANCES} partits o més.
+          </p>
           <div className="rec-roster">
-            {roster.map((p) => (
+            {recapRoster.map((p) => (
               <button
                 type="button"
                 aria-pressed={p._id === player?._id}
