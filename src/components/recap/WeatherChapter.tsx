@@ -1,0 +1,216 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import type { Player } from "../../data/players";
+import type { MatchResult } from "../../types/match";
+import { PlayerAvatar } from "../shared/PlayerAvatar";
+import { weather2026 } from "./weather-2026";
+import "./weather-chapter.css";
+
+type Fixture = { match: MatchResult; temp: number; rain: number };
+type Group = { label: string; includes: (f: Fixture) => boolean };
+const groups: Record<"temperature" | "heat" | "rain", Group[]> = {
+  temperature: [
+    { label: "≤15 °C", includes: (f) => f.temp <= 15 },
+    { label: "15–27 °C¹", includes: (f) => f.temp > 15 && f.temp < 27 },
+    { label: "≥27 °C", includes: (f) => f.temp >= 27 },
+  ],
+  heat: [
+    { label: "<30 °C", includes: (f) => f.temp < 30 },
+    { label: "≥30 °C", includes: (f) => f.temp >= 30 },
+  ],
+  rain: [
+    { label: "Sec", includes: (f) => f.rain === 0 },
+    { label: "Amb pluja", includes: (f) => f.rain > 0 },
+  ],
+};
+function outcome(match: MatchResult, id: string) {
+  const light = match.localTeam.some((p) => p?._id === id);
+  if (!light && !match.awayTeam.some((p) => p?._id === id)) return;
+  if (match.result === "draw") return "E";
+  return (match.result === "white") === light ? "V" : "D";
+}
+const formatTemp = (value: number) =>
+  value.toLocaleString("ca", { minimumFractionDigits: 1 });
+
+export function WeatherChapter({
+  games,
+  roster,
+}: {
+  games: MatchResult[];
+  roster: Player[];
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const [view, setView] = useState<keyof typeof groups>("temperature");
+  const fixtures = games.flatMap((match) => {
+    const reading = weather2026[match.date.slice(0, 10)];
+    return reading ? [{ match, temp: reading[0], rain: reading[1] }] : [];
+  });
+  const albert = roster.find((p) => p.name === "Albert");
+  const hottest = fixtures.filter(
+    (f) => f.temp >= 30 && albert && outcome(f.match, albert._id),
+  );
+  const wins = hottest.filter(
+    (f) => albert && outcome(f.match, albert._id) === "V",
+  ).length;
+  const wet = fixtures.filter((f) => f.rain > 0).length;
+  const bands = groups[view].map((g) => ({
+    label: g.label,
+    fixtures: fixtures.filter(g.includes),
+  }));
+  return (
+    <>
+      <div className="rec-cap" id="el-temps">
+        El temps al CEM Bogatell
+      </div>
+      <div className="heat-splash">
+        <div>
+          <h2>
+            {albert && hottest.length ? (
+              <>
+                A 30 °C o més, l’Albert guanya {wins} de {hottest.length}.
+              </>
+            ) : (
+              "Com us prova la calor?"
+            )}
+          </h2>
+        </div>
+        {albert && (
+          <div className="heat-face" aria-hidden="true">
+            <PlayerAvatar player={albert} size={160} />
+          </div>
+        )}
+      </div>
+      {hottest.length > 0 && (
+        <ul
+          className="heat-fixtures"
+          aria-label="Partits de l’Albert a 30 graus o més"
+        >
+          {hottest.map(({ match, temp }) => (
+            <li key={match._id}>
+              <Link
+                to={"/partit/" + match._id}
+                aria-label={
+                  match.date.slice(0, 10) +
+                  ", " +
+                  formatTemp(temp) +
+                  " °C, fitxa del partit"
+                }
+              >
+                <time dateTime={match.date}>
+                  {match.date.slice(8, 10)}/{match.date.slice(5, 7)}
+                </time>
+                <strong>{formatTemp(temp)}°</strong>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p>
+        {wet === 1 ? "Només en un partit" : "En " + wet + " partits"} dels{" "}
+        {fixtures.length} amb dades, el model estima pluja entre les 17 i les 18
+        h.
+      </p>
+      <button
+        ref={opener}
+        className="weather-open"
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        Compara els {roster.length} jugadors ↗
+      </button>
+      <small className="weather-source">
+        Temperatura estimada a les 17 h, hora de Barcelona.{" "}
+        <a href="https://open-meteo.com/en/docs/historical-forecast-api">
+          Météo-France AROME · Open-Meteo
+        </a>
+      </small>
+      <dialog
+        ref={dialog}
+        className="weather-book"
+        onClose={() => opener.current?.focus({ preventScroll: true })}
+        aria-labelledby="weather-title"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <div className="weather-book-inner">
+          <header>
+            <h3 id="weather-title">Resultats segons el temps</h3>
+            <button
+              type="button"
+              aria-label="Tanca la taula"
+              autoFocus
+              onClick={() => dialog.current?.close()}
+            >
+              ×
+            </button>
+          </header>
+          <label>
+            Compara per{" "}
+            <select
+              value={view}
+              onChange={(e) => setView(e.target.value as keyof typeof groups)}
+            >
+              <option value="temperature">Temperatura</option>
+              <option value="heat">Calor de 30 °C o més</option>
+              <option value="rain">Pluja</option>
+            </select>
+          </label>
+          <p>
+            Victòries · empats · derrotes. Un guió indica que no hi va jugar.
+            {view === "temperature" &&
+              " ¹ Entre 15 i 27 °C, sense incloure els extrems."}
+          </p>
+          <div
+            className="weather-rows"
+            tabIndex={0}
+            role="region"
+            aria-label="Taula de tots els jugadors"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Jugador</th>
+                  {bands.map((b) => (
+                    <th key={b.label} scope="col">
+                      {b.label}
+                      <small>{b.fixtures.length} partits</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...roster]
+                  .sort((a, b) => a.name.localeCompare(b.name, "ca"))
+                  .map((p) => (
+                    <tr key={p._id}>
+                      <th scope="row">{p.name}</th>
+                      {bands.map((b) => {
+                        const results = b.fixtures
+                          .map((f) => outcome(f.match, p._id))
+                          .filter(Boolean);
+                        return (
+                          <td key={b.label}>
+                            {results.length
+                              ? ["V", "E", "D"]
+                                  .map(
+                                    (k) =>
+                                      results.filter((r) => r === k).length,
+                                  )
+                                  .join(" · ")
+                              : "—"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}

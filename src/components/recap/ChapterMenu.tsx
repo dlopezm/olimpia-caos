@@ -9,6 +9,7 @@ export function ChapterMenu({ editorial }: { editorial: boolean }) {
       ? [
           ["victories", "Victòries"],
           ["ratxa", "La ratxa de l’any"],
+          ["el-temps", "El temps al Bogatell"],
           ["duel", "De companys a rivals"],
           ["lliga-individual", "Classificació"],
         ]

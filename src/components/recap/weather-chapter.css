@@ -1,0 +1,168 @@
+.manga-recap .weather-chapter {
+  background: #fff0d6;
+}
+.heat-splash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 28%);
+  isolation: isolate;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 5px var(--ink);
+  background: #fcf5e4;
+}
+.heat-splash > div:first-child {
+  align-self: center;
+  padding: clamp(12px, 3vw, 34px);
+}
+.manga-recap .heat-splash h2 {
+  font-size: clamp(2.45rem, 6.6vw, 6.5rem);
+  text-wrap: initial;
+}
+.heat-face {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(
+      from 6deg at 54% 58%,
+      transparent 0deg 12deg,
+      #a84b3038 12.2deg 13deg
+    ),
+    var(--screen-tone), #f8b461;
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+}
+.heat-face .player-avatar {
+  display: block;
+  width: 110%;
+}
+.heat-face svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+}
+.heat-fixtures {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.heat-fixtures a {
+  display: grid;
+  gap: 4px;
+  padding: 8px 2px;
+  text-align: center;
+  border: 1px solid var(--ink);
+  border-bottom-width: 3px;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--paper);
+}
+.heat-fixtures a:hover {
+  background: #ffcf77;
+}
+.heat-fixtures time,
+.weather-source {
+  font: 600 0.76rem/1.35 var(--font-mono);
+}
+.heat-fixtures strong {
+  font: italic 900 clamp(1.35rem, 3vw, 2.4rem) / 1 var(--lettering);
+}
+.weather-open {
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: bold;
+  border: 2px solid var(--ink);
+  padding: 11px 16px;
+}
+.weather-source {
+  display: block;
+  margin-top: 12px;
+}
+.weather-source a {
+  color: inherit;
+}
+.weather-book {
+  padding: 0;
+  width: min(94vw, 640px);
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+}
+.weather-book::backdrop {
+  background: #182229cb;
+}
+.weather-book-inner {
+  padding: clamp(12px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  max-height: 82dvh;
+}
+.weather-book header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.weather-book h3 {
+  margin: 0;
+  font: italic 900 clamp(1.75rem, 4vw, 2.7rem) / 1 var(--lettering);
+}
+.weather-book button,
+.weather-book select {
+  min-height: 44px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font: inherit;
+}
+.weather-book header button {
+  font-size: 1.55rem;
+  min-width: 44px;
+  cursor: pointer;
+}
+.weather-book label {
+  margin-top: 12px;
+}
+.weather-book-inner > p {
+  font-size: 0.85rem;
+  margin: 10px 0;
+}
+.weather-rows {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.weather-book table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.77rem, 2.7vw, 1rem);
+}
+.weather-book :is(td, th) {
+  padding: 7px 3px;
+  text-align: center;
+  border-bottom: 1px solid #c7bfae;
+}
+.weather-book th:first-child {
+  text-align: left;
+}
+.weather-book thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+.weather-book th small {
+  display: block;
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .heat-fixtures {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
