@@ -7,6 +7,7 @@ import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { headlines2026, splitMatchIds } from "./stories-2026";
 import { RatingHistory, WinRate } from "./PlayerNumbers";
+import { LineupPitch } from "./LineupPitch";
 import "./recap.css";
 
 const months = Array.from({ length: 12 }, (_, i) =>
@@ -35,7 +36,7 @@ function seasonStandings(games: MatchResult[]) {
   >();
   const pairs = new Map<
     string,
-    { names: string[]; played: number; wins: number }
+    { ids: string[]; names: string[]; played: number; wins: number }
   >();
   for (const game of games) {
     for (const [result, team] of [
@@ -59,6 +60,7 @@ function seasonStandings(games: MatchResult[]) {
         for (const q of lineup.slice(i + 1)) {
           const key = JSON.stringify([p._id, q._id].sort());
           const pair = pairs.get(key) ?? {
+            ids: [p._id, q._id],
             names: [p.name, q.name].sort(),
             played: 0,
             wins: 0,
@@ -138,7 +140,7 @@ export default function YearRecap() {
     const ids = new Set(games.flatMap((m) => members(m).map((p) => p._id)));
     return players.filter((p) => !p.isGuest && ids.has(p._id));
   }, [games, players]);
-  const rosterById = new Map(roster.map((p) => [p._id, p]));
+  const rosterById = new Map(players.map((p) => [p._id, p]));
   const player = roster.find((p) => p._id === params.get("jugador"));
   const [expandedTable, setExpandedTable] = useState(false);
   const { leaders, regulars, pairs, table } = useMemo(
@@ -270,37 +272,30 @@ export default function YearRecap() {
               "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
             }
           >
-            <div className="rec-cap">
-              {formatDate(m.date)} · {record} gols
-            </div>
-            <h2>
-              {doubleRecord
-                ? i === 0
-                  ? "Per la mínima."
-                  : "Per golejada."
-                : "El rècord golejador."}
-            </h2>
-            <div className="rec-bigscore">
-              <span>{m.localScore}</span>
-              <i>–</i>
-              <span>{m.awayScore}</span>
-            </div>
-            <div className="rec-lineups">
-              {[m.localTeam, m.awayTeam].map((side, j) => (
-                <div key={j}>
-                  <b>{j === 0 ? "Clars" : "Foscos"}</b>
-                  <p>
-                    {side
-                      .filter(Boolean)
-                      .map((p) => p.name)
-                      .join(" · ")}
-                  </p>
+            <div className="rec-score-layout">
+              <div>
+                {" "}
+                <div className="rec-cap">
+                  {formatDate(m.date)} · {record} gols
                 </div>
-              ))}
+                <h2>
+                  {doubleRecord
+                    ? i === 0
+                      ? "Per la mínima."
+                      : "Per golejada."
+                    : "El rècord golejador."}
+                </h2>
+                <div className="rec-bigscore">
+                  <span>{m.localScore}</span>
+                  <i>–</i>
+                  <span>{m.awayScore}</span>
+                </div>
+                <Link className="rec-match-link" to={"/partit/" + m._id}>
+                  Fitxa del partit ↗
+                </Link>
+              </div>
+              <LineupPitch match={m} players={rosterById} />
             </div>
-            <Link className="rec-match-link" to={"/partit/" + m._id}>
-              Fitxa del partit ↗
-            </Link>
           </Scene>
         ))}
 
@@ -354,7 +349,19 @@ export default function YearRecap() {
             <h2>{pairs[0].wins} victòries junts.</h2>
             {topPairs.map((pair) => (
               <div className="rec-ticket" key={pair.names.join("|")}>
-                <b>{pair.names.join(" + ")}</b>
+                <div className="rec-pair-faces">
+                  <span aria-hidden="true">
+                    {pair.ids.map((id) => {
+                      const member = rosterById.get(id);
+                      return (
+                        member && (
+                          <PlayerAvatar key={id} player={member} size={46} />
+                        )
+                      );
+                    })}
+                  </span>
+                  <b>{pair.names.join(" + ")}</b>
+                </div>
                 <span>
                   {pair.wins} victòries en {pair.played} partits junts
                 </span>

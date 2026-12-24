@@ -1,9 +1,10 @@
 import React from "react";
-import { Player } from "../../data/players";
+import type { AvatarExpression, AvatarPlayer } from "../../utils/avatar-utils";
 import { generatePlayerAvatar } from "../../utils/avatar-utils";
 
 interface PlayerAvatarProps {
-  player: Player;
+  player: AvatarPlayer;
+  expression?: AvatarExpression;
   size?: number;
   teamColor?: "light" | "dark";
   className?: string;
@@ -22,10 +23,11 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   player,
   size = 100,
   teamColor,
+  expression,
   className = "",
   onClick,
 }) => {
-  const svg = generatePlayerAvatar(player, size, teamColor);
+  const svg = generatePlayerAvatar(player, size, teamColor, expression);
 
   return (
     <span
