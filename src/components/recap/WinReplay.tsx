@@ -47,7 +47,6 @@ export function WinReplay({
     month: "long",
     timeZone: "UTC",
   }).format(Date.UTC(2026, month, 1));
-  const mostWins = Math.max(0, ...frames[month].values());
   const scale = Math.max(1, ...leaders.map((p) => p.wins));
   const pau = leaders.find((p) => p.name === "Pau"),
     uri = leaders.find((p) => p.name === "Uri");
@@ -76,9 +75,7 @@ export function WinReplay({
                     player={face}
                     size={160}
                     expression={
-                      p.id === pau?.id && wins > 0 && wins === mostWins
-                        ? "smile"
-                        : "neutral"
+                      p.id === pau?.id && month === end ? "smile" : "neutral"
                     }
                   />
                 )}

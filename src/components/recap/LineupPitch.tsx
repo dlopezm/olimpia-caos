@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 import type { AvatarExpression } from "../../utils/avatar-utils";
-import { pauId } from "./stories-2026";
 import { ImpactLines } from "./OpeningShot";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 
@@ -22,11 +21,9 @@ export function LineupPitch({
   match,
   players,
   comic = false,
-  pauShirt,
 }: {
   match: MatchResult;
   comic?: boolean;
-  pauShirt?: "light" | "dark";
   players: Map<string, Player>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,10 +33,6 @@ export function LineupPitch({
     light: boolean;
   } | null>(null);
   const reduced = useReducedMotion();
-  const expressionFor = (id: string, light: boolean) =>
-    id === pauId && pauShirt === (light ? "light" : "dark")
-      ? "smile"
-      : expressions[match._id]?.[id];
   return (
     <motion.figure
       className="rec-lineup-figure"
@@ -99,7 +92,7 @@ export function LineupPitch({
                           player={players.get(p._id) ?? p}
                           size={76}
                           teamColor={i === 0 ? "light" : "dark"}
-                          expression={expressionFor(p._id, i === 0)}
+                          expression={expressions[match._id]?.[p._id]}
                         />
                       </span>
                       <b>{p.name}</b>
@@ -133,7 +126,7 @@ export function LineupPitch({
               <PlayerAvatar
                 player={players.get(picked.id) ?? { name: picked.name }}
                 teamColor={picked.light ? "light" : "dark"}
-                expression={expressionFor(picked.id, picked.light)}
+                expression={expressions[match._id]?.[picked.id]}
                 size={96}
               />
             </div>

@@ -156,19 +156,3 @@ export function marcStreakExpression(win: number): AvatarExpression {
   if (win <= 7) return "smile";
   return "beaming";
 }
-
-export const pauId = "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8";
-
-export function pauWinningShirt(games: MatchResult[]) {
-  let balance = 0;
-  for (const match of games) {
-    if (
-      match.result === "white" &&
-      match.localTeam.some((p) => p?._id === pauId)
-    )
-      balance++;
-    if (match.result === "dark" && match.awayTeam.some((p) => p?._id === pauId))
-      balance--;
-  }
-  return balance === 0 ? undefined : balance > 0 ? "light" : "dark";
-}
