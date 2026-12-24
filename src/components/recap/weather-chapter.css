@@ -113,8 +113,7 @@
   margin: 0;
   font: italic 900 clamp(1.75rem, 4vw, 2.7rem) / 1 var(--lettering);
 }
-.weather-book button,
-.weather-book select {
+.weather-book button {
   min-height: 44px;
   background: white;
   color: var(--ink);
@@ -126,8 +125,21 @@
   min-width: 44px;
   cursor: pointer;
 }
-.weather-book label {
-  margin-top: 12px;
+.weather-book thead button {
+  width: 100%;
+  padding: 2px 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+.weather-book th[aria-sort] button {
+  color: #ffd285;
+}
+.weather-book td small {
+  display: block;
+  white-space: nowrap;
 }
 .weather-book-inner > p {
   font-size: 0.85rem;

@@ -8,21 +8,11 @@ import "./weather-chapter.css";
 
 type Fixture = { match: MatchResult; temp: number; rain: number };
 type Group = { label: string; includes: (f: Fixture) => boolean };
-const groups: Record<"temperature" | "heat" | "rain", Group[]> = {
-  temperature: [
-    { label: "≤15 °C", includes: (f) => f.temp <= 15 },
-    { label: "15–27 °C¹", includes: (f) => f.temp > 15 && f.temp < 27 },
-    { label: "≥27 °C", includes: (f) => f.temp >= 27 },
-  ],
-  heat: [
-    { label: "<30 °C", includes: (f) => f.temp < 30 },
-    { label: "≥30 °C", includes: (f) => f.temp >= 30 },
-  ],
-  rain: [
-    { label: "Sec", includes: (f) => f.rain === 0 },
-    { label: "Amb pluja", includes: (f) => f.rain > 0 },
-  ],
-};
+const groups: Group[] = [
+  { label: "≤15 °C", includes: (f) => f.temp <= 15 },
+  { label: "15–27 °C", includes: (f) => f.temp > 15 && f.temp < 27 },
+  { label: "≥27 °C", includes: (f) => f.temp >= 27 },
+];
 function outcome(match: MatchResult, id: string) {
   const light = match.localTeam.some((p) => p?._id === id);
   if (!light && !match.awayTeam.some((p) => p?._id === id)) return;
@@ -41,7 +31,10 @@ export function WeatherChapter({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const [view, setView] = useState<keyof typeof groups>("temperature");
+  const [sort, setSort] = useState<{
+    band: number;
+    descending: boolean;
+  } | null>(null);
   const fixtures = games.flatMap((match) => {
     const reading = weather2026[match.date.slice(0, 10)];
     return reading ? [{ match, temp: reading[0], rain: reading[1] }] : [];
@@ -54,10 +47,42 @@ export function WeatherChapter({
     (f) => albert && outcome(f.match, albert._id) === "V",
   ).length;
   const wet = fixtures.filter((f) => f.rain > 0).length;
-  const bands = groups[view].map((g) => ({
+  const bands = groups.map((g) => ({
     label: g.label,
     fixtures: fixtures.filter(g.includes),
   }));
+  const rows = roster
+    .map((player) => ({
+      player,
+      records: bands.map((band) => {
+        const results = band.fixtures
+          .map((f) => outcome(f.match, player._id))
+          .filter(Boolean);
+        const played = results.length;
+        const wins = results.filter((r) => r === "V").length;
+        const draws = results.filter((r) => r === "E").length;
+        return {
+          played,
+          wins,
+          draws,
+          losses: played - wins - draws,
+          rate: played ? wins / played : 0,
+        };
+      }),
+    }))
+    .sort((a, b) => {
+      if (sort) {
+        const x = a.records[sort.band],
+          y = b.records[sort.band];
+        const byRate = sort.descending ? y.rate - x.rate : x.rate - y.rate;
+        const difference =
+          Number(!x.played) - Number(!y.played) ||
+          byRate ||
+          y.played - x.played;
+        if (difference) return difference;
+      }
+      return a.player.name.localeCompare(b.player.name, "ca");
+    });
   return (
     <>
       <div className="rec-cap" id="el-temps">
@@ -137,7 +162,7 @@ export function WeatherChapter({
       >
         <div className="weather-book-inner">
           <header>
-            <h3 id="weather-title">Resultats segons el temps</h3>
+            <h3 id="weather-title">Resultats per temperatura</h3>
             <button
               type="button"
               aria-label="Tanca la taula"
@@ -147,21 +172,9 @@ export function WeatherChapter({
               ×
             </button>
           </header>
-          <label>
-            Compara per{" "}
-            <select
-              value={view}
-              onChange={(e) => setView(e.target.value as keyof typeof groups)}
-            >
-              <option value="temperature">Temperatura</option>
-              <option value="heat">Calor de 30 °C o més</option>
-              <option value="rain">Pluja</option>
-            </select>
-          </label>
           <p>
-            Victòries · empats · derrotes. Un guió indica que no hi va jugar.
-            {view === "temperature" &&
-              " ¹ Entre 15 i 27 °C, sense incloure els extrems."}
+            Prem una temperatura per ordenar pel percentatge de victòries. A
+            sota, victòries · empats · derrotes.
           </p>
           <div
             className="weather-rows"
@@ -173,39 +186,62 @@ export function WeatherChapter({
               <thead>
                 <tr>
                   <th scope="col">Jugador</th>
-                  {bands.map((b) => (
-                    <th key={b.label} scope="col">
-                      {b.label}
-                      <small>{b.fixtures.length} partits</small>
+                  {bands.map((b, i) => (
+                    <th
+                      key={b.label}
+                      scope="col"
+                      aria-sort={
+                        sort?.band === i
+                          ? sort.descending
+                            ? "descending"
+                            : "ascending"
+                          : undefined
+                      }
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSort({
+                            band: i,
+                            descending:
+                              sort?.band === i ? !sort.descending : true,
+                          })
+                        }
+                      >
+                        {b.label}{" "}
+                        <span aria-hidden="true">
+                          {sort?.band === i
+                            ? sort.descending
+                              ? "↓"
+                              : "↑"
+                            : "↕"}
+                        </span>
+                        <small>{b.fixtures.length} partits</small>
+                      </button>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {[...roster]
-                  .sort((a, b) => a.name.localeCompare(b.name, "ca"))
-                  .map((p) => (
-                    <tr key={p._id}>
-                      <th scope="row">{p.name}</th>
-                      {bands.map((b) => {
-                        const results = b.fixtures
-                          .map((f) => outcome(f.match, p._id))
-                          .filter(Boolean);
-                        return (
-                          <td key={b.label}>
-                            {results.length
-                              ? ["V", "E", "D"]
-                                  .map(
-                                    (k) =>
-                                      results.filter((r) => r === k).length,
-                                  )
-                                  .join(" · ")
-                              : "—"}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
+                {rows.map(({ player, records }) => (
+                  <tr key={player._id}>
+                    <th scope="row">{player.name}</th>
+                    {records.map((record, i) => (
+                      <td key={bands[i].label}>
+                        {record.played ? (
+                          <>
+                            <b>{Math.round(record.rate * 100)}%</b>
+                            <small>
+                              {record.wins} · {record.draws} · {record.losses}
+                            </small>
+                          </>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
