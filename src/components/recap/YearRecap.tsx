@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion, useScroll } from "motion/react";
@@ -6,6 +6,7 @@ import { useData } from "../../stores/DataStore";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { headlines2026, splitMatchIds } from "./stories-2026";
+import { RatingHistory, WinRate } from "./PlayerNumbers";
 import "./recap.css";
 
 const months = Array.from({ length: 12 }, (_, i) =>
@@ -96,12 +97,20 @@ function Scene({
   return (
     <motion.section
       className={"rec-scene " + className}
-      initial={reduced ? false : { opacity: 0.45, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={false}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.45 }}
     >
-      {children}
+      <motion.div
+        className="rec-sheet"
+        initial={reduced ? false : { y: 24 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.55 }}
+      >
+        {children}
+      </motion.div>
     </motion.section>
   );
 }
@@ -129,6 +138,7 @@ export default function YearRecap() {
     const ids = new Set(games.flatMap((m) => members(m).map((p) => p._id)));
     return players.filter((p) => !p.isGuest && ids.has(p._id));
   }, [games, players]);
+  const rosterById = new Map(roster.map((p) => [p._id, p]));
   const player = roster.find((p) => p._id === params.get("jugador"));
   const [expandedTable, setExpandedTable] = useState(false);
   const { leaders, regulars, pairs, table } = useMemo(
@@ -179,14 +189,14 @@ export default function YearRecap() {
     games.filter((m) => m.result === result).length;
   function selectPlayer(id: string) {
     setParams({ jugador: id }, { preventScrollReset: true });
-    requestAnimationFrame(() => {
-      personal.current?.focus({ preventScroll: true });
-      personal.current?.scrollIntoView({
-        behavior: reduced ? "instant" : "smooth",
-        block: "start",
-      });
-    });
+    if (player?._id === id) personal.current?.scrollIntoView();
   }
+  useEffect(() => {
+    if (player && personal.current) {
+      personal.current.focus({ preventScroll: true });
+      personal.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [player]);
   if (loading || error || !games.length)
     return (
       <main className="recap rec-empty">
@@ -253,32 +263,46 @@ export default function YearRecap() {
         </div>
       </header>
       <div className="rec-wrap rec-body" id="temporada">
-        {highlights.length > 0 && (
-          <Scene className="rec-record">
-            <div className="rec-cap">El rècord golejador</div>
+        {highlights.map((m, i) => (
+          <Scene
+            key={m._id}
+            className={
+              "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
+            }
+          >
+            <div className="rec-cap">
+              {formatDate(m.date)} · {record} gols
+            </div>
             <h2>
               {doubleRecord
-                ? "Per la mínima o per golejada."
-                : record + " gols en un partit."}
+                ? i === 0
+                  ? "Per la mínima."
+                  : "Per golejada."
+                : "El rècord golejador."}
             </h2>
-            <p>
-              {doubleRecord
-                ? "Un gol de diferència al maig. Nou a l’agost. Tots dos partits van sumar 27 gols."
-                : "El màxim dels " +
-                  scored.length +
-                  " partits amb marcador conegut."}
-            </p>
-            {highlights.map((m) => (
-              <div key={m._id} className="rec-ticket">
-                <span>{formatDate(m.date)}</span>
-                <strong>
-                  {m.localScore} – {m.awayScore}
-                </strong>
-                <Link to={"/partit/" + m._id}>Veure el partit ↗</Link>
-              </div>
-            ))}
+            <div className="rec-bigscore">
+              <span>{m.localScore}</span>
+              <i>–</i>
+              <span>{m.awayScore}</span>
+            </div>
+            <div className="rec-lineups">
+              {[m.localTeam, m.awayTeam].map((side, j) => (
+                <div key={j}>
+                  <b>{j === 0 ? "Clars" : "Foscos"}</b>
+                  <p>
+                    {side
+                      .filter(Boolean)
+                      .map((p) => p.name)
+                      .join(" · ")}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <Link className="rec-match-link" to={"/partit/" + m._id}>
+              Fitxa del partit ↗
+            </Link>
           </Scene>
-        )}
+        ))}
 
         <Scene>
           <div className="rec-cap">La temporada</div>
@@ -308,7 +332,10 @@ export default function YearRecap() {
             <h2>Qui en suma més?</h2>
             <div className="rec-standings">
               {leaders.map((p) => (
-                <div key={p.name}>
+                <div key={p.id}>
+                  {rosterById.get(p.id) && (
+                    <PlayerAvatar player={rosterById.get(p.id)!} size={60} />
+                  )}
                   <strong>{p.wins}</strong>
                   <span>{p.name}</span>
                 </div>
@@ -339,6 +366,11 @@ export default function YearRecap() {
           <Scene>
             <div className="rec-cap">La ratxa de l’any</div>
             <h2>Nou de seguits.</h2>
+            <div className="rec-nine" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, i) => (
+                <i key={i}>V</i>
+              ))}
+            </div>
             <p>
               Del 17 d’abril al 19 de juny, en Marc M va guanyar les nou vegades
               que va jugar. Amb dos partits pendents el 18 de desembre, ningú ja
@@ -503,7 +535,9 @@ export default function YearRecap() {
           </Scene>
         )}
         <Scene>
-          <div className="rec-cap">El teu resum</div>
+          <div className="rec-cap" id="tria-jugador">
+            El teu resum
+          </div>
           <h2>I tu, com has jugat?</h2>
           <p>Tria el teu nom per reviure l’any.</p>
           <div className="rec-roster">
@@ -520,64 +554,90 @@ export default function YearRecap() {
           </div>
         </Scene>
         {player && (
-          <section
-            className="rec-person"
-            tabIndex={-1}
-            ref={personal}
-            key={player._id}
-            aria-label={"El teu any, " + player.name}
-          >
-            <PlayerAvatar player={player} size={90} />
-            <div className="rec-cap">
-              {year} · {own.length} partits
-            </div>
-            <h2>
-              El teu any,
-              <br />
-              {player.name}.
-            </h2>
-            {headline && (
-              <div className="rec-headline">
-                <h3>{headline.title}</h3>
-                <p>{headline.detail}</p>
-              </div>
-            )}
-            <p>
-              {form.filter((v) => v === "V").length} victòries ·{" "}
-              {form.filter((v) => v === "E").length} empats ·{" "}
-              {form.filter((v) => v === "D").length} derrotes
-            </p>
-            <h3>La teva temporada</h3>
-            <div className="rec-form">
-              {own.map((m, i) => (
-                <Link
-                  key={m._id}
-                  data-result={form[i]}
-                  to={"/partit/" + m._id}
-                  aria-label={
-                    formatDate(m.date) +
-                    " · " +
-                    { V: "victòria", E: "empat", D: "derrota" }[form[i]]
-                  }
-                >
-                  {form[i]}
-                </Link>
-              ))}
-            </div>
-            <small>
-              Del primer a l’últim partit · V victòria, E empat, D derrota
-            </small>
-            {mostTogether > 0 && (
-              <>
-                <h3>Al teu costat</h3>
+          <div key={player._id}>
+            <section
+              className="rec-person"
+              tabIndex={-1}
+              ref={personal}
+              key={player._id}
+              aria-label={"El teu any, " + player.name}
+            >
+              <div className="rec-sheet">
+                <PlayerAvatar player={player} size={90} />
+                <div className="rec-cap">
+                  {year} · {own.length} partits
+                </div>
+                <h2>
+                  El teu any,
+                  <br />
+                  {player.name}.
+                </h2>
+                {headline && (
+                  <div className="rec-headline">
+                    <h3>{headline.title}</h3>
+                    <p>{headline.detail}</p>
+                  </div>
+                )}
                 <p>
-                  <strong>{topPartners.map((p) => p.name).join(", ")}</strong> ·{" "}
-                  {mostTogether} {mostTogether === 1 ? "partit" : "partits"} al
-                  mateix equip{topPartners.length > 1 ? " amb cadascun" : ""}.
+                  {form.filter((v) => v === "V").length} victòries ·{" "}
+                  {form.filter((v) => v === "E").length} empats ·{" "}
+                  {form.filter((v) => v === "D").length} derrotes
                 </p>
-              </>
-            )}
-          </section>
+              </div>
+            </section>
+            <Scene className="rec-analytics">
+              <WinRate form={form} />
+            </Scene>
+            <Scene className="rec-skill-chapter">
+              <RatingHistory player={player} own={own} matches={matches} />
+            </Scene>
+            <Scene>
+              <div className="rec-cap">
+                {player.name} · {year}
+              </div>
+              <h2>Partit a partit.</h2>
+              <p>
+                <strong>
+                  {table.find((p) => p.id === player._id)?.points} punts
+                </strong>{" "}
+                a la lliga individual · {own.length} de {games.length} partits
+                jugats.
+              </p>
+              <div className="rec-form">
+                {own.map((m, i) => (
+                  <Link
+                    key={m._id}
+                    data-result={form[i]}
+                    to={"/partit/" + m._id}
+                    aria-label={
+                      formatDate(m.date) +
+                      " · " +
+                      { V: "victòria", E: "empat", D: "derrota" }[form[i]]
+                    }
+                  >
+                    {form[i]}
+                  </Link>
+                ))}
+              </div>
+              <small>
+                Del primer a l’últim partit · V victòria, E empat, D derrota
+              </small>
+              {mostTogether > 0 && (
+                <>
+                  <h3>Al teu costat</h3>
+                  <p>
+                    <strong>{topPartners.map((p) => p.name).join(", ")}</strong>{" "}
+                    · {mostTogether} {mostTogether === 1 ? "partit" : "partits"}{" "}
+                    al mateix equip
+                    {topPartners.length > 1 ? " amb cadascun" : ""}.
+                  </p>
+                </>
+              )}
+              <a href="#tria-jugador" className="rec-match-link">
+                Tria un altre jugador ↑
+              </a>
+            </Scene>
+          </div>
         )}
       </div>
     </main>

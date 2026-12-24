@@ -378,3 +378,288 @@
   padding: 10px 16px;
   margin-top: 16px;
 }
+
+/* The recap uses the document scroller so links, keyboard navigation and
+   chapters taller than the viewport keep their native scrolling behavior. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../../assets/fonts/InstrumentSerif-Regular.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 400;
+}
+html:has(.rec-cover) {
+  scroll-snap-type: y mandatory;
+}
+.rec-cover,
+.rec-scene,
+.rec-person {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  position: relative;
+}
+.recap {
+  --night: #182824;
+  --paper: #f3ecdb;
+  --ink: #202a24;
+  --lime: #eac770;
+  --font-display: "Instrument Serif", Georgia, serif;
+}
+.rec-body.rec-wrap {
+  width: 100%;
+  margin: 0;
+}
+.rec-scene,
+.rec-person {
+  margin: 0;
+  padding: clamp(35px, 6vh, 86px) max(6vw, calc((100vw - 1060px) / 2));
+  border: 0;
+}
+.rec-cover {
+  background: linear-gradient(115deg, #182824 60%, #29372e);
+  padding: 24px 0;
+}
+.rec-cover .rec-wrap {
+  width: min(88%, 1060px);
+}
+.rec-brand {
+  border-color: #788779;
+}
+.rec-scene {
+  border-top: 1px solid #b1aa94;
+  background: var(--paper);
+}
+.rec-sheet {
+  width: 100%;
+  min-width: 0;
+}
+.recap h1,
+.recap h2,
+.rec-headline h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.043em;
+  line-height: 0.96;
+}
+.recap h1 {
+  font-size: clamp(5rem, 12vw, 11rem);
+}
+.recap h2 {
+  font-size: clamp(3.2rem, 7.5vw, 7.2rem);
+}
+.rec-cap {
+  letter-spacing: 0.13em;
+  font-size: 0.73rem;
+  margin-bottom: clamp(18px, 3vh, 36px);
+}
+.rec-score-red {
+  background: #9e3327;
+  color: #fff4db;
+}
+.rec-score-dark {
+  background: #233e34;
+  color: #fff4db;
+}
+.rec-bigscore {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  font: 400 clamp(6.5rem, min(22vw, 28vh), 18rem) / 0.96 var(--font-display);
+  letter-spacing: -0.07em;
+  margin: 0.12em 0;
+}
+.rec-bigscore i {
+  font-size: 0.46em;
+  font-style: normal;
+  opacity: 0.62;
+}
+.rec-lineups {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 760px;
+}
+.rec-lineups > div {
+  border-top: 1px solid currentColor;
+  padding-top: 10px;
+}
+.rec-lineups p {
+  margin: 5px 0;
+}
+.rec-match-link {
+  display: inline-block;
+  margin-top: 24px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+.rec-chart {
+  padding-top: 1.5rem;
+}
+.rec-chart i {
+  background: repeating-linear-gradient(0deg, #42624b 0 8px, #69826a 8px 9px);
+}
+.rec-standings {
+  gap: 0;
+  border-block: 1px solid var(--ink);
+  max-width: 800px;
+}
+.rec-standings div {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+.rec-standings strong,
+.rec-single {
+  font: 400 clamp(3rem, 9vw, 7.5rem) / 1 var(--font-display);
+}
+.rec-nine {
+  display: flex;
+  gap: 4px;
+  margin: 24px 0;
+}
+.rec-nine i {
+  display: grid;
+  place-items: center;
+  width: min(9vw, 70px);
+  aspect-ratio: 3/4;
+  background: #344d3a;
+  color: #fff1cf;
+  font: 400 clamp(1.3rem, 5vw, 4rem) var(--font-display);
+  transform: rotate(-3deg);
+}
+.rec-nine i:nth-child(even) {
+  transform: rotate(3deg);
+}
+.rec-shirts {
+  background: #e2d5a5;
+}
+.rec-strip b {
+  font: 400 clamp(2.6rem, 9vw, 8rem) / 1 var(--font-display);
+  padding: 16px;
+}
+.rec-strip small {
+  margin-top: 8px;
+}
+.rec-analytics {
+  background: #e8e2c9;
+}
+.rec-comparison,
+.rec-rating-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 680px;
+}
+.rec-comparison {
+  margin: 20px 0;
+}
+.rec-comparison > div {
+  flex: 1;
+  border-top: 1px solid currentColor;
+  padding-top: 8px;
+  display: grid;
+}
+.rec-comparison strong {
+  font: 400 clamp(3.4rem, 8vw, 7rem) / 1 var(--font-display);
+}
+.rec-rating {
+  max-width: 680px;
+  border-top: 1px solid #828875;
+  margin-top: 20px;
+}
+.rec-rating h3 {
+  margin: 12px 0;
+  font-size: 1.4rem;
+}
+.rec-rating svg {
+  display: block;
+  width: 100%;
+  height: clamp(50px, 9vh, 100px);
+  color: #345d47;
+}
+.rec-rating-values span {
+  display: grid;
+  font-size: 0.8rem;
+}
+.rec-rating-values span:last-child {
+  text-align: right;
+}
+.rec-rating-values b {
+  font-size: 1.15rem;
+}
+.rec-single small {
+  font: 1rem var(--font-body);
+}
+.rec-person .rec-headline {
+  border: 0;
+  padding: 0;
+}
+.rec-person .rec-headline h3 {
+  color: var(--lime);
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.rec-form {
+  margin: 24px 0;
+}
+.rec-form a {
+  background: #d9dfb1;
+}
+.rec-scene .rec-roster button {
+  border-radius: 2px;
+}
+@media (min-width: 700px) {
+  .rec-poster {
+    transform: rotate(-7deg);
+    border-width: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .rec-hero {
+    padding: 24px 0;
+    gap: 18px;
+  }
+  .rec-poster {
+    width: min(62%, 210px);
+  }
+  .rec-brand {
+    padding: 12px 0;
+  }
+  .rec-lead {
+    font-size: 1.05rem;
+  }
+  .rec-lineups {
+    gap: 16px;
+    font-size: 0.9rem;
+  }
+  .rec-strip b {
+    padding: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.rec-cover) {
+    scroll-snap-type: y proximity;
+  }
+}
+.rec-skill-chapter {
+  background: #d6e0d1;
+}
+.rec-skill-chapter .rec-rating {
+  max-width: 860px;
+}
+.rec-skill-chapter .rec-rating svg {
+  height: clamp(110px, 22vh, 230px);
+}
+.rec-rating-values b {
+  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.1 var(--font-display);
+}
+.rec-roster button:focus-visible,
+.rec-match-link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
