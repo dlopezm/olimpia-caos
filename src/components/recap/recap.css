@@ -332,3 +332,49 @@
   font-size: clamp(1.5rem, 4vw, 2.4rem);
   margin: 0;
 }
+.rec-league-scroll {
+  overflow-x: auto;
+}
+.rec-league {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: clamp(0.75rem, 2.4vw, 1rem);
+}
+.rec-league td,
+.rec-league th {
+  padding: 8px clamp(2px, 1vw, 12px);
+  border-bottom: 1px solid var(--line);
+}
+.rec-league th:nth-child(2) {
+  text-align: left;
+}
+.rec-league thead {
+  background: var(--night);
+  color: var(--paper);
+}
+.rec-league td:nth-child(7) {
+  background: #e5efc9;
+}
+.rec-league button,
+.rec-league-toggle {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.rec-league button {
+  padding: 0;
+  min-height: 32px;
+  text-align: left;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: inherit;
+}
+.rec-league-toggle {
+  border: 1px solid var(--ink);
+  border-radius: 24px;
+  padding: 10px 16px;
+  margin-top: 16px;
+}

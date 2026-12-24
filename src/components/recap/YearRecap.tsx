@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion, useScroll } from "motion/react";
@@ -30,7 +30,7 @@ const hasScore = (m: MatchResult) =>
 function seasonStandings(games: MatchResult[]) {
   const people = new Map<
     string,
-    { name: string; played: number; wins: number }
+    { id: string; name: string; played: number; wins: number; draws: number }
   >();
   const pairs = new Map<
     string,
@@ -44,9 +44,16 @@ function seasonStandings(games: MatchResult[]) {
       const lineup = team.filter((p) => p && !p.isGuest);
       const win = Number(game.result === result);
       lineup.forEach((p, i) => {
-        const stats = people.get(p._id) ?? { name: p.name, played: 0, wins: 0 };
+        const stats = people.get(p._id) ?? {
+          id: p._id,
+          name: p.name,
+          played: 0,
+          wins: 0,
+          draws: 0,
+        };
         stats.played++;
         stats.wins += win;
+        if (game.result === "draw") stats.draws++;
         people.set(p._id, stats);
         for (const q of lineup.slice(i + 1)) {
           const key = JSON.stringify([p._id, q._id].sort());
@@ -65,6 +72,11 @@ function seasonStandings(games: MatchResult[]) {
   const byWins = [...people.values()].sort((a, b) => b.wins - a.wins);
   const byAttendance = [...people.values()].sort((a, b) => b.played - a.played);
   return {
+    table: [...people.values()]
+      .map((p) => ({ ...p, points: 3 * p.wins + p.draws }))
+      .sort(
+        (a, b) => b.points - a.points || a.name.localeCompare(b.name, "ca"),
+      ),
     leaders: byWins.filter((p) => p.wins >= (byWins[2]?.wins ?? 0)),
     regulars: byAttendance.filter((p) => p.played === byAttendance[0].played),
     pairs: [...pairs.values()]
@@ -118,7 +130,8 @@ export default function YearRecap() {
     return players.filter((p) => !p.isGuest && ids.has(p._id));
   }, [games, players]);
   const player = roster.find((p) => p._id === params.get("jugador"));
-  const { leaders, regulars, pairs } = useMemo(
+  const [expandedTable, setExpandedTable] = useState(false);
+  const { leaders, regulars, pairs, table } = useMemo(
     () => seasonStandings(games),
     [games],
   );
@@ -402,6 +415,91 @@ export default function YearRecap() {
                 ))}
               </tbody>
             </table>
+          </Scene>
+        )}
+        {editorial && (
+          <Scene>
+            <div className="rec-cap">La lliga individual</div>
+            <h2>Classificació del {year}.</h2>
+            <p>
+              3 punts per victòria, 1 per empat i 0 per derrota. Amb els
+              mateixos punts es comparteix posició.
+            </p>
+            <div className="rec-league-scroll">
+              <table
+                className="rec-league"
+                aria-label={"Classificació individual del " + year}
+              >
+                <thead>
+                  <tr>
+                    {[
+                      ["#", "Posició"],
+                      ["Jugador", "Jugador"],
+                      ["PJ", "Partits jugats"],
+                      ["V", "Victòries"],
+                      ["E", "Empats"],
+                      ["D", "Derrotes"],
+                      ["Pts", "Punts"],
+                      ["Pts/PJ", "Punts per partit"],
+                    ].map(([label, title]) => (
+                      <th
+                        key={label}
+                        scope="col"
+                        aria-label={title}
+                        title={title}
+                      >
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {table
+                    .filter(
+                      (p) =>
+                        expandedTable || p.points >= (table[4]?.points ?? 0),
+                    )
+                    .map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          {table.findIndex((row) => row.points === p.points) +
+                            1}
+                        </td>
+                        <th scope="row">
+                          <button onClick={() => selectPlayer(p.id)}>
+                            {p.name}
+                          </button>
+                        </th>
+                        <td>{p.played}</td>
+                        <td>{p.wins}</td>
+                        <td>{p.draws}</td>
+                        <td>{p.played - p.wins - p.draws}</td>
+                        <td>
+                          <strong>{p.points}</strong>
+                        </td>
+                        <td>
+                          {(p.points / p.played).toLocaleString("ca", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+            {table.some((p) => p.points < (table[4]?.points ?? 0)) && (
+              <button
+                className="rec-league-toggle"
+                type="button"
+                aria-expanded={expandedTable}
+                onClick={() => setExpandedTable(!expandedTable)}
+              >
+                {expandedTable
+                  ? "Mostra els primers llocs"
+                  : "Veure la classificació completa (" + table.length + ")"}
+              </button>
+            )}
           </Scene>
         )}
         <Scene>
