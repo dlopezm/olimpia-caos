@@ -26,7 +26,7 @@ import { LongPitch, MatchComic } from "./MatchComic";
 import { portraitTone } from "./match-print";
 import { ShirtRecord } from "./ShirtRecord";
 import { GoalNet } from "./GoalNet";
-import { OpeningShot, ImpactLines, MatchBall } from "./OpeningShot";
+import { CoverScoreboard, ImpactLines, MatchBall } from "./OpeningShot";
 import "./recap.css";
 import "./manga.css";
 import "./portrait-ink.css";
@@ -353,8 +353,8 @@ export default function YearRecap() {
                 Reviu la temporada ↓
               </a>
             </div>
-            {editorial ? (
-              <OpeningShot year={year} />
+            {editorial && highlights.length > 0 ? (
+              <CoverScoreboard matches={highlights} />
             ) : (
               <div className="rec-poster" aria-hidden="true">
                 <div className="rec-pitch">

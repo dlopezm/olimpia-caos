@@ -96,30 +96,60 @@
   padding: 12px 19px;
   text-decoration: none;
 }
-.opening-shot {
-  position: relative;
-  aspect-ratio: 1.16;
-  border: clamp(3px, 0.4vw, 6px) solid #1b2531;
-  box-shadow: 6px 7px 0 #1b2531;
-  background: #a8d1d1;
-  transform: rotate(-2deg);
-  overflow: hidden;
+.cover-scoreboard {
+  --board: #203a34;
+  color: #fff3cc;
+  background: var(--board);
+  border: 2px solid #162c27;
+  border-radius: 3px;
+  padding: clamp(18px, 3vw, 44px);
+  box-shadow:
+    inset 0 0 0 4px var(--board),
+    inset 0 0 0 5px #60786a;
 }
-.opening-shot > svg {
-  display: block;
+.cover-scoreboard table {
   width: 100%;
-  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
-.opening-year {
-  position: absolute;
-  bottom: -0.02em;
-  right: 0.12em;
-  font: italic 900 clamp(3.2rem, 7vw, 7.4rem) / 1 var(--lettering);
-  letter-spacing: -0.035em;
-  color: var(--paper);
-  -webkit-text-stroke: 5px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 3px 4px 0 var(--ink);
+.cover-scoreboard th {
+  font: 700 clamp(0.73rem, 1.3vw, 1.1rem) / 1.2 var(--font-mono);
+  text-align: center;
+}
+.cover-scoreboard thead th {
+  padding: 0 0 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d3ddc9;
+  border-bottom: 1px solid #718376;
+}
+.cover-scoreboard th:first-child {
+  text-align: left;
+  width: 33%;
+}
+.cover-scoreboard tbody th {
+  text-transform: uppercase;
+}
+.cover-scoreboard td {
+  padding: 0.65em 0.2em 0;
+  text-align: center;
+}
+.cover-scoreboard td span {
+  display: block;
+  background: linear-gradient(
+    to bottom,
+    #142b25 49.4%,
+    #35483d 49.4% 50.5%,
+    #192e29 50.5%
+  );
+  border-radius: 2px;
+  color: #fff0c1;
+  font:
+    700 clamp(2.4rem, 6.6vw, 6.6rem) / 1.16 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.07em;
+  padding-right: 0.07em;
 }
 .impact-lines {
   position: absolute;
@@ -612,11 +642,9 @@
   .manga-recap .rec-cover h1 {
     order: 0;
   }
-  .manga-recap .opening-shot {
+  .manga-recap .cover-scoreboard {
     order: 1;
     width: 100%;
-    max-height: 36svh;
-    aspect-ratio: 1.72;
   }
   .manga-recap .rec-cover .rec-lead {
     order: 2;
@@ -938,10 +966,6 @@
   .manga-recap .rec-cover h1 .cover-finish {
     display: block;
     font-size: 0.68em;
-  }
-  .manga-recap .opening-shot {
-    aspect-ratio: 1.35;
-    max-height: 34svh;
   }
 }
 @media (max-width: 540px) {
@@ -1331,10 +1355,9 @@
   .manga-recap .rec-cover h1 .cover-finish {
     display: inline;
   }
-  .manga-recap .opening-shot {
+  .manga-recap .cover-scoreboard {
     grid-column: 1/-1;
     grid-row: 2;
-    aspect-ratio: 1.65;
   }
   .manga-recap .rec-lead {
     grid-column: 1;
@@ -1354,10 +1377,7 @@
   .manga-recap .rec-hero {
     padding-block: 16px;
   }
-  .manga-recap .opening-shot {
-    aspect-ratio: 1.7;
-    max-height: 64svh;
-  }
+
   .manga-recap .rec-lead {
     font-size: 1rem;
     margin-block: 9px;
