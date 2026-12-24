@@ -11,6 +11,9 @@ export const generatePlayerAvatar = (
   teamColor?: "light" | "dark",
   expression: AvatarExpression = "neutral",
 ) => {
+  // DiceBear treats an empty colour palette as transparent, even when a
+  // hairstyle or beard is explicitly selected in the player profile.
+  const hairColor = player.avatar?.hairColor || "2c1b18";
   const avatar = createAvatar(avataaars, {
     seed: player.name,
     size,
@@ -31,14 +34,12 @@ export const generatePlayerAvatar = (
     mouth: [expression === "neutral" ? "serious" : "smile"],
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     top: player.avatar?.hair ? [player.avatar.hair as any] : [],
-    hairColor: player.avatar?.hairColor ? [player.avatar.hairColor] : [],
+    hairColor: [hairColor],
     facialHair: player.avatar?.facialHair
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
         [player.avatar.facialHair as any]
       : [],
-    facialHairColor: player.avatar?.facialHairColor
-      ? [player.avatar.facialHairColor]
-      : [],
+    facialHairColor: [player.avatar?.facialHairColor || hairColor],
     accessories: player.avatar?.accessories
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
         [player.avatar.accessories as any]
