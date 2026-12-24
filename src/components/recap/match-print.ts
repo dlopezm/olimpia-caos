@@ -2,6 +2,7 @@ import rough from "roughjs";
 import {
   generatePlayerAvatar,
   type AvatarPlayer,
+  type AvatarExpression,
 } from "../../utils/avatar-utils";
 import inkStyles from "./portrait-ink.css?inline";
 
@@ -72,8 +73,9 @@ export async function loadPrintPortrait(
   player: AvatarPlayer,
   size: number,
   kit?: "light" | "dark",
+  expression?: AvatarExpression,
 ) {
-  const svg = generatePlayerAvatar(player, size, kit)
+  const svg = generatePlayerAvatar(player, size, kit, expression)
     .replace("<svg ", '<svg class="print-portrait" ')
     .replace("</svg>", "<style>" + inkStyles + "</style></svg>");
   const image = new Image();

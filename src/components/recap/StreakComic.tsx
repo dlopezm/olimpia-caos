@@ -9,18 +9,20 @@ import {
   printPaper,
   printTitle,
 } from "./match-print";
+import { marcStreakExpression } from "./stories-2026";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 
 function makePanels(games: MatchResult[], player: Player) {
-  return games.map((m) => {
+  return games.map((m, i) => {
     const light = m.localTeam.some((p) => p?._id === player._id);
     const kit = light ? ("light" as const) : ("dark" as const);
     const team = (light ? m.localTeam : m.awayTeam).filter(Boolean);
     return {
       match: m,
       kit,
+      expression: marcStreakExpression(i + 1),
       team: [
         team.find((p) => p._id === player._id)!,
         ...team.filter((p) => p._id !== player._id),
@@ -41,18 +43,20 @@ async function renderStreakCard(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error();
   await document.fonts.load(printTitle(68));
-  const people = new Map(
-    panels.flatMap(({ team, kit }) =>
-      team.map((p) => [p._id + kit, { p, kit }] as const),
-    ),
+  const portraitRows = panels.map(({ team, kit, expression }) =>
+    team.map((p, index) => {
+      const mood = index === 0 ? expression : "neutral";
+      return { key: [p._id, kit, mood].join("/"), p, kit, mood };
+    }),
   );
+  const people = new Map(portraitRows.flat().map((face) => [face.key, face]));
   const faces = new Map(
     await Promise.all(
       [...people].map(
-        async ([key, { p, kit }]) =>
+        async ([key, { p, kit, mood }]) =>
           [
             key,
-            await loadPrintPortrait(players.get(p._id) ?? p, 144, kit),
+            await loadPrintPortrait(players.get(p._id) ?? p, 144, kit, mood),
           ] as const,
       ),
     ),
@@ -65,7 +69,7 @@ async function renderStreakCard(
   ctx.fillText("OLIMPIA CAOS  /  2026", 42, 75);
   ctx.font = printTitle(74);
   ctx.fillText("Marc M · Nou victòries seguides.", 38, 158, 1000);
-  panels.forEach(({ team, date, score, kit }, i) => {
+  panels.forEach(({ team, date, score }, i) => {
     const x = 42 + (i % 3) * 335,
       y = 202 + Math.floor(i / 3) * 304,
       w = 323,
@@ -97,7 +101,7 @@ async function renderStreakCard(
           i === 8 ? "#efb656" : "#dce6df",
         );
       ctx.filter = i === 8 ? "none" : "grayscale(1)";
-      ctx.drawImage(faces.get(p._id + kit)!, cx - 36, cy, 72, 72);
+      ctx.drawImage(faces.get(portraitRows[i][j].key)!, cx - 36, cy, 72, 72);
       ctx.filter = "none";
       ctx.fillStyle = "#222a24";
       ctx.textAlign = "center";
@@ -150,7 +154,7 @@ export function StreakComic({
   return (
     <div className="streak-comic">
       <div className="streak-panels">
-        {panels.map(({ match, team, date, score, kit }) => (
+        {panels.map(({ match, team, date, score, kit, expression }) => (
           <Link
             key={match._id}
             to={"/partit/" + match._id}
@@ -174,6 +178,7 @@ export function StreakComic({
                   player={players.get(p._id) ?? p}
                   size={38}
                   teamColor={kit}
+                  expression={p._id === player._id ? expression : "neutral"}
                 />
               ))}
             </span>

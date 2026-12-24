@@ -1,3 +1,4 @@
+import type { AvatarExpression } from "../../utils/avatar-utils";
 import type { MatchResult } from "../../types/match";
 
 // Editorial copy through 18 December. Keys are stable Sanity player IDs.
@@ -147,4 +148,27 @@ export function marcStreakMatches(games: MatchResult[], playerId: string) {
       m.date.slice(0, 10) <= "2026-06-19" &&
       [...m.localTeam, ...m.awayTeam].some((p) => p?._id === playerId),
   );
+}
+
+export function marcStreakExpression(win: number): AvatarExpression {
+  if (win <= 2) return "neutral";
+  if (win <= 4) return "slightSmile";
+  if (win <= 7) return "smile";
+  return "beaming";
+}
+
+export const pauId = "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8";
+
+export function pauWinningShirt(games: MatchResult[]) {
+  let balance = 0;
+  for (const match of games) {
+    if (
+      match.result === "white" &&
+      match.localTeam.some((p) => p?._id === pauId)
+    )
+      balance++;
+    if (match.result === "dark" && match.awayTeam.some((p) => p?._id === pauId))
+      balance--;
+  }
+  return balance === 0 ? undefined : balance > 0 ? "light" : "dark";
 }

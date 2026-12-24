@@ -13,6 +13,7 @@ import { PlayerAvatar } from "../shared/PlayerAvatar";
 import {
   headlines2026,
   splitMatchIds,
+  pauWinningShirt,
   marcStreakMatches,
 } from "./stories-2026";
 import { RatingHistory, WinRate } from "./PlayerNumbers";
@@ -193,6 +194,7 @@ export default function YearRecap() {
   const splitGames = editorial
     ? splitMatchIds.flatMap((id) => games.filter((m) => m._id === id))
     : [];
+  const pauShirt = editorial ? pauWinningShirt(games) : undefined;
   const scored = games.filter(hasScore);
   const goals = (m: MatchResult) => (m.localScore ?? 0) + (m.awayScore ?? 0);
   const record = Math.max(...scored.map(goals));
@@ -422,6 +424,7 @@ export default function YearRecap() {
                     match={m}
                     players={rosterById}
                     comic={editorial}
+                    pauShirt={pauShirt}
                   />
                 </div>
               </Scene>

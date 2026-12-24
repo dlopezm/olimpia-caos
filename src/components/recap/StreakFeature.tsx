@@ -10,6 +10,7 @@ import {
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
+import { marcStreakExpression } from "./stories-2026";
 import { ImpactLines } from "./OpeningShot";
 
 function StreakFrame({
@@ -39,6 +40,7 @@ function StreakFrame({
         <PlayerAvatar
           player={player}
           size={220}
+          expression={marcStreakExpression(step + 1)}
           teamColor={light ? "light" : "dark"}
         />
         <b>{player.name}</b>

@@ -2,7 +2,12 @@ import { createAvatar } from "@dicebear/core";
 import { avataaars } from "@dicebear/collection";
 import { Player } from "../data/players";
 
-export type AvatarExpression = "neutral" | "smile" | "wink";
+export type AvatarExpression =
+  | "neutral"
+  | "slightSmile"
+  | "smile"
+  | "beaming"
+  | "wink";
 export type AvatarPlayer = Pick<Player, "name" | "avatar">;
 
 export const generatePlayerAvatar = (
@@ -21,7 +26,13 @@ export const generatePlayerAvatar = (
     flip: teamColor === "dark",
     facialHairProbability: 100,
     accessoriesProbability: 100,
-    eyes: [expression === "wink" ? "wink" : "default"],
+    eyes: [
+      expression === "beaming"
+        ? "happy"
+        : expression === "wink"
+          ? "wink"
+          : "default",
+    ],
     eyebrows: ["default"],
     clothing: ["shirtVNeck"],
     clothesColor: [
@@ -31,7 +42,13 @@ export const generatePlayerAvatar = (
           ? "000000"
           : "FFFFFF",
     ],
-    mouth: [expression === "neutral" ? "serious" : "smile"],
+    mouth: [
+      expression === "neutral"
+        ? "serious"
+        : expression === "slightSmile"
+          ? "twinkle"
+          : "smile",
+    ],
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     top: player.avatar?.hair ? [player.avatar.hair as any] : [],
     hairColor: [hairColor],

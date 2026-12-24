@@ -27,7 +27,7 @@ export function WinReplay({
           ? m.localTeam
           : m.awayTeam
         ).filter(Boolean))
-          totals.set(p._id, (totals.get(p._id) ?? 0) + 1);
+          if (!p.isGuest) totals.set(p._id, (totals.get(p._id) ?? 0) + 1);
       }
       return new Map(totals);
     });
@@ -47,6 +47,7 @@ export function WinReplay({
     month: "long",
     timeZone: "UTC",
   }).format(Date.UTC(2026, month, 1));
+  const mostWins = Math.max(0, ...frames[month].values());
   const scale = Math.max(1, ...leaders.map((p) => p.wins));
   const pau = leaders.find((p) => p.name === "Pau"),
     uri = leaders.find((p) => p.name === "Uri");
@@ -70,7 +71,17 @@ export function WinReplay({
           return (
             <div key={p.id} className="replay-row">
               <div className="race-closeup" aria-hidden="true">
-                {face && <PlayerAvatar player={face} size={160} />}
+                {face && (
+                  <PlayerAvatar
+                    player={face}
+                    size={160}
+                    expression={
+                      p.id === pau?.id && wins > 0 && wins === mostWins
+                        ? "smile"
+                        : "neutral"
+                    }
+                  />
+                )}
               </div>
               <Link to={"/jugador/" + p.id}>{p.name}</Link>
               <div className="replay-lane">
