@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { MatchResult } from "../../types/match";
 import type { Player } from "../../data/players";
@@ -63,27 +63,37 @@ export function WinReplay({
         <b>{label}</b>
         <span>Victòries acumulades</span>
       </div>
-      {leaders.map((p) => {
-        const wins = frames[month].get(p.id) ?? 0;
-        const face = players.get(p.id);
-        return (
-          <div key={p.id} className="replay-row">
-            <Link to={"/jugador/" + p.id}>{p.name}</Link>
-            <div className="replay-lane">
-              <div
-                className="replay-run"
-                style={{
-                  width: (100 * wins) / scale + "%",
-                  transition: reduced ? "none" : undefined,
-                }}
-              >
-                {face && <PlayerAvatar player={face} size={38} />}
+      <div className="race-film">
+        {leaders.map((p) => {
+          const wins = frames[month].get(p.id) ?? 0;
+          const face = players.get(p.id);
+          return (
+            <div key={p.id} className="replay-row">
+              <div className="race-closeup" aria-hidden="true">
+                {face && <PlayerAvatar player={face} size={160} />}
               </div>
+              <Link to={"/jugador/" + p.id}>{p.name}</Link>
+              <div className="replay-lane">
+                <div
+                  className="replay-run"
+                  style={{
+                    width: (100 * wins) / scale + "%",
+                    transition: reduced ? "none" : undefined,
+                  }}
+                />
+              </div>
+              <motion.b
+                key={wins}
+                initial={reduced ? false : { y: 5 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                {wins}
+              </motion.b>
             </div>
-            <b>{wins}</b>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
       <div className="replay-controls">
         <button
           type="button"

@@ -28,9 +28,11 @@ import { portraitTone } from "./match-print";
 import { ShirtRecord } from "./ShirtRecord";
 import { GoalNet } from "./GoalNet";
 import { CoverScoreboard, ImpactLines, MatchBall } from "./OpeningShot";
+import { TouchlineArt } from "./TouchlineArt";
 import "./recap.css";
 import "./manga.css";
 import "./portrait-ink.css";
+import "./matchday-print.css";
 
 const MIN_RECAP_APPEARANCES = 3;
 
@@ -326,11 +328,14 @@ export default function YearRecap() {
           </div>
           <div className="rec-hero">
             <div>
-              <h1>
-                L’any
-                <br />
-                al camp<span>.</span>
-              </h1>
+              <div className={editorial ? "masthead-panel" : undefined}>
+                {editorial && <TouchlineArt shot="stadium" />}
+                <h1>
+                  L’any
+                  <br />
+                  al camp<span>.</span>
+                </h1>
+              </div>
               {!editorial && (
                 <p className="rec-lead">
                   <strong>{games.length} partits</strong>,{" "}
@@ -424,7 +429,8 @@ export default function YearRecap() {
           ))}
         </div>
 
-        <Scene>
+        <Scene className="season-spread">
+          {editorial && <TouchlineArt shot="corner" />}
           <div className="rec-cap">La temporada</div>
           <h2>{games.length} partits en un any.</h2>
           <p>Partits jugats cada mes del {year}.</p>
@@ -467,7 +473,7 @@ export default function YearRecap() {
           </Link>
         </Scene>
         {editorial && (
-          <Scene>
+          <Scene className="race-spread">
             <div id="victories" className="rec-cap">
               Victòries individuals · {year}
             </div>
@@ -479,7 +485,7 @@ export default function YearRecap() {
           </Scene>
         )}
         {topPairs.length > 0 && (
-          <Scene>
+          <Scene className="pair-spread">
             <div className="rec-cap">Victòries compartides</div>
             <h2>
               {pairs.filter((pair) => pair.wins === pairs[0].wins).length === 1
@@ -522,6 +528,7 @@ export default function YearRecap() {
           />
         )}
         <Scene className="rec-shirts">
+          {editorial && <TouchlineArt shot="shirt" />}
           <div className="rec-cap">El sorteig de cada setmana</div>
           <h2>Quina samarreta ha guanyat més?</h2>
           <p>
@@ -558,7 +565,7 @@ export default function YearRecap() {
           </Scene>
         )}
         {editorial && (
-          <Scene>
+          <Scene className="league-spread">
             <div className="rec-cap" id="lliga-individual">
               La lliga individual
             </div>
@@ -653,7 +660,7 @@ export default function YearRecap() {
             )}
           </Scene>
         )}
-        <Scene>
+        <Scene className="album-spread">
           <div className="rec-cap" id="tria-jugador">
             El teu resum
           </div>
@@ -738,12 +745,13 @@ export default function YearRecap() {
               </div>
             </section>
             <Scene className="rec-analytics">
-              <WinRate form={form} />
+              {editorial && <TouchlineArt shot="strike" />}
+              <WinRate form={form} illustrated={editorial} />
             </Scene>
             <Scene className="rec-skill-chapter">
               <RatingHistory player={player} own={own} matches={matches} />
             </Scene>
-            <Scene>
+            <Scene className="form-spread">
               <div className="rec-cap">
                 {player.name} · {year}
               </div>
@@ -767,6 +775,11 @@ export default function YearRecap() {
                       { V: "victòria", E: "empat", D: "derrota" }[form[i]]
                     }
                   >
+                    {editorial && (
+                      <small>
+                        {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
+                      </small>
+                    )}
                     {form[i]}
                   </Link>
                 ))}

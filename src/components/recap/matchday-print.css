@@ -1,0 +1,393 @@
+/* A wide shot sets the location. Cropped panels bring the reader back to the players. */
+.manga-recap .touchline-art {
+  display: block;
+  width: 100%;
+  height: clamp(74px, 15svh, 155px);
+  border: solid var(--ink);
+  border-width: 3px 2px 5px;
+  background: var(--paper);
+}
+.manga-recap .rec-cover .art-stadium {
+  height: clamp(76px, 16svh, 165px);
+  margin-top: 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+}
+.manga-recap .rec-cover h1 {
+  transform: skew(-4deg) rotate(-2deg);
+  transform-origin: left bottom;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.035em var(--ink);
+  text-shadow:
+    0.021em 0.029em var(--paper),
+    0.049em 0.057em var(--ink);
+}
+.manga-recap .rec-cover .rec-next {
+  margin-top: 20px;
+}
+.manga-recap :is(.season-spread, .rec-shirts, .rec-analytics) .touchline-art {
+  margin-bottom: clamp(16px, 2.4vh, 24px);
+  box-shadow: 3px 3px var(--ink);
+}
+.manga-recap
+  :is(
+    .season-spread,
+    .race-spread,
+    .pair-spread,
+    .league-spread,
+    .rec-shirts,
+    .rec-analytics,
+    .rec-skill-chapter,
+    .form-spread,
+    .album-spread
+  )
+  .rec-cap {
+  display: table;
+  transform: skew(-4deg);
+  border: 2px solid var(--ink);
+  padding: 4px 11px 3px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px var(--ink);
+}
+.manga-recap .season-spread .rec-chart {
+  padding: 12px 8px 7px;
+  border: 2px solid var(--ink);
+  border-bottom-width: 5px;
+  background:
+    repeating-linear-gradient(0deg, #17242c18 0 1px, transparent 1px 24px),
+    #fffaf0;
+}
+.manga-recap .season-spread .rec-chart i {
+  background:
+    repeating-linear-gradient(125deg, #fff3 0 1px, transparent 1px 5px), #476762;
+  border: 1px solid var(--ink);
+  border-top: 3px solid var(--ink);
+}
+.manga-recap .race-spread,
+.manga-recap .album-spread {
+  background:
+    radial-gradient(ellipse at 40% 24%, #384651 0%, transparent 69%),
+    var(--screen-tone), #1b252e;
+  color: var(--paper);
+}
+.manga-recap .race-spread .rec-replay {
+  color: var(--ink);
+  box-shadow: 6px 6px #10181f;
+}
+.manga-recap .race-spread .rec-match-link {
+  color: var(--paper);
+}
+.race-film {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  gap: 5px;
+}
+.manga-recap .race-film .replay-row {
+  --team-tone: #a8bfbb;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: end;
+  align-items: end;
+  gap: 0;
+  min-height: clamp(105px, 19vh, 185px);
+  padding: 0 6px 7px;
+  border: 2px solid var(--ink);
+  background: var(--screen-tone), var(--team-tone);
+}
+.race-film .replay-row:nth-child(2) {
+  --team-tone: #d9ac8a;
+}
+.race-film .replay-row:nth-child(3) {
+  --team-tone: #d2c8a9;
+}
+.race-closeup {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.race-closeup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 6deg at 52% 64%,
+    #19252c66 0deg 0.45deg,
+    transparent 1deg 13deg
+  );
+  mask-image: radial-gradient(ellipse, transparent 24%, #000 85%);
+}
+.race-closeup .player-avatar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.race-closeup .player-avatar svg {
+  height: 133%;
+  width: 100%;
+  max-width: none;
+  transform: translateY(-4%);
+  filter: saturate(0.6);
+}
+.manga-recap .race-film .replay-row a,
+.manga-recap .race-film .replay-row > b {
+  background: var(--ink);
+  color: var(--paper);
+  width: auto;
+  min-width: 0;
+  padding: 4px 5px;
+  font: italic 900 clamp(1.05rem, 3vw, 2.2rem) / 1 var(--lettering);
+  text-align: left;
+}
+.manga-recap .race-film .replay-row > b {
+  background: var(--paper);
+  color: var(--ink);
+}
+.manga-recap .race-film .replay-lane {
+  grid-column: 1/-1;
+  grid-row: 2;
+  margin: 0;
+  height: 5px;
+  background: #fff9;
+}
+.manga-recap .race-film .replay-run {
+  height: 100%;
+  background: #aa3327;
+}
+.manga-recap .pair-spread .rec-ticket {
+  max-width: 100%;
+  overflow: hidden;
+}
+.manga-recap .pair-spread .rec-pair-faces > span {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0 10px;
+  height: 77px;
+  align-items: flex-start;
+  background:
+    repeating-conic-gradient(
+      from 15deg at 48% 85%,
+      transparent 0deg 12deg,
+      #22313b36 12.2deg 13deg
+    ),
+    var(--screen-tone), #bfd1c7;
+}
+.manga-recap .pair-spread .rec-pair-faces svg {
+  width: clamp(62px, 8vw, 95px);
+  height: auto;
+  transform: translateY(-8%);
+  filter: saturate(0.65);
+}
+.manga-recap .pair-spread .rec-pair-faces b {
+  font: italic 900 clamp(1.55rem, 4vw, 2.7rem) / 0.98 var(--lettering);
+}
+.manga-recap .pair-spread .rec-ticket strong {
+  color: #963427;
+  font-size: 2.4rem;
+}
+.manga-recap .league-spread .rec-league-scroll {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+  background: #fffaf0;
+}
+.manga-recap .league-spread .rec-league thead th {
+  color: var(--paper);
+  background: var(--ink);
+}
+.manga-recap .league-spread .rec-league tbody tr:first-child {
+  background: #f8dfab;
+}
+.manga-recap .album-spread .rec-album {
+  gap: clamp(6px, 1vw, 12px);
+}
+.manga-recap .album-spread .rec-album button {
+  border: 2px solid var(--ink);
+  box-shadow: 2px 3px #101820;
+  background: var(--screen-tone), #d2d7cc;
+}
+.manga-recap .album-spread .rec-album button:nth-child(3n + 1) {
+  background: var(--screen-tone), #e8c09f;
+}
+.manga-recap .album-spread .rec-album button:nth-child(3n + 2) {
+  background: var(--screen-tone), #a9c5c4;
+}
+.manga-recap .result-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.result-frames b,
+.manga-recap .form-spread .rec-form a {
+  border: 1.5px solid var(--ink);
+  background: #c9d8c6;
+  color: var(--ink);
+  font: italic 900 1.2rem/1 var(--lettering);
+  padding: 3px 6px;
+}
+.result-frames [data-result="D"],
+.manga-recap .form-spread [data-result="D"] {
+  background:
+    repeating-linear-gradient(130deg, #fff3 0 1px, transparent 1px 5px), #ecc4af;
+}
+.result-frames [data-result="E"],
+.manga-recap .form-spread [data-result="E"] {
+  background: #f4e3bf;
+}
+.manga-recap .form-spread .rec-form {
+  gap: 5px;
+}
+.manga-recap .form-spread .rec-form a {
+  align-content: center;
+  gap: 2px;
+  text-decoration: none;
+  box-shadow: 1px 2px var(--ink);
+}
+.form-spread .rec-form small {
+  font: 600 0.61rem/1 var(--font-mono);
+}
+.manga-recap .rec-skill-chapter .rec-rating svg {
+  border: 2px solid var(--ink);
+  background:
+    repeating-linear-gradient(0deg, #24323222 0 1px, transparent 1px 25%),
+    var(--screen-tone), #fcf7e9;
+}
+@media (min-width: 850px) {
+  .manga-recap .rec-shirts .rec-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 5%;
+    align-items: center;
+  }
+  .manga-recap .rec-shirts .art-shirt {
+    grid-column: 2;
+    grid-row: 1/5;
+    height: 100%;
+    min-height: 290px;
+    transform: rotate(1.3deg);
+  }
+  .manga-recap .rec-shirts .rec-cap {
+    justify-self: start;
+  }
+}
+@media (max-width: 600px) {
+  .manga-recap .rec-cover .art-stadium {
+    height: 68px;
+  }
+  .manga-recap .rec-cover .rec-next {
+    margin-top: 0;
+  }
+  .manga-recap .pair-spread .rec-pair-faces > span {
+    height: 61px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes strike-through {
+    from {
+      transform: translate(-45px, 12px);
+    }
+    to {
+      transform: translate(0, 0);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .shot-trail {
+      animation: strike-through linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+.manga-recap .masthead-panel {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  align-content: end;
+  min-height: clamp(210px, 32svh, 360px);
+  padding: clamp(14px, 2.4vw, 32px);
+  border: 3px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 4px 5px var(--ink);
+}
+.manga-recap .masthead-panel .art-stadium {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  clip-path: none;
+}
+.manga-recap .masthead-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    72deg,
+    #1a242bf5 4%,
+    #1a242ba6 40%,
+    transparent 69%
+  );
+}
+.manga-recap .masthead-panel h1 {
+  font-size: clamp(4rem, 7.8vw, 8.2rem);
+  color: var(--paper);
+  -webkit-text-stroke: 0.052em var(--ink);
+  text-shadow: 0.04em 0.04em var(--ink);
+}
+.manga-recap .masthead-panel h1 span {
+  color: #ffd072;
+}
+.manga-recap .personal-splash + .rec-headline {
+  position: relative;
+  margin-top: 1.55rem;
+  padding: clamp(12px, 2vw, 22px);
+  border: 2px solid var(--ink);
+  background: #fffdf5;
+  box-shadow: 3px 4px var(--ink);
+}
+.manga-recap .personal-splash + .rec-headline::before {
+  content: "";
+  position: absolute;
+  right: 11%;
+  bottom: 100%;
+  width: 18px;
+  height: 20px;
+  background: linear-gradient(
+    132deg,
+    transparent 45%,
+    var(--ink) 46% 52%,
+    #fffdf5 53%
+  );
+  border-right: 2px solid var(--ink);
+  transform: skew(-16deg);
+}
+.manga-recap .personal-splash + .rec-headline p {
+  margin-bottom: 0;
+}
+@media (min-width: 701px) and (max-width: 1000px) and (orientation: portrait) {
+  .manga-recap .masthead-panel {
+    grid-column: 1/-1;
+    min-height: 180px;
+  }
+}
+@media (max-width: 700px) {
+  .manga-recap .masthead-panel {
+    min-height: clamp(148px, 23svh, 220px);
+  }
+  .manga-recap .masthead-panel h1 {
+    font-size: clamp(3.7rem, 13vw, 5.6rem);
+  }
+}
+.manga-recap .race-film .replay-row:nth-child(2) {
+  --team-tone: #d9ac8a;
+}
+.manga-recap .race-film .replay-row:nth-child(3) {
+  --team-tone: #d2c8a9;
+}

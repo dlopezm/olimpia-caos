@@ -113,7 +113,13 @@ export function RatingHistory({
   );
 }
 
-export function WinRate({ form }: { form: string[] }) {
+export function WinRate({
+  form,
+  illustrated,
+}: {
+  form: string[];
+  illustrated: boolean;
+}) {
   const windowSize = Math.min(5, Math.floor(form.length / 2));
   const first = form.slice(0, windowSize),
     last = form.slice(-windowSize);
@@ -136,6 +142,24 @@ export function WinRate({ form }: { form: string[] }) {
                       : `Últims ${windowSize} partits`}
                 </small>
                 <strong>{pct(set)}</strong>
+                {illustrated && (
+                  <div
+                    className="result-frames"
+                    aria-label="Resultats per ordre cronològic"
+                  >
+                    {set.map((result, j) => (
+                      <b
+                        key={j}
+                        aria-label={
+                          { V: "Victòria", E: "Empat", D: "Derrota" }[result]
+                        }
+                        data-result={result}
+                      >
+                        {result}
+                      </b>
+                    ))}
+                  </div>
+                )}
                 <span>
                   {wins(set)} {wins(set) === 1 ? "victòria" : "victòries"}
                 </span>
