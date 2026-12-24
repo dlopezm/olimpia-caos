@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
@@ -12,6 +12,7 @@ import { ChapterMenu } from "./ChapterMenu";
 import { ShareSticker } from "./ShareSticker";
 import { WinReplay } from "./WinReplay";
 import { StoryEvidence } from "./StoryEvidence";
+import { LongPitch, MatchComic } from "./MatchComic";
 import "./recap.css";
 
 const MIN_RECAP_APPEARANCES = 3;
@@ -322,43 +323,45 @@ export default function YearRecap() {
             </div>
           )}
           {highlights.map((m, i) => (
-            <Scene
-              key={m._id}
-              className={
-                "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
-              }
-            >
-              <div className="rec-score-layout">
-                <div>
-                  <div className="rec-cap">
-                    {formatDate(m.date)}
-                    {!doubleRecord && " · " + record + " gols"}
+            <Fragment key={m._id}>
+              {doubleRecord && i === 1 && <LongPitch />}
+              <Scene
+                className={
+                  "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
+                }
+              >
+                <div className="rec-score-layout">
+                  <div>
+                    <div className="rec-cap">
+                      {formatDate(m.date)}
+                      {!doubleRecord && " · " + record + " gols"}
+                    </div>
+                    <h2>
+                      {doubleRecord
+                        ? i === 0
+                          ? "Per la mínima."
+                          : "Per golejada."
+                        : "El rècord golejador."}
+                    </h2>
+                    <div className="rec-bigscore">
+                      <span>
+                        <small>Clars</small>
+                        {m.localScore}
+                      </span>
+                      <i>–</i>
+                      <span>
+                        <small>Foscos</small>
+                        {m.awayScore}
+                      </span>
+                    </div>
+                    <Link className="rec-match-link" to={"/partit/" + m._id}>
+                      Fitxa del partit ↗
+                    </Link>
                   </div>
-                  <h2>
-                    {doubleRecord
-                      ? i === 0
-                        ? "Per la mínima."
-                        : "Per golejada."
-                      : "El rècord golejador."}
-                  </h2>
-                  <div className="rec-bigscore">
-                    <span>
-                      <small>Clars</small>
-                      {m.localScore}
-                    </span>
-                    <i>–</i>
-                    <span>
-                      <small>Foscos</small>
-                      {m.awayScore}
-                    </span>
-                  </div>
-                  <Link className="rec-match-link" to={"/partit/" + m._id}>
-                    Fitxa del partit ↗
-                  </Link>
+                  <LineupPitch match={m} players={rosterById} />
                 </div>
-                <LineupPitch match={m} players={rosterById} />
-              </div>
-            </Scene>
+              </Scene>
+            </Fragment>
           ))}
         </div>
 
@@ -488,78 +491,10 @@ export default function YearRecap() {
           </div>
         </Scene>
         {splitGames.length === 5 && (
-          <Scene>
+          <Scene className="duel-chapter">
             <div className="rec-cap">Nacho i David M · novembre — desembre</div>
-            <h2>
-              Quatre victòries junts.
-              <br />A la cinquena, rivals.
-            </h2>
-            <p>
-              El 18 de desembre, els foscos van guanyar 7–5. En David M va
-              encadenar la cinquena victòria; la ratxa d’en Nacho es va quedar
-              en cinc.
-            </p>
-            <motion.table
-              className="rec-ribbons"
-              initial={reduced ? false : "ready"}
-              whileInView="result"
-              viewport={{ once: true, amount: 0.45 }}
-            >
-              <caption>
-                V = victòria · D = derrota. Tria un resultat per veure el
-                partit.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Jugador</th>
-                  {splitGames.map((m) => (
-                    <th key={m._id} scope="col">
-                      {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {["Nacho", "David M"].map((name) => (
-                  <tr key={name}>
-                    <th scope="row">{name}</th>
-                    {splitGames.map((m, matchIndex) => {
-                      const light = m.localTeam.some((p) => p?.name === name);
-                      const outcome =
-                        m.result === "draw"
-                          ? "Empat"
-                          : (m.result === "white") === light
-                            ? "Victòria"
-                            : "Derrota";
-                      return (
-                        <motion.td
-                          key={m._id}
-                          variants={{
-                            ready: { opacity: 0, y: 8 },
-                            result: { opacity: 1, y: 0 },
-                          }}
-                          transition={{
-                            duration: 0.28,
-                            delay:
-                              0.15 * matchIndex + (matchIndex === 4 ? 0.25 : 0),
-                          }}
-                        >
-                          <Link
-                            data-result={outcome[0]}
-                            aria-label={
-                              name + ", " + formatDate(m.date) + ": " + outcome
-                            }
-                            to={"/partit/" + m._id}
-                          >
-                            {outcome[0]}
-                          </Link>
-                        </motion.td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </motion.table>
+            <h2>De companys a rivals.</h2>
+            <MatchComic games={splitGames} players={rosterById} />
           </Scene>
         )}
         {editorial && (

@@ -111,6 +111,11 @@ export function WinReplay({
           }}
         />
       </div>
+      {month === end && (
+        <div className="replay-ending">
+          {games.length < 48 ? "Continuarà…" : "Classificació final"}
+        </div>
+      )}
       {caught && (
         <p>
           En Pau atrapa l’Uri: {frames[month].get(pau.id)} victòries cadascun.

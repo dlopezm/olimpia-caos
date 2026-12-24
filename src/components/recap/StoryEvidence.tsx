@@ -1,3 +1,4 @@
+import { StreakComic } from "./StreakComic";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../../data/players";
@@ -73,6 +74,7 @@ function LineupHistory({
   const playing = new Set(mates(selected).map((p) => p._id));
   return (
     <div className="story-evidence">
+      <StreakComic player={player} players={players} games={games} />
       <div className="story-dates" aria-label="Tria un partit">
         {games.map((m, i) => (
           <button

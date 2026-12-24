@@ -1,3 +1,4 @@
+import { shareRecapFile } from "./share-recap-file";
 import { useEffect, useState } from "react";
 import type { Player } from "../../data/players";
 import { generatePlayerAvatar } from "../../utils/avatar-utils";
@@ -101,33 +102,15 @@ export function ShareSticker({
       active = false;
     };
   }, [player, year, title, summary]);
-  async function share() {
-    if (!file) return;
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: "El meu cromo · Olimpia Caos",
-        });
-        return;
-      } catch (e) {
-        if (e instanceof Error && e.name === "AbortError") return;
-      }
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  }
   return (
     <>
       <button
         type="button"
         className="sticker-share"
         disabled={!file}
-        onClick={share}
+        onClick={() =>
+          file && shareRecapFile(file, "El meu cromo · Olimpia Caos")
+        }
       >
         Comparteix el teu cromo ↗
       </button>
