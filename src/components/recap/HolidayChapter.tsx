@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
@@ -27,6 +29,14 @@ const month = new Intl.DateTimeFormat("ca", {
   timeZone: "UTC",
 });
 
+function festiveResult(match: MatchResult, player: Player) {
+  const light = match.localTeam.some((p) => p?._id === player._id);
+  if (!light && !match.awayTeam.some((p) => p?._id === player._id))
+    return "No hi va jugar";
+  if (match.result === "draw") return "Empat";
+  return (match.result === "white") === light ? "Victòria" : "Derrota";
+}
+
 export function HolidayChapter({
   games,
   roster,
@@ -34,54 +44,77 @@ export function HolidayChapter({
   games: MatchResult[];
   roster: Player[];
 }) {
+  const [showPau, setShowPau] = useState(false);
+  const reduced = useReducedMotion();
   const fixtures = games.filter((m) => holidays[m.date.slice(0, 10)]);
-  const records = roster.map((player) => {
-    let played = 0,
-      wins = 0,
-      draws = 0;
-    for (const match of fixtures) {
-      const light = match.localTeam.some((p) => p?._id === player._id);
-      if (!light && !match.awayTeam.some((p) => p?._id === player._id))
-        continue;
-      played++;
-      if (match.result === "draw") draws++;
-      else if ((match.result === "white") === light) wins++;
-    }
-    return { player, played, wins, draws };
-  });
-  const pau = records.find((r) => r.player.name === "Pau");
-  const regulars = records
-    .filter((r) => r.played === fixtures.length)
-    .sort((a, b) => a.player.name.localeCompare(b.player.name, "ca"));
-  const unbeaten = pau && pau.played > 0 && pau.wins + pau.draws === pau.played;
+  const regulars = roster
+    .filter(
+      (p) =>
+        fixtures.length &&
+        fixtures.every((m) => festiveResult(m, p) !== "No hi va jugar"),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, "ca"));
+  const pau = roster.find((p) => p.name === "Pau");
+  const results = pau ? fixtures.map((m) => festiveResult(m, pau)) : [];
+  const played = results.filter((r) => r !== "No hi va jugar").length;
+  const wins = results.filter((r) => r === "Victòria").length;
+  const draws = results.filter((r) => r === "Empat").length;
+  const focused = showPau && pau;
+  const cast = focused ? [pau] : regulars;
   return (
     <>
       <div className="rec-cap" id="festius">
         Els festius de Barcelona · 2026
       </div>
-      <h2>
-        {unbeaten
-          ? "En Pau no perd ni els festius."
-          : "Els festius també es juga."}
-      </h2>
-      <p>
-        {fixtures.length} partits en dies festius.
-        {unbeaten && (
-          <>
-            {" "}
-            En Pau en va jugar {pau.played}:{" "}
-            <strong>
-              {pau.wins} victòries i {pau.draws}{" "}
-              {pau.draws === 1 ? "empat" : "empats"}.
-            </strong>
-          </>
-        )}
-      </p>
+      <div className="holiday-story" aria-live="polite">
+        <h2>
+          {focused
+            ? played === wins + draws
+              ? "En Pau no perd ni els festius."
+              : "Els festius d’en Pau."
+            : "Hi van ser cada festiu."}
+        </h2>
+        <p>
+          {focused ? (
+            <>
+              Va jugar {played} dels {fixtures.length} partits:{" "}
+              <strong>
+                {wins} victòries i {draws} {draws === 1 ? "empat" : "empats"}
+              </strong>
+              {played > wins + draws && (
+                <> i {played - wins - draws} derrotes</>
+              )}
+              .
+            </>
+          ) : (
+            <>Van jugar els {fixtures.length} partits en dies festius.</>
+          )}
+        </p>
+      </div>
+      <div className="holiday-cast">
+        <AnimatePresence initial={false} mode="wait">
+          <motion.ul
+            key={focused ? "pau" : "regulars"}
+            className="holiday-portraits"
+            initial={reduced ? false : { opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reduced ? { opacity: 1 } : { opacity: 0, x: -24 }}
+            transition={{ duration: reduced ? 0 : 0.2 }}
+          >
+            {cast.map((p) => (
+              <li key={p._id}>
+                <PlayerAvatar player={p} size={60} />
+                <b>{p.name}</b>
+              </li>
+            ))}
+          </motion.ul>
+        </AnimatePresence>
+      </div>
       <ul className="holiday-days" aria-label="Partits en dies festius">
-        {fixtures.map((m) => {
+        {fixtures.map((m, i) => {
           const date = m.date.slice(0, 10);
           return (
-            <li key={m._id}>
+            <li key={m._id} data-result={focused ? results[i] : undefined}>
               <Link to={"/partit/" + m._id}>
                 <time dateTime={date}>
                   <b>{Number(date.slice(8))}</b> {month.format(new Date(date))}
@@ -92,23 +125,22 @@ export function HolidayChapter({
                 >
                   {m.localScore ?? "–"}–{m.awayScore ?? "–"}
                 </strong>
+                <small aria-hidden={!focused}>
+                  {focused ? results[i] : " "}
+                </small>
               </Link>
             </li>
           );
         })}
       </ul>
-      {regulars.length > 0 && fixtures.length > 0 && (
-        <div className="holiday-regulars">
-          <h3>Hi van ser cada festiu</h3>
-          <ul>
-            {regulars.map(({ player }) => (
-              <li key={player._id}>
-                <PlayerAvatar player={player} size={48} />
-                <b>{player.name}</b>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {pau && played > 0 && (
+        <button
+          className="holiday-switch"
+          type="button"
+          onClick={() => setShowPau(!showPau)}
+        >
+          {focused ? "← Torna als que hi van ser sempre" : "I en Pau? →"}
+        </button>
       )}
     </>
   );

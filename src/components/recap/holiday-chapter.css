@@ -11,7 +11,7 @@
 }
 .holiday-days a {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   height: 100%;
   border: 2px solid var(--ink);
   background: var(--paper);
@@ -44,42 +44,85 @@
 .holiday-days strong {
   padding: 3px 7px 8px;
 }
-.holiday-regulars,
-.holiday-regulars ul,
-.holiday-regulars li {
+
+.holiday-story h2 {
+  min-height: 1em;
+}
+.holiday-cast {
+  overflow: hidden;
+  padding: 3px 0;
+}
+.holiday-portraits,
+.holiday-portraits li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
-.holiday-regulars {
-  border-top: 2px solid var(--ink);
-  padding-top: 12px;
-  gap: 8px 20px;
-}
-.holiday-regulars h3,
-.holiday-regulars ul {
-  margin: 0;
+.holiday-portraits {
   padding: 0;
+  margin: 0;
+  gap: clamp(6px, 2vw, 24px);
+  list-style: none;
 }
-.holiday-regulars h3 {
-  font: italic 900 1.6rem/1 var(--lettering);
-}
-.holiday-regulars li {
-  gap: 3px;
-}
-.holiday-regulars .player-avatar svg {
+.holiday-portraits svg {
   display: block;
+}
+.holiday-days small {
+  display: block;
+  padding: 3px 5px;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: 0.78rem;
+}
+.holiday-days [data-result="Victòria"] small {
+  background: #d4e5cf;
+  color: #193e24;
+}
+.holiday-days [data-result="Empat"] small {
+  background: #f9dea1;
+  color: #483419;
+}
+.holiday-days [data-result="Derrota"] small {
+  background: #f2c5bc;
+  color: #51291f;
+}
+.holiday-days [data-result="No hi va jugar"] a {
+  color: #454442;
+  background: #e3dfd5;
+  box-shadow: none;
+  border-style: dashed;
+}
+.holiday-days [data-result="No hi va jugar"] time {
+  background: #5b5954;
+}
+.holiday-switch {
+  padding: 10px 15px;
+  min-height: 44px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: bold;
+  border: 2px solid var(--ink);
+  cursor: pointer;
 }
 @media (max-width: 720px) {
   .holiday-days {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .holiday-regulars li {
-    font-size: 0.85rem;
+  .holiday-portraits li {
+    flex-direction: column;
+    min-width: 60px;
+    font-size: 0.87rem;
   }
-  .holiday-regulars .player-avatar svg {
-    width: 36px;
+  .holiday-portraits svg {
+    width: 48px;
     height: auto;
+  }
+  .holiday-story h2 {
+    min-height: 1.9em;
+  }
+  .holiday-story p {
+    min-height: 2.6em;
   }
 }
