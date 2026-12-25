@@ -100,7 +100,6 @@ function seasonStandings(games: MatchResult[]) {
       });
     }
   }
-  const byWins = [...people.values()].sort((a, b) => b.wins - a.wins);
   const byAttendance = [...people.values()].sort((a, b) => b.played - a.played);
   return {
     table: [...people.values()]
@@ -108,7 +107,6 @@ function seasonStandings(games: MatchResult[]) {
       .sort(
         (a, b) => b.points - a.points || a.name.localeCompare(b.name, "ca"),
       ),
-    leaders: byWins.filter((p) => p.wins >= (byWins[2]?.wins ?? 0)),
     regulars: byAttendance.filter((p) => p.played === byAttendance[0].played),
     pairs: [...pairs.values()]
       .filter((p) => p.wins > 0)
@@ -172,7 +170,7 @@ export default function YearRecap() {
   }, [games, players]);
   const rosterById = new Map(players.map((p) => [p._id, p]));
   const [expandedTable, setExpandedTable] = useState(false);
-  const { leaders, regulars, pairs, table } = useMemo(
+  const { regulars, pairs, table } = useMemo(
     () => seasonStandings(games),
     [games],
   );
@@ -483,7 +481,7 @@ export default function YearRecap() {
             <div id="victories" className="rec-cap">
               Victòries individuals · {year}
             </div>
-            <WinReplay games={games} leaders={leaders} players={rosterById} />
+            <WinReplay games={games} players={rosterById} />
             <a className="rec-match-link" href="#lliga-individual">
               Veure la classificació per punts ↓
             </a>

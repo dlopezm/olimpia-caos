@@ -61,13 +61,23 @@ export const generatePlayerAvatar = (
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
         [player.avatar.accessories as any]
       : [],
-    accessoriesColor: player.avatar?.accessoriesColor
-      ? [player.avatar.accessoriesColor]
-      : [],
+    accessoriesColor:
+      player.avatar?.accessories === "sunglasses"
+        ? [player.avatar.accessoriesColor || "000000"]
+        : player.avatar?.accessoriesColor
+          ? [player.avatar.accessoriesColor]
+          : [],
     skinColor: player.avatar?.skinColor
       ? [player.avatar.skinColor]
       : ["c4c4c4"],
   });
 
-  return avatar.toString();
+  const svg = avatar.toString();
+  if (player.avatar?.accessories !== "sunglasses") return svg;
+  // DiceBear draws a translucent lens immediately before each reflection.
+  // Ink both lenses and keep a small charcoal highlight in inline and exported SVGs.
+  return svg.replace(
+    /fill="#000" fill-opacity="\.7"\/>(<path [^>]+?)fill="url\(#accessoriesSunglasses-[ab]\)" style="mix-blend-mode:screen"/g,
+    'fill="#080808"/>$1fill="#252525"',
+  );
 };

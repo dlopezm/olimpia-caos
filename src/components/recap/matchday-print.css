@@ -77,87 +77,6 @@
 .manga-recap .race-spread .rec-match-link {
   color: var(--paper);
 }
-.race-film {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
-  gap: 5px;
-}
-.manga-recap .race-film .replay-row {
-  --team-tone: #a8bfbb;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: end;
-  align-items: end;
-  gap: 0;
-  min-height: clamp(105px, 19vh, 185px);
-  padding: 0 6px 7px;
-  border: 2px solid var(--ink);
-  background: var(--screen-tone), var(--team-tone);
-}
-.manga-recap .race-film .replay-row:nth-child(2) {
-  --team-tone: #d9ac8a;
-}
-.manga-recap .race-film .replay-row:nth-child(3) {
-  --team-tone: #d2c8a9;
-}
-.race-closeup {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-}
-.race-closeup::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(
-    from 6deg at 52% 64%,
-    #19252c66 0deg 0.45deg,
-    transparent 1deg 13deg
-  );
-  mask-image: radial-gradient(ellipse, transparent 24%, #000 85%);
-}
-.race-closeup .player-avatar {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.race-closeup .player-avatar svg {
-  height: 133%;
-  width: 100%;
-  max-width: none;
-  transform: translateY(-4%);
-  filter: saturate(0.6);
-}
-.manga-recap .race-film .replay-row a,
-.manga-recap .race-film .replay-row > b {
-  background: var(--ink);
-  color: var(--paper);
-  width: auto;
-  min-width: 0;
-  padding: 4px 5px;
-  font: italic 900 clamp(1.05rem, 3vw, 2.2rem) / 1 var(--lettering);
-  text-align: left;
-}
-.manga-recap .race-film .replay-row > b {
-  background: var(--paper);
-  color: var(--ink);
-}
-.manga-recap .race-film .replay-lane {
-  grid-column: 1/-1;
-  grid-row: 2;
-  margin: 0;
-  height: 5px;
-  background: #fff9;
-}
-.manga-recap .race-film .replay-run {
-  height: 100%;
-  background: #aa3327;
-}
 .manga-recap .pair-spread .rec-ticket {
   max-width: 100%;
   overflow: hidden;
@@ -385,69 +304,96 @@
     font-size: clamp(3.7rem, 13vw, 5.6rem);
   }
 }
-.race-film {
-  position: relative;
-  isolation: isolate;
-}
-.race-film .replay-row {
-  min-width: 0;
-}
-.race-film[data-duel="true"] {
-  gap: 2px;
-}
-.race-film[data-duel="true"] .replay-row:nth-child(-n + 2) {
-  border-block: 4px solid var(--ink);
-}
-.race-film[data-duel="true"] .replay-row:nth-child(1) .race-closeup svg {
-  transform: translate(5%, -6%) scale(1.12);
-}
-.race-film[data-duel="true"] .replay-row:nth-child(2) .race-closeup svg {
-  transform: translate(-5%, -6%) scale(1.12);
-}
-.race-dead-heat {
-  position: absolute;
-  grid-column: 1/3;
-  left: 50%;
-  top: 5%;
-  transform: translateX(-50%) rotate(-5deg);
-  padding: 0.02em 0.18em 0.09em;
-  background: var(--ink);
-  color: #ffd174;
-  border: 2px solid var(--paper);
-  font: italic 900 clamp(1.35rem, 4vw, 3rem) / 1 var(--lettering);
-  pointer-events: none;
-}
 .manga-recap .rec-bigscore.score-close {
   gap: 0.06em;
   letter-spacing: -0.045em;
   padding-inline: 0.15em;
 }
+/* Keep the digits on a common baseline, with enough air between the 1 and 8. */
 .manga-recap .rec-bigscore.score-break {
-  position: relative;
-  isolation: isolate;
-  gap: 0.22em;
-  padding-inline: 0.1em 0.2em;
+  gap: 0.16em;
+  letter-spacing: 0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: system-ui, sans-serif;
+  font-weight: 850;
+  font-style: normal;
 }
-.manga-recap .score-break::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 30% 0.05em 5% 0.14em;
-  transform: skew(-9deg);
-  border: 2px solid #ffe1a3;
-  background: #152733;
+.manga-recap .score-break > i {
+  align-self: end;
+  line-height: 1.8;
 }
-.manga-recap .score-break > span:first-child {
-  transform: rotate(-5deg) scale(1.18);
-  transform-origin: center 85%;
-  text-shadow: 0.026em 0.03em #17232c;
+.medal-list,
+.race-grid {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .race-film {
-    transition: grid-template-columns 0.4s ease;
-  }
+.medal-list li,
+.race-grid > div {
+  display: grid;
+  grid-template-columns: 2rem auto 1fr auto;
+  align-items: center;
+  min-height: clamp(42px, 6.7svh, 64px);
+  padding: 0 12px 0 0;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  overflow: hidden;
+  font: italic 900 clamp(1.25rem, 3.6vw, 2rem) / 1 var(--lettering);
 }
-
+.race-track {
+  min-height: calc(clamp(42px, 6.7svh, 64px) * 4 + 15px);
+}
+.race-place,
+.race-grid span {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  background: var(--ink);
+}
+.race-face {
+  height: clamp(36px, 5.8svh, 56px);
+  aspect-ratio: 1;
+  margin-inline: 5px;
+}
+.race-face svg {
+  width: 100%;
+  height: auto;
+}
+.medal-list a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+.medal-list li > b {
+  font-size: 1.18em;
+  font-variant-numeric: tabular-nums;
+}
+.race-grid > div {
+  grid-template-columns: 2rem 1fr auto;
+  background: repeating-linear-gradient(-45deg, #ebe6d9 0 2px, #f6f1e4 2px 7px);
+}
+.race-grid i {
+  width: 35%;
+  margin-left: 1rem;
+  border-top: 2px dashed #918b7d;
+}
+.race-months {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+.race-months i {
+  flex: 1;
+  height: 7px;
+  background: #d6cdb9;
+  transform: skew(-12deg);
+}
+.race-months i[data-past="true"] {
+  background: #943d2b;
+}
 @media (max-width: 700px) {
   .manga-recap .race-headline {
     min-height: 2lh;
