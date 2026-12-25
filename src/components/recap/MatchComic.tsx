@@ -79,7 +79,7 @@ export function MatchComic({
           <div className="rec-sheet">
             <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
             <h2 id="duel-friends-title">
-              {rivals ? "Ara, cara a cara." : "Junts, qui els atura?"}
+              {rivals ? "Ara, cara a cara." : "Junts, ningú els atura"}
             </h2>
             <div
               className="duel-stage"
@@ -165,9 +165,6 @@ export function MatchComic({
                   <p>
                     En David M i en Nacho, sempre amb la samarreta dels Clars.
                   </p>
-                  <small className="duel-key">
-                    Marcadors en ordre Clars – Foscos
-                  </small>
                 </div>
               </div>
               <div className="duel-stamps">
@@ -212,8 +209,8 @@ export function MatchComic({
               </div>
             </div>
             <p className="duel-turn">
-              Fins que arriba el sorteig del 18 de desembre. En Nacho continua
-              de clar. En David M, de fosc.
+              Fins al 18 de desembre: En Nacho continua de clar. En David M
+              passa al costat fosc.
             </p>
             <span className="duel-cue">Baixa per veure el duel ↓</span>
           </div>

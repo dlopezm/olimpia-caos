@@ -374,9 +374,9 @@ export default function YearRecap() {
               És el màxim de l’any, sumant els gols dels dos equips. Dos partits
               van arribar a aquesta xifra.
             </p>
-            <a className="rec-match-link" href="#primer-record">
-              El primer dels dos ↓
-            </a>
+            <span className="rec-next">
+              Baixa per veure el primer partit <span aria-hidden="true">↓</span>
+            </span>
           </Scene>
         )}
         <div className="rec-score-pair">
