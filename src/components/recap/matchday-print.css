@@ -126,7 +126,7 @@
   border-radius: 2em;
   background: #e0ead7;
   color: #19252c;
-  font: 650 clamp(0.75rem, 3.2vw, 0.82rem)/1.2 var(--font-mono);
+  font: 650 clamp(0.75rem, 3.2vw, 0.82rem) / 1.2 var(--font-mono);
 }
 .league-scoring li:nth-child(2) {
   background: #ffe4a8;
@@ -454,4 +454,56 @@
 }
 .race-scroll-hint {
   font: 700 0.82rem/1.3 var(--font-mono);
+}
+
+.manga-recap .duel-friends {
+  background: linear-gradient(135deg, #fff2c9, #eac994);
+}
+.manga-recap .duel-chapter .rec-sheet {
+  width: 100%;
+}
+.duel-friends .duel-prologue {
+  display: grid;
+  padding: clamp(12px, 2.5vw, 26px);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px var(--ink);
+  background: var(--paper);
+  gap: clamp(10px, 2vw, 24px);
+}
+.duel-friends .duel-together > span {
+  flex: none;
+  background: var(--screen-tone), #f6da9c;
+  border: 2px solid var(--ink);
+  transform: rotate(-2deg);
+}
+.duel-friends .duel-together svg {
+  width: clamp(52px, 9vw, 115px);
+}
+.manga-recap .duel-together p {
+  margin: 6px 0;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+}
+.manga-recap .duel-turn {
+  max-width: 46ch;
+  font:
+    700 clamp(1.05rem, 2.4vw, 1.65rem) / 1.25 Kalam,
+    cursive;
+  margin: 20px 0 0;
+}
+.manga-recap .duel-reveal {
+  background: #24303b;
+  color: var(--paper);
+}
+.duel-reveal .duel-stage {
+  color: var(--ink);
+}
+.duel-reveal .duel-stage,
+.duel-friends .duel-prologue {
+  margin-top: 16px;
+}
+.duel-reveal .duel-cutin {
+  height: clamp(130px, 24svh, 255px);
+}
+.duel-reveal .duel-cutin svg {
+  max-height: 100%;
 }

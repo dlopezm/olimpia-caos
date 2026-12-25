@@ -527,13 +527,7 @@ export default function YearRecap() {
         )}
         {editorial && <HolidayChapter games={games} roster={roster} />}
         {splitGames.length === 5 && (
-          <Scene className="duel-chapter">
-            <div className="rec-cap" id="duel">
-              Nacho i David M · novembre — desembre
-            </div>
-            <h2>De companys a rivals.</h2>
-            <MatchComic games={splitGames} players={rosterById} />
-          </Scene>
+          <MatchComic games={splitGames} players={rosterById} />
         )}
         {editorial && (
           <Scene className="league-spread">
