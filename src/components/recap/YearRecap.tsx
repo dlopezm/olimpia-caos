@@ -374,9 +374,6 @@ export default function YearRecap() {
               És el màxim de l’any, sumant els gols dels dos equips. Dos partits
               van arribar a aquesta xifra.
             </p>
-            <span className="rec-next">
-              Baixa per veure el primer partit <span aria-hidden="true">↓</span>
-            </span>
           </Scene>
         )}
         <div className="rec-score-pair">
@@ -412,12 +409,9 @@ export default function YearRecap() {
                     </h2>
                     <div
                       className={
-                        "rec-bigscore" +
-                        (doubleRecord
-                          ? i === 0
-                            ? " score-close"
-                            : " score-break"
-                          : "")
+                        doubleRecord
+                          ? "rec-bigscore record-score"
+                          : "rec-bigscore"
                       }
                     >
                       <span>

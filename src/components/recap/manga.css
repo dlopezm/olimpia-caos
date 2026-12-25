@@ -1462,7 +1462,8 @@
   font-display: swap;
   font-weight: 700;
 }
-.manga-recap .rec-score-red .rec-bigscore {
+.manga-recap .rec-score-red .rec-bigscore,
+.manga-recap .rec-score-dark .record-score {
   width: fit-content;
   padding: 0.08em 0.19em 0.04em;
   color: var(--ink);
@@ -1471,7 +1472,7 @@
   box-shadow: 0.045em 0.055em 0 var(--ink);
   transform: rotate(-1.5deg);
 }
-.manga-recap .rec-score-dark .rec-bigscore {
+.manga-recap .rec-score-dark .rec-bigscore:where(:not(.record-score)) {
   color: #ffe5ac;
 }
 .duel-stage h3 em {

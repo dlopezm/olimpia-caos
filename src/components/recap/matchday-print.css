@@ -30,6 +30,7 @@
 }
 .manga-recap
   :is(
+    .record-intro,
     .season-spread,
     .race-spread,
     .pair-spread,
@@ -333,23 +334,10 @@
     font-size: clamp(3.7rem, 13vw, 5.6rem);
   }
 }
-.manga-recap .rec-bigscore.score-close {
+.manga-recap .rec-bigscore.record-score {
   gap: 0.06em;
   letter-spacing: -0.045em;
   padding-inline: 0.15em;
-}
-/* Keep the digits on a common baseline, with enough air between the 1 and 8. */
-.manga-recap .rec-bigscore.score-break {
-  gap: 0.16em;
-  letter-spacing: 0.015em;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-family: system-ui, sans-serif;
-  font-weight: 850;
-  font-style: normal;
-}
-.manga-recap .score-break > i {
-  align-self: end;
-  line-height: 1.8;
 }
 .medal-list,
 .race-grid {
