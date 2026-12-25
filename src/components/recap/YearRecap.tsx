@@ -364,6 +364,21 @@ export default function YearRecap() {
         </div>
       </header>
       <div className="rec-wrap rec-body" id="temporada">
+        {doubleRecord && (
+          <Scene className="record-intro">
+            <div className="rec-cap">El rècord golejador de {year}</div>
+            <h2>
+              <strong>{record}</strong> gols en un sol partit.
+            </h2>
+            <p>
+              És el màxim de l’any, sumant els gols dels dos equips. Dos partits
+              van arribar a aquesta xifra.
+            </p>
+            <a className="rec-match-link" href="#primer-record">
+              El primer dels dos ↓
+            </a>
+          </Scene>
+        )}
         <div className="rec-score-pair">
           {doubleRecord && (
             <div className="record-thread">
@@ -381,13 +396,10 @@ export default function YearRecap() {
                 {editorial && (i % 2 ? <GoalNet /> : <ImpactLines />)}
                 <div className="rec-score-layout">
                   <div>
-                    <div className="rec-cap">
-                      {doubleRecord && i === 0 && (
-                        <>
-                          Dos partits, {record} gols cadascun.
-                          <br />
-                        </>
-                      )}
+                    <div
+                      className="rec-cap"
+                      id={doubleRecord && i === 0 ? "primer-record" : undefined}
+                    >
                       {formatDate(m.date)}
                       {!doubleRecord && " · " + record + " gols"}
                     </div>

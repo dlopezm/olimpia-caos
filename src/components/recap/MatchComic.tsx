@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
   useReducedMotion,
+  useMotionValueEvent,
   useScroll,
   useTransform,
 } from "motion/react";
@@ -19,18 +20,42 @@ export function MatchComic({
   players: Map<string, Player>;
 }) {
   const reduced = useReducedMotion();
-  const stage = useRef<HTMLDivElement>(null);
+  const chapter = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = panel.current;
+    if (!node) return;
+    const measure = () =>
+      node.style.setProperty("--duel-height", node.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const { scrollYProgress } = useScroll({
-    target: stage,
-    offset: ["start end", "center center"],
+    target: chapter,
+    offset: ["start start", "end end"],
   });
-  const left = useTransform(scrollYProgress, [0, 0.9, 1], ["21%", "0%", "0%"]);
-  const right = useTransform(
-    scrollYProgress,
-    [0, 0.9, 1],
-    ["-21%", "0%", "0%"],
+  const [rivals, setRivals] = useState(false);
+  useMotionValueEvent(scrollYProgress, "change", (progress) =>
+    setRivals(progress >= 0.62),
   );
-  const cut = useTransform(scrollYProgress, [0, 0.82, 1], [0, 1, 1]);
+  const split = useTransform(scrollYProgress, [0.12, 0.54], [0, 1]);
+  const change = useTransform(
+    scrollYProgress,
+    reduced ? [0.54, 0.541] : [0.35, 0.62],
+    [0, 1],
+  );
+  const together = useTransform(change, [0, 1], [1, 0]);
+  const left = useTransform(split, [0, 1], ["24%", "0%"]);
+  const right = useTransform(split, [0, 1], ["-24%", "0%"]);
+  const turnLeft = useTransform(split, [0, 1], [0, 30]);
+  const turnRight = useTransform(split, [0, 1], [0, -30]);
+  const crack = useTransform(
+    split,
+    [0, 1],
+    ["inset(0 0 100% 0)", "inset(0 0 0% 0)"],
+  );
   const last = games[games.length - 1];
   if (!last) return null;
   const roster = [...last.localTeam, ...last.awayTeam];
@@ -45,89 +70,155 @@ export function MatchComic({
   return (
     <>
       <section
-        className="rec-scene duel-chapter duel-friends"
+        ref={chapter}
+        className="duel-scroll"
         id="duel"
         aria-labelledby="duel-friends-title"
       >
-        <div className="rec-sheet">
-          <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
-          <h2 id="duel-friends-title">Junts, qui els atura?</h2>
-          <div className="duel-prologue">
-            <div className="duel-together">
-              <span aria-hidden="true">
-                {[david, nacho].map((p) => (
-                  <PlayerAvatar
+        <div ref={panel} className="rec-scene duel-chapter duel-friends">
+          <div className="rec-sheet">
+            <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
+            <h2 id="duel-friends-title">
+              {rivals ? "Ara, cara a cara." : "Junts, qui els atura?"}
+            </h2>
+            <div
+              className="duel-stage"
+              aria-label="David M i Nacho, de companys a rivals"
+            >
+              <motion.svg
+                className="duel-fracture"
+                style={{
+                  clipPath: reduced ? undefined : crack,
+                  opacity: reduced ? change : 1,
+                }}
+                viewBox="0 0 640 320"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M383 -5 334 104 347 98 296 198 308 195 249 325H645V-5Z"
+                  fill="#ed967d"
+                />
+                <path
+                  d="M383 -5 334 104 347 98 296 198 308 195 249 325"
+                  fill="none"
+                  stroke="#1b2531"
+                  strokeWidth="9"
+                />
+                <motion.path
+                  d="M383 -5 334 104 347 98 296 198 308 195 249 325"
+                  fill="none"
+                  stroke="#fcf6e8"
+                  strokeWidth="5"
+                />
+              </motion.svg>
+              <motion.div className="duel-speed" style={{ opacity: change }}>
+                <ImpactLines />
+              </motion.div>
+
+              <div className="duel-cutins">
+                {[david, nacho].map((p, i) => (
+                  <motion.div
                     key={p._id}
-                    player={players.get(p._id) ?? p}
-                    size={140}
-                    expression="slightSmile"
-                    teamColor={
-                      games[0].localTeam.some((m) => m?._id === p._id)
-                        ? "light"
-                        : "dark"
-                    }
-                  />
+                    className="duel-cutin"
+                    style={{ x: reduced ? 0 : i === 0 ? left : right }}
+                  >
+                    <motion.div
+                      className="duel-turn-face"
+                      style={{
+                        rotateY: reduced ? 0 : i === 0 ? turnLeft : turnRight,
+                      }}
+                    >
+                      <motion.span style={{ opacity: together }}>
+                        <PlayerAvatar
+                          player={players.get(p._id) ?? p}
+                          size={230}
+                          expression="smile"
+                          teamColor="light"
+                        />
+                      </motion.span>
+                      <motion.span
+                        className="duel-rival-face"
+                        style={{ opacity: change }}
+                      >
+                        <PlayerAvatar
+                          player={players.get(p._id) ?? p}
+                          size={230}
+                          expression="sideGlance"
+                          teamColor={
+                            last.awayTeam.some((a) => a?._id === p._id)
+                              ? "dark"
+                              : "light"
+                          }
+                        />
+                      </motion.span>
+                    </motion.div>
+                    <b>{p.name}</b>
+                  </motion.div>
                 ))}
-              </span>
-              <div>
-                <h3>Quatre divendres. Quatre victòries.</h3>
-                <p>
-                  En David M i en Nacho, sempre amb la samarreta dels Clars.
-                </p>
-                <small className="duel-key">
-                  Marcadors en ordre Clars – Foscos
-                </small>
               </div>
             </div>
-            <div className="duel-stamps">
-              {sharedWins.map((m, i) => (
-                <motion.div
-                  key={m._id}
-                  initial={reduced ? false : { y: 7 }}
-                  whileInView={{ y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.07, duration: 0.22 }}
-                >
-                  <Link
-                    to={"/partit/" + m._id}
-                    aria-description={
-                      "Victòria del " +
-                      m.date +
-                      " · Clars " +
-                      m.localScore +
-                      ", Foscos " +
-                      m.awayScore
-                    }
+            <div className="duel-prologue">
+              <div className="duel-together">
+                <div>
+                  <h3>Quatre divendres. Quatre victòries.</h3>
+                  <p>
+                    En David M i en Nacho, sempre amb la samarreta dels Clars.
+                  </p>
+                  <small className="duel-key">
+                    Marcadors en ordre Clars – Foscos
+                  </small>
+                </div>
+              </div>
+              <div className="duel-stamps">
+                {sharedWins.map((m, i) => (
+                  <motion.div
+                    key={m._id}
+                    initial={reduced ? false : { y: 7 }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.07, duration: 0.22 }}
                   >
-                    <small>
-                      {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
-                    </small>
-                    <strong>
-                      {m.localScore}–{m.awayScore}
-                    </strong>
-                    <span className="duel-ink-bars" aria-hidden="true">
-                      {[m.localScore, m.awayScore].map((score, side) => (
-                        <i
-                          key={side}
-                          style={{
-                            width: ((score ?? 0) / chartMax) * 100 + "%",
-                          }}
-                        />
-                      ))}
-                    </span>
-                  </Link>
-                </motion.div>
-              ))}
+                    <Link
+                      to={"/partit/" + m._id}
+                      aria-description={
+                        "Victòria del " +
+                        m.date +
+                        " · Clars " +
+                        m.localScore +
+                        ", Foscos " +
+                        m.awayScore
+                      }
+                    >
+                      <small>
+                        {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
+                      </small>
+                      <strong>
+                        {m.localScore}–{m.awayScore}
+                      </strong>
+                      <span className="duel-ink-bars" aria-hidden="true">
+                        {[m.localScore, m.awayScore].map((score, side) => (
+                          <i
+                            key={side}
+                            style={{
+                              width: ((score ?? 0) / chartMax) * 100 + "%",
+                            }}
+                          />
+                        ))}
+                      </span>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
             </div>
+            <p className="duel-turn">
+              Fins que arriba el sorteig del 18 de desembre. En Nacho continua
+              de clar. En David M, de fosc.
+            </p>
+            <span className="duel-cue">Baixa per veure el duel ↓</span>
           </div>
-          <p className="duel-turn">
-            Fins que arriba el sorteig del 18 de desembre. En Nacho continua de
-            clar. En David M, de fosc.
-          </p>
-          <a className="rec-match-link" href="#duel-resultat">
-            Qui s’endú el duel? ↓
-          </a>
         </div>
+        <div className="duel-distance" aria-hidden="true" />
       </section>
       <section
         className="rec-scene duel-chapter duel-reveal"
@@ -137,56 +228,6 @@ export function MatchComic({
         <div className="rec-sheet">
           <div className="rec-cap">18 de desembre · El cara a cara</div>
           <h2 id="duel-result-title">El duel és d’en David M.</h2>
-          <div className="duel-stage" ref={stage}>
-            <svg
-              className="duel-fracture"
-              viewBox="0 0 640 320"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M383 -5 334 104 347 98 296 198 308 195 249 325H645V-5Z"
-                fill="#ed967d"
-              />
-              <path
-                d="M383 -5 334 104 347 98 296 198 308 195 249 325"
-                fill="none"
-                stroke="#1b2531"
-                strokeWidth="9"
-              />
-              <motion.path
-                d="M383 -5 334 104 347 98 296 198 308 195 249 325"
-                fill="none"
-                stroke="#fcf6e8"
-                strokeWidth="5"
-                style={{ pathLength: reduced ? 1 : cut }}
-              />
-            </svg>
-            <ImpactLines />
-            <h3>
-              <em>Avui, rivals.</em>
-            </h3>
-            <div className="duel-cutins">
-              {[david, nacho].map((p, i) => (
-                <motion.div
-                  key={p._id}
-                  className="duel-cutin"
-                  style={{ x: reduced ? 0 : i === 0 ? left : right }}
-                >
-                  <PlayerAvatar
-                    player={players.get(p._id) ?? p}
-                    size={230}
-                    teamColor={
-                      last.awayTeam.some((a) => a?._id === p._id)
-                        ? "dark"
-                        : "light"
-                    }
-                  />
-                  <b>{p.name}</b>
-                </motion.div>
-              ))}
-            </div>
-          </div>
           <div className="duel-score">
             <motion.div
               className="duel-result"

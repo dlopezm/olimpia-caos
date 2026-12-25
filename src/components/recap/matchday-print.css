@@ -507,3 +507,76 @@
 .duel-reveal .duel-cutin svg {
   max-height: 100%;
 }
+.manga-recap .record-intro {
+  background: var(--screen-tone), #f6dfac;
+}
+.record-intro h2 strong {
+  display: block;
+  color: #98352c;
+  font: italic 900 clamp(6rem, 20vmin, 14rem) / 0.87 var(--lettering);
+  letter-spacing: -0.04em;
+}
+.manga-recap .record-intro p {
+  max-width: 36ch;
+}
+.duel-scroll {
+  position: relative;
+  scroll-snap-align: start;
+}
+.duel-scroll .duel-distance {
+  height: 110svh;
+  pointer-events: none;
+}
+.manga-recap .duel-scroll .duel-friends {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--duel-height, 100svh)));
+  min-height: 100svh;
+  scroll-snap-align: none;
+}
+.duel-scroll .duel-stage {
+  background: #f3d9a1;
+}
+.duel-speed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.duel-scroll .duel-cutin {
+  height: clamp(115px, 23svh, 200px);
+  perspective: 520px;
+  overflow: visible;
+}
+.duel-scroll .duel-cutin .player-avatar {
+  transform: none;
+}
+.duel-turn-face {
+  width: clamp(115px, min(43vw, 25svh), 230px);
+  position: relative;
+}
+.duel-scroll .duel-turn-face svg {
+  width: 100%;
+  height: auto;
+}
+.duel-turn-face > span {
+  display: block;
+}
+.duel-rival-face {
+  position: absolute;
+  inset: 0;
+}
+/* Dark-kit avatars are already mirrored. Turn both side glances inward. */
+.duel-rival-face svg {
+  transform: scaleX(-1);
+}
+.duel-scroll .duel-cutin b {
+  font-size: clamp(1.05rem, 2.4vw, 2rem);
+}
+.duel-scroll .duel-prologue {
+  margin-top: 8px;
+  gap: 8px;
+}
+.duel-cue {
+  display: block;
+  margin-top: 8px;
+  font: 700 0.85rem var(--font-mono);
+}

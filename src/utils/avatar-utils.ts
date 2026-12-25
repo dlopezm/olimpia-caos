@@ -6,6 +6,7 @@ export type AvatarExpression =
   | "neutral"
   | "slightSmile"
   | "smile"
+  | "sideGlance"
   | "beaming"
   | "wink";
 export type AvatarPlayer = Pick<Player, "name" | "avatar">;
@@ -31,7 +32,9 @@ export const generatePlayerAvatar = (
         ? "happy"
         : expression === "wink"
           ? "wink"
-          : "default",
+          : expression === "sideGlance"
+            ? "side"
+            : "default",
     ],
     eyebrows: ["default"],
     clothing: ["shirtVNeck"],
@@ -43,7 +46,7 @@ export const generatePlayerAvatar = (
           : "FFFFFF",
     ],
     mouth: [
-      expression === "neutral"
+      expression === "neutral" || expression === "sideGlance"
         ? "serious"
         : expression === "slightSmile"
           ? "twinkle"

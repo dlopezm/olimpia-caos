@@ -126,7 +126,11 @@ export function HolidayChapter({
             >
               {cast.map((p) => (
                 <li key={p._id}>
-                  <PlayerAvatar player={p} size={60} />
+                  <PlayerAvatar
+                    player={p}
+                    size={60}
+                    teamColor={p._id === pau?._id ? "dark" : undefined}
+                  />
                   <b>{p.name}</b>
                 </li>
               ))}
