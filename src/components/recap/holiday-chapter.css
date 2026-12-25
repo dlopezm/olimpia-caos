@@ -1,0 +1,85 @@
+.manga-recap .holiday-chapter {
+  background: #f8ecd5;
+}
+.holiday-days {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  margin: 20px 0;
+}
+.holiday-days a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 2px 3px var(--ink);
+}
+.holiday-days a:hover {
+  background: #ffe5af;
+}
+.holiday-days time {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 8px;
+  color: #fff8e6;
+  background: #96372e;
+  font: 700 0.83rem/1.2 var(--font-mono);
+}
+.holiday-days time b,
+.holiday-days strong {
+  font: italic 900 clamp(1.6rem, 3vw, 2.7rem) / 1 var(--lettering);
+}
+.holiday-days a > span {
+  padding: 8px 7px 4px;
+  font-weight: 650;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+.holiday-days strong {
+  padding: 3px 7px 8px;
+}
+.holiday-regulars,
+.holiday-regulars ul,
+.holiday-regulars li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.holiday-regulars {
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+  gap: 8px 20px;
+}
+.holiday-regulars h3,
+.holiday-regulars ul {
+  margin: 0;
+  padding: 0;
+}
+.holiday-regulars h3 {
+  font: italic 900 1.6rem/1 var(--lettering);
+}
+.holiday-regulars li {
+  gap: 3px;
+}
+.holiday-regulars .player-avatar svg {
+  display: block;
+}
+@media (max-width: 720px) {
+  .holiday-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .holiday-regulars li {
+    font-size: 0.85rem;
+  }
+  .holiday-regulars .player-avatar svg {
+    width: 36px;
+    height: auto;
+  }
+}

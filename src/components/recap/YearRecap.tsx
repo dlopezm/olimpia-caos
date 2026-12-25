@@ -20,6 +20,7 @@ import { LineupPitch } from "./LineupPitch";
 import { ChapterMenu } from "./ChapterMenu";
 import { ShareSticker } from "./ShareSticker";
 import { StreakFeature } from "./StreakFeature";
+import { HolidayChapter } from "./HolidayChapter";
 import { WeatherChapter } from "./WeatherChapter";
 import { WinReplay } from "./WinReplay";
 import { StoryEvidence } from "./StoryEvidence";
@@ -531,6 +532,11 @@ export default function YearRecap() {
         {editorial && (
           <Scene className="weather-chapter">
             <WeatherChapter games={games} roster={roster} />
+          </Scene>
+        )}
+        {editorial && (
+          <Scene className="holiday-chapter">
+            <HolidayChapter games={games} roster={roster} />
           </Scene>
         )}
         <Scene className="rec-shirts">
