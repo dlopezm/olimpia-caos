@@ -106,9 +106,9 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // NilV
     "27d030d0-4488-4f6b-893e-88c5e36560e1": {
-      title: "Et vas estrenar amb la golejada de l’any.",
+      title: "La primera victòria, un 18–9.",
       detail:
-        "La teva primera victòria va ser el 18–9 de l’agost. En les altres tres, hi ha un nom que es repeteix al teu equip: en Nacho.",
+        "Va ser el 6 d’agost. En les altres tres victòries, en Nacho sempre va jugar al teu costat.",
     },
     // Pau
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
