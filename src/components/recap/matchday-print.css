@@ -580,3 +580,10 @@
   margin-top: 8px;
   font: 700 0.85rem var(--font-mono);
 }
+
+#duel-friends-title {
+  display: grid;
+}
+#duel-friends-title > span {
+  grid-area: 1 / 1;
+}

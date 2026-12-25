@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  animate,
   motion,
+  useMotionValue,
   useReducedMotion,
   useMotionValueEvent,
   useScroll,
@@ -36,16 +38,28 @@ export function MatchComic({
     target: chapter,
     offset: ["start start", "end end"],
   });
+  const [triggered, setTriggered] = useState(false);
   const [rivals, setRivals] = useState(false);
-  useMotionValueEvent(scrollYProgress, "change", (progress) =>
-    setRivals(progress >= 0.62),
-  );
-  const split = useTransform(scrollYProgress, [0.12, 0.54], [0, 1]);
-  const change = useTransform(
-    scrollYProgress,
-    reduced ? [0.54, 0.541] : [0.35, 0.62],
-    [0, 1],
-  );
+  const sequence = useMotionValue(0);
+  useMotionValueEvent(scrollYProgress, "change", (progress) => {
+    if (progress >= 0.05) setTriggered(true);
+    else if (progress <= 0.005) setTriggered(false);
+  });
+  useEffect(() => {
+    if (!triggered || reduced) {
+      sequence.set(triggered ? 1 : 0);
+      setRivals(triggered);
+      return;
+    }
+    const playback = animate(sequence, 1, {
+      duration: 0.85,
+      ease: "linear",
+      onComplete: () => setRivals(true),
+    });
+    return () => playback.stop();
+  }, [triggered, reduced, sequence]);
+  const split = useTransform(sequence, [0, 0.78], [0, 1]);
+  const change = useTransform(sequence, [0.35, 0.68], [0, 1]);
   const together = useTransform(change, [0, 1], [1, 0]);
   const left = useTransform(split, [0, 1], ["24%", "0%"]);
   const right = useTransform(split, [0, 1], ["-24%", "0%"]);
@@ -79,7 +93,12 @@ export function MatchComic({
           <div className="rec-sheet">
             <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
             <h2 id="duel-friends-title">
-              {rivals ? "Ara, cara a cara." : "Junts, ningú els atura"}
+              <span style={{ visibility: rivals ? "hidden" : "visible" }}>
+                Junts, ningú els atura
+              </span>
+              <span style={{ visibility: rivals ? "visible" : "hidden" }}>
+                Ara, cara a cara.
+              </span>
             </h2>
             <div
               className="duel-stage"
@@ -222,7 +241,10 @@ export function MatchComic({
         id="duel-resultat"
         aria-labelledby="duel-result-title"
       >
-        <div className="rec-sheet">
+        <div
+          className="rec-sheet"
+          style={{ visibility: rivals ? "visible" : "hidden" }}
+        >
           <div className="rec-cap">18 de desembre · El cara a cara</div>
           <h2 id="duel-result-title">El duel és d’en David M.</h2>
           <div className="duel-score">
