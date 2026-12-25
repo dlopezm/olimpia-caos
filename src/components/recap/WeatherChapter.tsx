@@ -85,7 +85,7 @@ export function WeatherChapter({
   return (
     <>
       <div className="rec-cap" id="el-temps">
-        El temps al CEM Bogatell
+        I ara, el temps
       </div>
       <div className="heat-splash">
         <div>
