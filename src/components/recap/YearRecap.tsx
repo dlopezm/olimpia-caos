@@ -181,6 +181,11 @@ export default function YearRecap() {
   const player = recapRoster.find((p) => p._id === params.get("jugador"));
   const topPairs = pairs.filter((p) => p.wins >= (pairs[1]?.wins ?? 0));
   const editorial = year === "2026";
+  const pauUri =
+    editorial &&
+    topPairs.find(
+      (pair) => pair.names.includes("Pau") && pair.names.includes("Uri"),
+    );
   const headline = editorial && player ? headlines2026[player._id] : undefined;
   const streakPlayer = editorial
     ? roster.find((p) => p.name === "Marc M")
@@ -485,15 +490,30 @@ export default function YearRecap() {
         {editorial && <WinReplay games={games} players={rosterById} />}
         {topPairs.length > 0 && (
           <Scene className="pair-spread">
-            <div className="rec-cap">Victòries compartides</div>
+            <div className="rec-cap" id="victories-compartides">
+              Victòries compartides
+            </div>
             <h2>
-              {pairs.filter((pair) => pair.wins === pairs[0].wins).length === 1
-                ? pairs[0].names.join(" i ") +
-                  ", " +
-                  pairs[0].wins +
-                  " victòries junts."
-                : "Les parelles amb més victòries."}
+              {pauUri
+                ? "I quan en Pau i l’Uri juguen junts?"
+                : pairs.filter((pair) => pair.wins === pairs[0].wins).length ===
+                    1
+                  ? pairs[0].names.join(" i ") +
+                    ", " +
+                    pairs[0].wins +
+                    " victòries junts."
+                  : "Les parelles amb més victòries."}
             </h2>
+            {pauUri && (
+              <p>
+                De les {table.find((p) => p.name === "Pau")?.wins} victòries
+                d’en Pau i les {table.find((p) => p.name === "Uri")?.wins} de
+                l’Uri, {pauUri.wins} les van celebrar junts.
+                {pauUri === pairs[0] &&
+                  pauUri.wins > (pairs[1]?.wins ?? 0) &&
+                  " Cap altra parella n’ha sumat tantes."}
+              </p>
+            )}
             {topPairs.map((pair) => (
               <div className="rec-ticket" key={pair.names.join("|")}>
                 <div className="rec-pair-faces">
