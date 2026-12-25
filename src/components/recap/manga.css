@@ -290,6 +290,13 @@
 .manga-recap .rec-progress {
   background: #c53b2b;
 }
+/* A pitch divider makes the gap between snap points longer than a wheel
+   gesture. Let individual wheel notches accumulate across the divider. */
+@media (hover: hover) and (pointer: fine) {
+  html:has(.long-field) {
+    scroll-snap-type: none;
+  }
+}
 .manga-recap .long-field {
   position: relative;
   height: clamp(185px, min(59vw, 68svh), 610px);
