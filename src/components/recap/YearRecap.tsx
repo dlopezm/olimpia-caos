@@ -341,9 +341,9 @@ export default function YearRecap() {
                   i <strong>{roster.length} jugadors de la plantilla</strong>.
                 </p>
               )}
-              <a className="rec-next" href="#temporada">
-                Reviu la temporada ↓
-              </a>
+              <span className="rec-next">
+                Baixa per reviure la temporada <span aria-hidden="true">↓</span>
+              </span>
             </div>
             {editorial ? (
               <CoverScoreboard

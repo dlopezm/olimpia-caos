@@ -77,9 +77,13 @@ function StreakFrame({
               </motion.li>
             ))}
         </ul>
-        <Link className="frame-sheet" to={"/partit/" + game._id}>
-          Clars {game.localScore} · Foscos {game.awayScore}{" "}
-          <span aria-hidden="true">↗</span>
+        <Link
+          className="frame-sheet"
+          to={"/partit/" + game._id}
+          aria-label={`${game.localScore}-${game.awayScore}. Clars contra Foscos. Marc M amb els ${light ? "Clars" : "Foscos"}. Fitxa del partit.`}
+        >
+          <b className={light ? "marc-score" : undefined}>{game.localScore}</b>-
+          <b className={!light ? "marc-score" : undefined}>{game.awayScore}</b>
         </Link>
       </div>
     </div>

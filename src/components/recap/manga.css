@@ -90,11 +90,9 @@
   line-height: 1.45;
 }
 .manga-recap .rec-next {
-  color: var(--paper);
-  background: var(--ink);
-  border-left: 6px solid #ed6344;
-  padding: 12px 19px;
-  text-decoration: none;
+  color: var(--ink);
+  padding: 0;
+  font: 600 0.88rem/1.35 var(--font-mono);
 }
 .cover-scoreboard {
   margin: 0;
@@ -882,15 +880,15 @@
   margin: 0;
   padding: 10px 6px;
   list-style: none;
-  display: flex;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(74px + 2.3em);
+  align-content: center;
+  align-items: start;
   gap: 6px 3px;
-  min-height: 85px;
-  align-items: center;
+  font: 700 clamp(0.65rem, 1.3vw, 0.84rem) / 1.15 var(--font-body);
 }
 .streak-changing li {
-  flex: 0 1 18%;
   min-width: 0;
   text-align: center;
   display: grid;
@@ -906,15 +904,17 @@
 }
 .streak-changing .frame-sheet {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   border-top: 1px solid var(--ink);
   padding: 9px 12px;
   text-decoration: none;
-  font: bold 0.82rem var(--font-mono);
+  font: 900 1.65rem/1 var(--lettering);
 }
-.frame-sheet span {
-  text-decoration: underline;
+.frame-sheet .marc-score {
+  color: #17613c;
 }
 .streak-steps {
   display: grid;
@@ -986,10 +986,8 @@
     grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
   }
   .streak-changing ul {
-    min-height: 145px;
-  }
-  .streak-changing li {
-    flex-basis: 30%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, calc(45px + 2.3em));
   }
   .streak-changing li svg {
     max-width: 45px;
