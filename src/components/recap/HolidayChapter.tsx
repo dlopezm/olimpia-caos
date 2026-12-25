@@ -93,7 +93,7 @@ export function HolidayChapter({
           <h2>
             {focused
               ? played === wins + draws
-                ? "En Pau no perd ni els festius."
+                ? "Als festius, en Pau és imbatible"
                 : "Els festius d’en Pau."
               : "Dia festiu? Toca Olímpia"}
           </h2>
