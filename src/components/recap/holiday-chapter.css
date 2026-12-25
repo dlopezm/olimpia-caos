@@ -64,6 +64,9 @@
   gap: clamp(6px, 2vw, 24px);
   list-style: none;
 }
+.holiday-portraits:has(li + li) {
+  justify-content: center;
+}
 .holiday-portraits svg {
   display: block;
 }
