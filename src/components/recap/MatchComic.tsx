@@ -316,7 +316,7 @@ export function MatchComic({
           style={{ visibility: rivals ? "visible" : "hidden" }}
         >
           <div className="rec-cap">18 de desembre · El cara a cara</div>
-          <h2 id="duel-result-title">El duel és d’en David M.</h2>
+          <h2 id="duel-result-title">En David M s’endú el duel.</h2>
           <div className="duel-score">
             <motion.div
               className="duel-result"
