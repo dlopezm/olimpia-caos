@@ -161,13 +161,7 @@
 .manga-recap .album-spread .rec-album button {
   border: 2px solid var(--ink);
   box-shadow: 2px 3px #101820;
-  background: var(--screen-tone), #d2d7cc;
-}
-.manga-recap .album-spread .rec-album button:nth-child(3n + 1) {
-  background: var(--screen-tone), #e8c09f;
-}
-.manga-recap .album-spread .rec-album button:nth-child(3n + 2) {
-  background: var(--screen-tone), #a9c5c4;
+  background: var(--screen-tone), #e9e1d0;
 }
 .manga-recap .result-frames {
   display: flex;
@@ -177,19 +171,20 @@
 .result-frames b,
 .manga-recap .form-spread .rec-form a {
   border: 1.5px solid var(--ink);
-  background: #c9d8c6;
+  background: var(--result-fill, var(--paper));
   color: var(--ink);
   font: italic 900 1.2rem/1 var(--lettering);
   padding: 3px 6px;
 }
-.result-frames [data-result="D"],
-.manga-recap .form-spread [data-result="D"] {
-  background:
-    repeating-linear-gradient(130deg, #fff3 0 1px, transparent 1px 5px), #ecc4af;
+:is(.result-frames, .rec-form) [data-result="V"] {
+  --result-fill: #bbdcb9;
 }
-.result-frames [data-result="E"],
-.manga-recap .form-spread [data-result="E"] {
-  background: #f4e3bf;
+:is(.result-frames, .rec-form) [data-result="E"] {
+  --result-fill: #f7d58d;
+}
+:is(.result-frames, .rec-form) [data-result="D"] {
+  --result-fill:
+    repeating-linear-gradient(130deg, #fff3 0 1px, transparent 1px 5px), #eab5aa;
 }
 .manga-recap .form-spread .rec-form {
   gap: 5px;
