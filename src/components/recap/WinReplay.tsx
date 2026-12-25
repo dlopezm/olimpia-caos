@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { MatchResult } from "../../types/match";
 import type { Player } from "../../data/players";
@@ -80,121 +86,174 @@ export function WinReplay({
   const reduced = useReducedMotion();
   const frames = useMemo(() => raceFrames(games), [games]);
   const [month, setMonth] = useState(-1);
-  const [playing, setPlaying] = useState(false);
+  const chapter = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const started = month >= 0;
   const finished = month === frames.length - 1;
-  useEffect(() => {
-    if (!playing || finished) return;
-    const timer = window.setTimeout(() => {
-      setMonth(month + 1);
-      if (month + 2 === frames.length) setPlaying(false);
-    }, 1800);
-    return () => window.clearTimeout(timer);
-  }, [playing, month, finished, frames.length]);
 
-  function toggle() {
-    if (!started || finished) {
-      setMonth(0);
-      setPlaying(frames.length > 1);
-    } else {
-      setPlaying(!playing);
+  useEffect(() => {
+    const section = chapter.current;
+    const panel = stage.current;
+    if (!section || !panel) return;
+    let pending = 0;
+    function update() {
+      pending = 0;
+      if (!section || !panel) return;
+      const travel = section.offsetHeight - panel.offsetHeight;
+      if (!travel) return;
+      // On short screens let the reader scroll the whole panel into view first.
+      const offset = Math.max(0, panel.offsetHeight - window.innerHeight);
+      const progress = (-section.getBoundingClientRect().top - offset) / travel;
+      setMonth(
+        Math.max(
+          -1,
+          Math.min(
+            frames.length - 1,
+            Math.floor(progress * (frames.length + 1)) - 1,
+          ),
+        ),
+      );
     }
-  }
+    function schedule() {
+      if (!pending) pending = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(() => {
+      section.style.setProperty(
+        "--race-panel-height",
+        panel.offsetHeight + "px",
+      );
+      schedule();
+    });
+    observer.observe(panel);
+    observer.observe(section);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(pending);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [frames.length]);
+
   const rows = frames[month] ?? [];
   return (
-    <>
-      <h2 className="race-headline">
-        {started
-          ? headline(rows, frames[month - 1] ?? [])
-          : "Qui sumarà més victòries?"}
-      </h2>
-      <div className="rec-replay">
-        <div className="replay-date">
-          <b>
+    <section
+      ref={chapter}
+      id="victories"
+      className="race-chapter"
+      aria-label="La cursa per les victòries"
+      style={{ "--race-steps": frames.length + 1 } as CSSProperties}
+    >
+      <div ref={stage} className="rec-scene race-spread">
+        <div className="rec-sheet">
+          <div className="rec-cap">Victòries individuals · 2026</div>
+          <h2 className="race-headline">
             {started
-              ? monthName.format(Date.UTC(2026, month, 1))
-              : "A la línia de sortida"}
-          </b>
-          <span>Victòries acumulades</span>
-        </div>
-        <div className="race-track">
-          {started ? (
-            <ol className="medal-list" aria-label="Podi del mes">
-              {rows.map((p) => {
-                const face = players.get(p.id);
-                return (
-                  <motion.li
-                    key={p.id}
-                    layout={reduced ? false : "position"}
-                    initial={false}
-                    animate={{
-                      backgroundColor: ["#ecc76b", "#c8d3db", "#dca080"][
-                        p.rank - 1
-                      ],
-                    }}
-                    transition={reduced ? { duration: 0 } : { duration: 0.45 }}
-                    value={p.rank}
-                    data-rank={p.rank}
-                  >
-                    <span
-                      className="race-place"
-                      aria-label={"Posició " + p.rank}
-                    >
-                      {p.rank}
-                    </span>
-                    <span className="race-face" aria-hidden="true">
-                      {face && (
-                        <PlayerAvatar
-                          player={face}
-                          size={56}
-                          expression={
-                            p.name === "Pau" && finished && p.rank === 1
-                              ? "smile"
-                              : "neutral"
-                          }
-                        />
-                      )}
-                    </span>
-                    <Link to={"/jugador/" + p.id}>{p.name}</Link>
-                    <b>{p.wins}</b>
-                  </motion.li>
-                );
-              })}
-            </ol>
-          ) : (
-            <div className="race-grid" aria-hidden="true">
-              {[1, 2, 3].map((n) => (
-                <div key={n}>
-                  <span>{n}</span>
-                  <i />
-                  <b>–</b>
-                </div>
-              ))}
+              ? headline(rows, frames[month - 1] ?? [])
+              : "Qui sumarà més victòries?"}
+          </h2>
+          <div className="rec-replay">
+            <div className="replay-date">
+              <b>
+                {started
+                  ? monthName.format(Date.UTC(2026, month, 1))
+                  : "A la línia de sortida"}
+              </b>
+              <span>Victòries acumulades</span>
             </div>
-          )}
-        </div>
-        <div className="replay-controls">
-          <button type="button" onClick={toggle}>
-            {!started
-              ? "Comença la cursa"
-              : finished
-                ? "Torna-la a veure"
-                : playing
-                  ? "Pausa"
-                  : "Continua"}
-          </button>
-          <div className="race-months" aria-hidden="true">
-            {frames.map((_, i) => (
-              <i key={i} data-past={i <= month} />
-            ))}
+            <div className="race-track">
+              {started ? (
+                <ol className="medal-list" aria-label="Podi del mes">
+                  <AnimatePresence mode="popLayout">
+                    {rows.map((p) => {
+                      const face = players.get(p.id);
+                      return (
+                        <motion.li
+                          key={p.id}
+                          layout={reduced ? false : "position"}
+                          initial={reduced ? false : { opacity: 0, x: 30 }}
+                          exit={
+                            reduced ? { opacity: 0 } : { opacity: 0, x: -30 }
+                          }
+                          animate={{
+                            opacity: 1,
+                            x: 0,
+                            backgroundColor: ["#ecc76b", "#c8d3db", "#dca080"][
+                              p.rank - 1
+                            ],
+                          }}
+                          transition={
+                            reduced ? { duration: 0 } : { duration: 0.45 }
+                          }
+                          value={p.rank}
+                          data-rank={p.rank}
+                        >
+                          <span
+                            className="race-place"
+                            aria-label={"Posició " + p.rank}
+                          >
+                            {p.rank}
+                          </span>
+                          <span className="race-face" aria-hidden="true">
+                            {face && (
+                              <PlayerAvatar
+                                player={face}
+                                size={56}
+                                expression={
+                                  p.name === "Pau" && finished && p.rank === 1
+                                    ? "smile"
+                                    : "neutral"
+                                }
+                              />
+                            )}
+                          </span>
+                          <Link to={"/jugador/" + p.id}>{p.name}</Link>
+                          <b>{p.wins}</b>
+                        </motion.li>
+                      );
+                    })}
+                  </AnimatePresence>
+                </ol>
+              ) : (
+                <div className="race-grid" aria-hidden="true">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n}>
+                      <span>{n}</span>
+                      <i />
+                      <b>–</b>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="replay-controls">
+              <span className="race-scroll-hint">
+                {finished
+                  ? "Continua el resum ↓"
+                  : started
+                    ? "Mes següent ↓"
+                    : "Baixa per començar ↓"}
+              </span>
+              <div className="race-months" aria-hidden="true">
+                {frames.map((_, i) => (
+                  <i key={i} data-past={i <= month} />
+                ))}
+              </div>
+            </div>
+            {finished && (
+              <div className="replay-ending">
+                {seasonFinal2026 ? "Classificació final" : "Continuarà…"}
+              </div>
+            )}
           </div>
+          <a className="rec-match-link" href="#lliga-individual">
+            Veure la classificació per punts ↓
+          </a>
         </div>
-        {finished && (
-          <div className="replay-ending">
-            {seasonFinal2026 ? "Classificació final" : "Continuarà…"}
-          </div>
-        )}
       </div>
-    </>
+      <div className="race-distance" aria-hidden="true" />
+    </section>
   );
 }

@@ -476,17 +476,7 @@ export default function YearRecap() {
             Consulta l’historial de partits →
           </Link>
         </Scene>
-        {editorial && (
-          <Scene className="race-spread">
-            <div id="victories" className="rec-cap">
-              Victòries individuals · {year}
-            </div>
-            <WinReplay games={games} players={rosterById} />
-            <a className="rec-match-link" href="#lliga-individual">
-              Veure la classificació per punts ↓
-            </a>
-          </Scene>
-        )}
+        {editorial && <WinReplay games={games} players={rosterById} />}
         {topPairs.length > 0 && (
           <Scene className="pair-spread">
             <div className="rec-cap">Victòries compartides</div>

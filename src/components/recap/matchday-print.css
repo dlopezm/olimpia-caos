@@ -400,3 +400,24 @@
     align-content: end;
   }
 }
+
+.race-chapter {
+  position: relative;
+  scroll-snap-align: start;
+}
+.manga-recap .race-chapter .race-spread {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--race-panel-height, 100svh)));
+  scroll-snap-align: none;
+  min-height: 100svh;
+}
+.race-distance {
+  height: calc(var(--race-steps) * clamp(120px, 30svh, 270px));
+  pointer-events: none;
+}
+.medal-list {
+  position: relative;
+}
+.race-scroll-hint {
+  font: 700 0.82rem/1.3 var(--font-mono);
+}
