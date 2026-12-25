@@ -541,10 +541,17 @@ export default function YearRecap() {
               La lliga individual
             </div>
             <h2>Classificació per punts.</h2>
-            <p>
-              3 punts per victòria, 1 per empat i 0 per derrota. Amb els
-              mateixos punts es comparteix posició.
-            </p>
+            <ul className="league-scoring" aria-label="Punts per resultat">
+              <li>
+                Victòria <b>3</b>
+              </li>
+              <li>
+                Empat <b>1</b>
+              </li>
+              <li>
+                Derrota <b>0</b>
+              </li>
+            </ul>
             <div className="rec-league-scroll">
               <table
                 className="rec-league"
