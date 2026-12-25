@@ -41,7 +41,7 @@ export function WeatherChapter({
   });
   const albert = roster.find((p) => p.name === "Albert");
   const hottest = fixtures.filter(
-    (f) => f.temp >= 30 && albert && outcome(f.match, albert._id),
+    (f) => f.temp > 30 && albert && outcome(f.match, albert._id),
   );
   const wins = hottest.filter(
     (f) => albert && outcome(f.match, albert._id) === "V",
@@ -92,11 +92,9 @@ export function WeatherChapter({
           <h2>
             {albert && hottest.length ? (
               <>
-                A 30 °C o més, l’Albert guanya{" "}
-                <em>
-                  {wins} de {hottest.length}
-                </em>
-                .
+                L’Albert va calent:{" "}
+                <em>{Math.round((100 * wins) / hottest.length)}%</em> de
+                victòries a més de 30 °C
               </>
             ) : (
               "Com us prova la calor?"
@@ -116,7 +114,7 @@ export function WeatherChapter({
       {hottest.length > 0 && (
         <ul
           className="heat-fixtures"
-          aria-label="Partits de l’Albert a 30 graus o més"
+          aria-label="Partits de l’Albert a més de 30 graus"
         >
           {hottest.map(({ match, temp }) => (
             <li key={match._id}>
