@@ -1,6 +1,8 @@
 import type { AvatarExpression } from "../../utils/avatar-utils";
 import type { MatchResult } from "../../types/match";
 
+export const seasonFinal2026 = false;
+
 // Editorial copy through 18 December. Keys are stable Sanity player IDs.
 export const headlines2026: Record<string, { title: string; detail: string }> =
   {

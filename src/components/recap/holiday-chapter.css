@@ -146,3 +146,46 @@
     display: none;
   }
 }
+.holiday-days a {
+  position: relative;
+}
+.holiday-days a > .holiday-stamp {
+  position: absolute;
+  right: 5px;
+  bottom: 1.55rem;
+  display: grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  padding: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font: italic 900 clamp(1.05rem, 2.1vw, 1.65rem) / 1 var(--lettering);
+  color: #236241;
+  transform: rotate(-12deg);
+  background: #fffaf0;
+}
+.holiday-days [data-result="Empat"] .holiday-stamp {
+  color: #925525;
+}
+.holiday-days [data-result="Derrota"] .holiday-stamp {
+  color: #8e352b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-stamp {
+    animation: holiday-ink 0.25s ease-out backwards;
+  }
+  .holiday-days li:nth-child(2n) .holiday-stamp {
+    animation-delay: 0.06s;
+  }
+  @keyframes holiday-ink {
+    from {
+      opacity: 0;
+      transform: scale(1.45) rotate(-23deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(-12deg);
+    }
+  }
+}

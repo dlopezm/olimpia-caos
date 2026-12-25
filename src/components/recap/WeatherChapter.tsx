@@ -114,12 +114,7 @@ export function WeatherChapter({
             <li key={match._id}>
               <Link
                 to={"/partit/" + match._id}
-                aria-label={
-                  match.date.slice(0, 10) +
-                  ", " +
-                  formatTemp(temp) +
-                  " °C, fitxa del partit"
-                }
+                aria-description="Fitxa del partit"
               >
                 <time dateTime={match.date}>
                   {match.date.slice(8, 10)}/{match.date.slice(5, 7)}

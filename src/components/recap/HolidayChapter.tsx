@@ -149,6 +149,11 @@ export function HolidayChapter({
                   >
                     {m.localScore ?? "–"}–{m.awayScore ?? "–"}
                   </strong>
+                  {focused && results[i] !== "No hi va jugar" && (
+                    <span className="holiday-stamp" aria-hidden="true">
+                      {results[i][0]}
+                    </span>
+                  )}
                   <small aria-hidden={!focused}>
                     {focused ? results[i] : " "}
                   </small>

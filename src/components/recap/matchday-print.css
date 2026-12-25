@@ -97,10 +97,10 @@
   border: 2px solid var(--ink);
   background: var(--screen-tone), var(--team-tone);
 }
-.race-film .replay-row:nth-child(2) {
+.manga-recap .race-film .replay-row:nth-child(2) {
   --team-tone: #d9ac8a;
 }
-.race-film .replay-row:nth-child(3) {
+.manga-recap .race-film .replay-row:nth-child(3) {
   --team-tone: #d2c8a9;
 }
 .race-closeup {
@@ -385,9 +385,72 @@
     font-size: clamp(3.7rem, 13vw, 5.6rem);
   }
 }
-.manga-recap .race-film .replay-row:nth-child(2) {
-  --team-tone: #d9ac8a;
+.race-film {
+  position: relative;
+  isolation: isolate;
 }
-.manga-recap .race-film .replay-row:nth-child(3) {
-  --team-tone: #d2c8a9;
+.race-film .replay-row {
+  min-width: 0;
+}
+.race-film[data-duel="true"] {
+  gap: 2px;
+}
+.race-film[data-duel="true"] .replay-row:nth-child(-n + 2) {
+  border-block: 4px solid var(--ink);
+}
+.race-film[data-duel="true"] .replay-row:nth-child(1) .race-closeup svg {
+  transform: translate(5%, -6%) scale(1.12);
+}
+.race-film[data-duel="true"] .replay-row:nth-child(2) .race-closeup svg {
+  transform: translate(-5%, -6%) scale(1.12);
+}
+.race-dead-heat {
+  position: absolute;
+  grid-column: 1/3;
+  left: 50%;
+  top: 5%;
+  transform: translateX(-50%) rotate(-5deg);
+  padding: 0.02em 0.18em 0.09em;
+  background: var(--ink);
+  color: #ffd174;
+  border: 2px solid var(--paper);
+  font: italic 900 clamp(1.35rem, 4vw, 3rem) / 1 var(--lettering);
+  pointer-events: none;
+}
+.manga-recap .rec-bigscore.score-close {
+  gap: 0.06em;
+  letter-spacing: -0.045em;
+  padding-inline: 0.15em;
+}
+.manga-recap .rec-bigscore.score-break {
+  position: relative;
+  isolation: isolate;
+  gap: 0.22em;
+  padding-inline: 0.1em 0.2em;
+}
+.manga-recap .score-break::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 30% 0.05em 5% 0.14em;
+  transform: skew(-9deg);
+  border: 2px solid #ffe1a3;
+  background: #152733;
+}
+.manga-recap .score-break > span:first-child {
+  transform: rotate(-5deg) scale(1.18);
+  transform-origin: center 85%;
+  text-shadow: 0.026em 0.03em #17232c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .race-film {
+    transition: grid-template-columns 0.4s ease;
+  }
+}
+
+@media (max-width: 700px) {
+  .manga-recap .race-headline {
+    min-height: 2lh;
+    align-content: end;
+  }
 }

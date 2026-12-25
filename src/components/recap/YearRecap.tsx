@@ -181,11 +181,6 @@ export default function YearRecap() {
   );
   const recapRoster = roster.filter((p) => eligibleIds.has(p._id));
   const player = recapRoster.find((p) => p._id === params.get("jugador"));
-  const winLeaders = leaders.filter((p) => p.wins === leaders[0].wins);
-  const winTitle =
-    winLeaders.length === 1
-      ? `${winLeaders[0].name} lidera amb ${winLeaders[0].wins} victòries.`
-      : `Empat al capdavant amb ${winLeaders[0]?.wins ?? 0} victòries.`;
   const topPairs = pairs.filter((p) => p.wins >= (pairs[1]?.wins ?? 0));
   const editorial = year === "2026";
   const headline = editorial && player ? headlines2026[player._id] : undefined;
@@ -405,7 +400,16 @@ export default function YearRecap() {
                           : "Per golejada."
                         : "El rècord golejador."}
                     </h2>
-                    <div className="rec-bigscore">
+                    <div
+                      className={
+                        "rec-bigscore" +
+                        (doubleRecord
+                          ? i === 0
+                            ? " score-close"
+                            : " score-break"
+                          : "")
+                      }
+                    >
                       <span>
                         <small>Clars</small>
                         {m.localScore}
@@ -479,7 +483,6 @@ export default function YearRecap() {
             <div id="victories" className="rec-cap">
               Victòries individuals · {year}
             </div>
-            <h2>{winTitle}</h2>
             <WinReplay games={games} leaders={leaders} players={rosterById} />
             <a className="rec-match-link" href="#lliga-individual">
               Veure la classificació per punts ↓
@@ -535,34 +538,6 @@ export default function YearRecap() {
           </Scene>
         )}
         {editorial && <HolidayChapter games={games} roster={roster} />}
-        <Scene className="rec-shirts">
-          {editorial && <TouchlineArt shot="shirt" />}
-          <div className="rec-cap">El sorteig de cada setmana</div>
-          <h2>Quina samarreta ha guanyat més?</h2>
-          <p>
-            Els equips se sortegen cada setmana. Aquí comptem les victòries de
-            cada color.
-          </p>
-          {editorial ? (
-            <ShirtRecord
-              clars={total("white")}
-              draws={total("draw")}
-              foscos={total("dark")}
-            />
-          ) : (
-            <div className="rec-strip">
-              <b>
-                {total("white")} <small>victòries dels clars</small>
-              </b>
-              <b>
-                {total("draw")} <small>empats</small>
-              </b>
-              <b>
-                {total("dark")} <small>victòries dels foscos</small>
-              </b>
-            </div>
-          )}
-        </Scene>
         {splitGames.length === 5 && (
           <Scene className="duel-chapter">
             <div className="rec-cap" id="duel">
@@ -668,11 +643,43 @@ export default function YearRecap() {
             )}
           </Scene>
         )}
+        <Scene className="rec-shirts">
+          {editorial && <TouchlineArt shot="shirt" />}
+          <div className="rec-cap">El sorteig de cada setmana</div>
+          <h2>Quina samarreta ha guanyat més?</h2>
+          <p>
+            Els equips se sortegen cada setmana. Aquí comptem les victòries de
+            cada color.
+          </p>
+          {editorial ? (
+            <ShirtRecord
+              clars={total("white")}
+              draws={total("draw")}
+              foscos={total("dark")}
+            />
+          ) : (
+            <div className="rec-strip">
+              <b>
+                {total("white")} <small>victòries dels clars</small>
+              </b>
+              <b>
+                {total("draw")} <small>empats</small>
+              </b>
+              <b>
+                {total("dark")} <small>victòries dels foscos</small>
+              </b>
+            </div>
+          )}
+        </Scene>
         <Scene className="album-spread">
           <div className="rec-cap" id="tria-jugador">
             El teu resum
           </div>
-          <h2>El teu cromo del {year}.</h2>
+          <h2>
+            {editorial
+              ? "I tu, quin any has fet?"
+              : `El teu cromo del ${year}.`}
+          </h2>
           <p>
             Tria el teu nom. Tenen resum personal els jugadors amb{" "}
             {MIN_RECAP_APPEARANCES} partits o més.

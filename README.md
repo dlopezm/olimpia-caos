@@ -1,3 +1,7 @@
+## Updating the 2026 recap
+
+Run `npm run check:recap` to compare published fixtures with the last editorial review. If a fixture changes, review the affected stories and add any missing match-day temperatures or personal headlines. Then run `npm run check:recap -- --record-reviewed` and commit the updated snapshot. Set `seasonFinal2026` in `stories-2026.ts` when the season is complete. The deploy script runs the check before building.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

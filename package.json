@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "predeploy": "npm run build",
+    "check:recap": "node scripts/check-recap-2026.mjs",
+    "predeploy": "npm run check:recap && npm run build",
     "deploy": "gh-pages -d dist",
     "format": "prettier --write ."
   },

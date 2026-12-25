@@ -1,0 +1,162 @@
+{
+  "matches": 46,
+  "signature": "872dcc8af20fad1c91b41053b8ae8ce0ca5a908ed223a793a5e098539fc1e132",
+  "players": {
+    "0555cbe0-50b4-434c-8c0c-a5046724189b": {
+      "name": "Sergio",
+      "played": 24,
+      "wins": 13,
+      "draws": 1
+    },
+    "1dbd1a1f-17f8-44cd-a671-34d0f0736024": {
+      "name": "Nacho",
+      "played": 15,
+      "wins": 9,
+      "draws": 1
+    },
+    "213e9fac-d5da-42b1-a09a-ae9b93ae4399": {
+      "name": "Lin",
+      "played": 4,
+      "wins": 1,
+      "draws": 0
+    },
+    "25f2d0f7-87c5-4cb1-b625-54e550732bcd": {
+      "name": "Capi",
+      "played": 8,
+      "wins": 6,
+      "draws": 0
+    },
+    "27d030d0-4488-4f6b-893e-88c5e36560e1": {
+      "name": "NilV",
+      "played": 13,
+      "wins": 4,
+      "draws": 1
+    },
+    "371a9e18-b9bb-4989-bb15-fd9cc3e6f9b3": {
+      "name": "Marc M",
+      "played": 40,
+      "wins": 14,
+      "draws": 3
+    },
+    "41ee7cf9-13f5-405b-b16f-f027f9072df5": {
+      "name": "Sergio Roger",
+      "played": 2,
+      "wins": 0,
+      "draws": 0
+    },
+    "55133309-7c3a-43cf-a2d8-3cade9ad7f45": {
+      "name": "Marcos",
+      "played": 36,
+      "wins": 15,
+      "draws": 3
+    },
+    "5d2033ad-c9ef-4daa-a43b-a99f5ccf7396": {
+      "name": "David Codony",
+      "played": 11,
+      "wins": 7,
+      "draws": 0
+    },
+    "5f0bc150-1995-4b20-a33f-84dcb63601d7": {
+      "name": "Fer",
+      "played": 1,
+      "wins": 0,
+      "draws": 0
+    },
+    "7674a63a-f79e-4aee-946a-3ff16afcceed": {
+      "name": "Dídac",
+      "played": 12,
+      "wins": 4,
+      "draws": 2
+    },
+    "7d10c0d0-6b35-474e-82fc-6dd5af60f675": {
+      "name": "Isaac",
+      "played": 8,
+      "wins": 3,
+      "draws": 0
+    },
+    "810ce6bc-b789-4a7c-b3ed-c82be570a39c": {
+      "name": "Uri",
+      "played": 42,
+      "wins": 23,
+      "draws": 2
+    },
+    "8dd92c87-bbdb-491b-869a-b3e4fb88172f": {
+      "name": "Gerard",
+      "played": 25,
+      "wins": 9,
+      "draws": 1
+    },
+    "947c444c-1bac-4ad5-ba23-782393f6547b": {
+      "name": "Lucas",
+      "played": 1,
+      "wins": 1,
+      "draws": 0
+    },
+    "9c6a3c29-6229-4249-a1b7-e20392bd62fc": {
+      "name": "Diego",
+      "played": 1,
+      "wins": 0,
+      "draws": 0
+    },
+    "aaa95cd2-3d68-48cc-b1ae-ba56c92fe75c": {
+      "name": "Hector",
+      "played": 5,
+      "wins": 2,
+      "draws": 0
+    },
+    "bb15a53c-a821-462e-aeba-4486130e55b7": {
+      "name": "Marc Santa",
+      "played": 1,
+      "wins": 1,
+      "draws": 0
+    },
+    "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
+      "name": "Andreu",
+      "played": 42,
+      "wins": 17,
+      "draws": 3
+    },
+    "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
+      "name": "Roger V",
+      "played": 33,
+      "wins": 14,
+      "draws": 3
+    },
+    "d6cdf558-2370-47c3-a7f8-fd4ff49e0f26": {
+      "name": "David Roger",
+      "played": 3,
+      "wins": 2,
+      "draws": 0
+    },
+    "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
+      "name": "Pau",
+      "played": 38,
+      "wins": 24,
+      "draws": 3
+    },
+    "dd9eed33-a50b-45f3-8d84-a468141c0836": {
+      "name": "Carlos",
+      "played": 14,
+      "wins": 6,
+      "draws": 1
+    },
+    "e6b900b3-2b39-44a9-b223-22f67e862029": {
+      "name": "David M",
+      "played": 44,
+      "wins": 22,
+      "draws": 3
+    },
+    "f922c76d-7ac1-4d3e-9c3f-055c89fc6451": {
+      "name": "David DF",
+      "played": 6,
+      "wins": 3,
+      "draws": 1
+    },
+    "fa246e82-5352-47fb-bdf3-d8795d0bf22e": {
+      "name": "Albert",
+      "played": 33,
+      "wins": 18,
+      "draws": 2
+    }
+  }
+}
