@@ -60,7 +60,7 @@ export function LongPitch() {
   const scale = useTransform(
     scrollYProgress,
     [0, 0.34, 0.64, 0.88, 1],
-    [1.45, 0.95, 0.42, 0.11, 0.07],
+    [1.45, 1.05, 0.56, 0.2, 0.09],
   );
   const rotate = useTransform(scrollYProgress, [0, 1], [-105, 140]);
   const wind = useTransform(scrollYProgress, [0, 1], ["8%", "-12%"]);

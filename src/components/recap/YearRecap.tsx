@@ -1,4 +1,12 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   Link,
@@ -112,6 +120,30 @@ function seasonStandings(games: MatchResult[]) {
       .filter((p) => p.wins > 0)
       .sort((a, b) => b.wins - a.wins),
   };
+}
+
+// Each child is one story. Group its slides together so internal reveals
+// (including the two record matches and the three duel slides) stay uninterrupted.
+function RecapChapters({
+  children,
+  transitions,
+}: {
+  children: ReactNode;
+  transitions: boolean;
+}) {
+  return (
+    <>
+      {transitions && <LongPitch />}
+      <div className="rec-wrap rec-body" id="temporada">
+        {Children.toArray(children).map((chapter, index) => (
+          <Fragment key={isValidElement(chapter) ? chapter.key : index}>
+            {transitions && index > 0 && <LongPitch />}
+            {chapter}
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function Scene({
@@ -368,82 +400,85 @@ export default function YearRecap() {
           </div>
         </div>
       </header>
-      <div className="rec-wrap rec-body" id="temporada">
-        {doubleRecord && (
-          <Scene className="record-intro">
-            <div className="rec-cap">El rècord golejador de {year}</div>
-            <h2>
-              <strong>{record}</strong> gols en un sol partit.
-            </h2>
-            <p>
-              És el màxim de l’any, sumant els gols dels dos equips. Dos partits
-              van arribar a aquesta xifra.
-            </p>
-          </Scene>
-        )}
-        <div className="rec-score-pair">
-          {doubleRecord && (
-            <div className="record-thread">
-              <span>27 gols</span>
-            </div>
-          )}
-          {highlights.map((m, i) => (
-            <Fragment key={m._id}>
-              {doubleRecord && i === 1 && <LongPitch />}
-              <Scene
-                className={
-                  "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
-                }
-              >
-                {editorial && (i % 2 ? <GoalNet /> : <ImpactLines />)}
-                <div className="rec-score-layout">
-                  <div>
-                    <div
-                      className="rec-cap"
-                      id={doubleRecord && i === 0 ? "primer-record" : undefined}
-                    >
-                      {formatDate(m.date)}
-                      {!doubleRecord && " · " + record + " gols"}
-                    </div>
-                    <h2>
-                      {doubleRecord
-                        ? i === 0
-                          ? "Per la mínima."
-                          : "Per golejada."
-                        : "El rècord golejador."}
-                    </h2>
-                    <div
-                      className={
-                        doubleRecord
-                          ? "rec-bigscore record-score"
-                          : "rec-bigscore"
-                      }
-                    >
-                      <span>
-                        <small>Clars</small>
-                        {m.localScore}
-                      </span>
-                      <i>–</i>
-                      <span>
-                        <small>Foscos</small>
-                        {m.awayScore}
-                      </span>
-                    </div>
-                    <Link className="rec-match-link" to={"/partit/" + m._id}>
-                      Fitxa del partit ↗
-                    </Link>
-                  </div>
-                  <LineupPitch
-                    match={m}
-                    players={rosterById}
-                    comic={editorial}
-                  />
-                </div>
+      <RecapChapters transitions={editorial}>
+        {highlights.length > 0 && (
+          <>
+            {doubleRecord && (
+              <Scene className="record-intro">
+                <div className="rec-cap">El rècord golejador de {year}</div>
+                <h2>
+                  <strong>{record}</strong> gols en un sol partit.
+                </h2>
+                <p>
+                  És el màxim de l’any, sumant els gols dels dos equips. Dos
+                  partits van arribar a aquesta xifra.
+                </p>
               </Scene>
-            </Fragment>
-          ))}
-        </div>
-
+            )}
+            <div className="rec-score-pair">
+              {doubleRecord && (
+                <div className="record-thread">
+                  <span>27 gols</span>
+                </div>
+              )}
+              {highlights.map((m, i) => (
+                <Scene
+                  key={m._id}
+                  className={
+                    "rec-score " + (i % 2 ? "rec-score-dark" : "rec-score-red")
+                  }
+                >
+                  {editorial && (i % 2 ? <GoalNet /> : <ImpactLines />)}
+                  <div className="rec-score-layout">
+                    <div>
+                      <div
+                        className="rec-cap"
+                        id={
+                          doubleRecord && i === 0 ? "primer-record" : undefined
+                        }
+                      >
+                        {formatDate(m.date)}
+                        {!doubleRecord && " · " + record + " gols"}
+                      </div>
+                      <h2>
+                        {doubleRecord
+                          ? i === 0
+                            ? "Per la mínima."
+                            : "Per golejada."
+                          : "El rècord golejador."}
+                      </h2>
+                      <div
+                        className={
+                          doubleRecord
+                            ? "rec-bigscore record-score"
+                            : "rec-bigscore"
+                        }
+                      >
+                        <span>
+                          <small>Clars</small>
+                          {m.localScore}
+                        </span>
+                        <i>–</i>
+                        <span>
+                          <small>Foscos</small>
+                          {m.awayScore}
+                        </span>
+                      </div>
+                      <Link className="rec-match-link" to={"/partit/" + m._id}>
+                        Fitxa del partit ↗
+                      </Link>
+                    </div>
+                    <LineupPitch
+                      match={m}
+                      players={rosterById}
+                      comic={editorial}
+                    />
+                  </div>
+                </Scene>
+              ))}
+            </div>
+          </>
+        )}
         <Scene className="season-spread">
           {editorial && <TouchlineArt shot="corner" />}
           <div className="rec-cap">La temporada</div>
@@ -720,7 +755,9 @@ export default function YearRecap() {
             <section
               className="rec-person"
               style={
-                { "--portrait-tone": portraitTone(player._id) } as CSSProperties
+                {
+                  "--portrait-tone": portraitTone(player._id),
+                } as CSSProperties
               }
               tabIndex={-1}
               ref={personal}
@@ -840,7 +877,7 @@ export default function YearRecap() {
             </Scene>
           </div>
         )}
-      </div>
+      </RecapChapters>
     </main>
   );
 }

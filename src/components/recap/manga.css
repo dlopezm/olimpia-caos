@@ -292,7 +292,7 @@
 }
 .manga-recap .long-field {
   position: relative;
-  height: clamp(155px, min(49vw, 57svh), 510px);
+  height: clamp(185px, min(59vw, 68svh), 610px);
   overflow: hidden;
   pointer-events: none;
   background: var(--ink);
