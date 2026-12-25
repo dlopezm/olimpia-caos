@@ -534,11 +534,7 @@ export default function YearRecap() {
             <WeatherChapter games={games} roster={roster} />
           </Scene>
         )}
-        {editorial && (
-          <Scene className="holiday-chapter">
-            <HolidayChapter games={games} roster={roster} />
-          </Scene>
-        )}
+        {editorial && <HolidayChapter games={games} roster={roster} />}
         <Scene className="rec-shirts">
           {editorial && <TouchlineArt shot="shirt" />}
           <div className="rec-cap">El sorteig de cada setmana</div>

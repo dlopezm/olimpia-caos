@@ -96,16 +96,6 @@
 .holiday-days [data-result="No hi va jugar"] time {
   background: #5b5954;
 }
-.holiday-switch {
-  padding: 10px 15px;
-  min-height: 44px;
-  background: var(--ink);
-  color: var(--paper);
-  font: inherit;
-  font-weight: bold;
-  border: 2px solid var(--ink);
-  cursor: pointer;
-}
 @media (max-width: 720px) {
   .holiday-days {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -124,5 +114,35 @@
   }
   .holiday-story p {
     min-height: 2.6em;
+  }
+}
+
+.holiday-chapter {
+  position: relative;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.manga-recap .holiday-stage,
+.manga-recap .holiday-fallback {
+  background: inherit;
+  scroll-snap-align: none;
+}
+.holiday-next {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (min-height: 660px) {
+  .manga-recap .holiday-stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .holiday-next {
+    --holiday-pinned: 1;
+    height: 100dvh;
+    pointer-events: none;
+  }
+  .holiday-next .holiday-fallback {
+    display: none;
   }
 }

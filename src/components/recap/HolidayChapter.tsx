@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { Player } from "../../data/players";
@@ -59,89 +59,119 @@ export function HolidayChapter({
   const played = results.filter((r) => r !== "No hi va jugar").length;
   const wins = results.filter((r) => r === "Victòria").length;
   const draws = results.filter((r) => r === "Empat").length;
-  const focused = showPau && pau;
-  const cast = focused ? [pau] : regulars;
-  return (
-    <>
-      <div className="rec-cap" id="festius">
-        Els festius de Barcelona · 2026
-      </div>
-      <div className="holiday-story" aria-live="polite">
-        <h2>
-          {focused
-            ? played === wins + draws
-              ? "En Pau no perd ni els festius."
-              : "Els festius d’en Pau."
-            : "Hi van ser cada festiu."}
-        </h2>
-        <p>
-          {focused ? (
-            <>
-              Va jugar {played} dels {fixtures.length} partits:{" "}
-              <strong>
-                {wins} victòries i {draws} {draws === 1 ? "empat" : "empats"}
-              </strong>
-              {played > wins + draws && (
-                <> i {played - wins - draws} derrotes</>
-              )}
-              .
-            </>
-          ) : (
-            <>Van jugar els {fixtures.length} partits en dies festius.</>
-          )}
-        </p>
-      </div>
-      <div className="holiday-cast">
-        <AnimatePresence initial={false} mode="wait">
-          <motion.ul
-            key={focused ? "pau" : "regulars"}
-            className="holiday-portraits"
-            initial={reduced ? false : { opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reduced ? { opacity: 1 } : { opacity: 0, x: -24 }}
-            transition={{ duration: reduced ? 0 : 0.2 }}
-          >
-            {cast.map((p) => (
-              <li key={p._id}>
-                <PlayerAvatar player={p} size={60} />
-                <b>{p.name}</b>
-              </li>
-            ))}
-          </motion.ul>
-        </AnimatePresence>
-      </div>
-      <ul className="holiday-days" aria-label="Partits en dies festius">
-        {fixtures.map((m, i) => {
-          const date = m.date.slice(0, 10);
-          return (
-            <li key={m._id} data-result={focused ? results[i] : undefined}>
-              <Link to={"/partit/" + m._id}>
-                <time dateTime={date}>
-                  <b>{Number(date.slice(8))}</b> {month.format(new Date(date))}
-                </time>
-                <span>{holidays[date]}</span>
-                <strong
-                  aria-label={`Clars ${m.localScore ?? "?"}, Foscos ${m.awayScore ?? "?"}`}
-                >
-                  {m.localScore ?? "–"}–{m.awayScore ?? "–"}
+
+  const marker = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const next = marker.current;
+    if (!next) return;
+    const update = () =>
+      setShowPau(
+        window
+          .getComputedStyle(next)
+          .getPropertyValue("--holiday-pinned")
+          .trim() === "1" &&
+          next.getBoundingClientRect().top <= window.innerHeight / 2,
+      );
+    update();
+    const observer = new IntersectionObserver(update, {
+      threshold: [0, 0.5, 1],
+    });
+    observer.observe(next);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [played]);
+  function panel(second: boolean) {
+    const focused = second && pau;
+    const cast = focused ? [pau] : regulars;
+    return (
+      <>
+        <div className="rec-cap">Els festius de Barcelona · 2026</div>
+        <div className="holiday-story" aria-live="polite">
+          <h2>
+            {focused
+              ? played === wins + draws
+                ? "En Pau no perd ni els festius."
+                : "Els festius d’en Pau."
+              : "Hi van ser cada festiu."}
+          </h2>
+          <p>
+            {focused ? (
+              <>
+                Va jugar {played} dels {fixtures.length} partits:{" "}
+                <strong>
+                  {wins} victòries i {draws} {draws === 1 ? "empat" : "empats"}
                 </strong>
-                <small aria-hidden={!focused}>
-                  {focused ? results[i] : " "}
-                </small>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      {pau && played > 0 && (
-        <button
-          className="holiday-switch"
-          type="button"
-          onClick={() => setShowPau(!showPau)}
-        >
-          {focused ? "← Torna als que hi van ser sempre" : "I en Pau? →"}
-        </button>
+                {played > wins + draws && (
+                  <> i {played - wins - draws} derrotes</>
+                )}
+                .
+              </>
+            ) : (
+              <>Van jugar els {fixtures.length} partits en dies festius.</>
+            )}
+          </p>
+        </div>
+        <div className="holiday-cast">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.ul
+              key={focused ? "pau" : "regulars"}
+              className="holiday-portraits"
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 1 } : { opacity: 0, y: -16 }}
+              transition={{ duration: reduced ? 0 : 0.2 }}
+            >
+              {cast.map((p) => (
+                <li key={p._id}>
+                  <PlayerAvatar player={p} size={60} />
+                  <b>{p.name}</b>
+                </li>
+              ))}
+            </motion.ul>
+          </AnimatePresence>
+        </div>
+        <ul className="holiday-days" aria-label="Partits en dies festius">
+          {fixtures.map((m, i) => {
+            const date = m.date.slice(0, 10);
+            return (
+              <li key={m._id} data-result={focused ? results[i] : undefined}>
+                <Link to={"/partit/" + m._id}>
+                  <time dateTime={date}>
+                    <b>{Number(date.slice(8))}</b>{" "}
+                    {month.format(new Date(date))}
+                  </time>
+                  <span>{holidays[date]}</span>
+                  <strong
+                    aria-label={`Clars ${m.localScore ?? "?"}, Foscos ${m.awayScore ?? "?"}`}
+                  >
+                    {m.localScore ?? "–"}–{m.awayScore ?? "–"}
+                  </strong>
+                  <small aria-hidden={!focused}>
+                    {focused ? results[i] : " "}
+                  </small>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    );
+  }
+  return (
+    <section id="festius" className="holiday-chapter">
+      <div className="rec-scene holiday-stage">
+        <div className="rec-sheet">{panel(showPau && played > 0)}</div>
+      </div>
+      {played > 0 && (
+        <div ref={marker} className="holiday-next">
+          <div className="rec-scene holiday-fallback">
+            <div className="rec-sheet">{panel(true)}</div>
+          </div>
+        </div>
       )}
-    </>
+    </section>
   );
 }
