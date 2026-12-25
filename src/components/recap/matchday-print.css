@@ -507,7 +507,7 @@
   scroll-snap-align: start;
 }
 .duel-scroll .duel-distance {
-  height: 110svh;
+  height: 55svh;
   pointer-events: none;
 }
 .manga-recap .duel-scroll .duel-friends {
@@ -564,15 +564,71 @@
   font: 700 0.85rem var(--font-mono);
 }
 
-#duel-friends-title {
-  display: grid;
-}
-#duel-friends-title > span {
-  grid-area: 1 / 1;
-}
-
 html.duel-playing:has(.duel-scroll) {
   overflow-y: hidden;
   overscroll-behavior-y: none;
   scroll-snap-type: none;
+}
+
+.duel-friends-portrait {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  overflow: hidden;
+  background: var(--screen-tone), linear-gradient(120deg, #fbdca0, #fff3d4);
+}
+.duel-friends-portrait svg {
+  display: block;
+  width: clamp(90px, 19svh, 175px);
+  height: auto;
+}
+.duel-friends-portrait .player-avatar + .player-avatar {
+  margin-left: -1.6rem;
+}
+.duel-scroll {
+  scroll-snap-stop: always;
+}
+.manga-recap .duel-reveal .duel-score {
+  grid-template-columns: 1fr;
+}
+.duel-reveal .duel-result {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  gap: clamp(3px, 1vw, 12px);
+  padding: 8px;
+  border: 3px solid var(--ink);
+  background:
+    var(--screen-tone), linear-gradient(112deg, #f4c368 0 42%, #fff0c8 42%);
+}
+.duel-victor {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: 39%;
+  margin-right: 3%;
+  isolation: isolate;
+}
+.duel-victor .impact-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.duel-victor .player-avatar svg {
+  display: block;
+  width: clamp(80px, 18svh, 170px);
+  height: auto;
+  max-width: 100%;
+}
+.duel-reveal .duel-result span:first-of-type b {
+  color: #963a26;
+}
+.duel-reveal .duel-aftermath p {
+  max-width: 38ch;
 }

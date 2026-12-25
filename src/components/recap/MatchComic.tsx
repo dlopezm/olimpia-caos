@@ -36,7 +36,7 @@ export function MatchComic({
   }, []);
   const { scrollYProgress } = useScroll({
     target: chapter,
-    offset: ["start start", "end end"],
+    offset: ["start 12%", "end end"],
   });
   const [triggered, setTriggered] = useState(false);
   const [rivals, setRivals] = useState(false);
@@ -59,7 +59,10 @@ export function MatchComic({
     const bounds = section.getBoundingClientRect();
     const fromPanel = performance.now() - gestureAt.current < 1200;
     gestureAt.current = -Infinity;
-    if (bounds.top > 0 || (bounds.bottom <= window.innerHeight && !fromPanel))
+    if (
+      bounds.top > window.innerHeight * 0.12 ||
+      (bounds.bottom <= window.innerHeight && !fromPanel)
+    )
       return;
 
     const root = document.documentElement;
@@ -134,24 +137,90 @@ export function MatchComic({
   return (
     <>
       <section
+        id="duel"
+        className="rec-scene duel-chapter duel-friends"
+        aria-labelledby="duel-friends-title"
+        onTouchMove={markGesture}
+        onWheel={markGesture}
+      >
+        <div className="rec-sheet">
+          <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
+          <h2 id="duel-friends-title">Junts, ningú els atura</h2>
+          <div className="duel-friends-portrait" aria-hidden="true">
+            {[david, nacho].map((p) => (
+              <PlayerAvatar
+                key={p._id}
+                player={players.get(p._id) ?? p}
+                size={160}
+                expression="smile"
+                teamColor="light"
+              />
+            ))}
+          </div>
+          <div className="duel-prologue">
+            <div className="duel-together">
+              <div>
+                <h3>Quatre divendres. Quatre victòries.</h3>
+                <p>
+                  En David M i en Nacho, sempre amb la samarreta dels Clars.
+                </p>
+              </div>
+            </div>
+            <div className="duel-stamps">
+              {sharedWins.map((m, i) => (
+                <motion.div
+                  key={m._id}
+                  initial={reduced ? false : { y: 7 }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.07, duration: 0.22 }}
+                >
+                  <Link
+                    to={"/partit/" + m._id}
+                    aria-description={
+                      "Victòria del " +
+                      m.date +
+                      " · Clars " +
+                      m.localScore +
+                      ", Foscos " +
+                      m.awayScore
+                    }
+                  >
+                    <small>
+                      {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
+                    </small>
+                    <strong>
+                      {m.localScore}–{m.awayScore}
+                    </strong>
+                    <span className="duel-ink-bars" aria-hidden="true">
+                      {[m.localScore, m.awayScore].map((score, side) => (
+                        <i
+                          key={side}
+                          style={{
+                            width: ((score ?? 0) / chartMax) * 100 + "%",
+                          }}
+                        />
+                      ))}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
         ref={chapter}
         onTouchMove={markGesture}
         onWheel={markGesture}
         className="duel-scroll"
-        id="duel"
-        aria-labelledby="duel-friends-title"
+        id="duel-sorteig"
+        aria-labelledby="duel-sorteig-title"
       >
         <div ref={panel} className="rec-scene duel-chapter duel-friends">
           <div className="rec-sheet">
-            <div className="rec-cap">David M i Nacho · Novembre — desembre</div>
-            <h2 id="duel-friends-title">
-              <span style={{ visibility: rivals ? "hidden" : "visible" }}>
-                Junts, ningú els atura
-              </span>
-              <span style={{ visibility: rivals ? "visible" : "hidden" }}>
-                Ara, cara a cara.
-              </span>
-            </h2>
+            <div className="rec-cap">18 de desembre · El sorteig</div>
+            <h2 id="duel-sorteig-title">En David M passa al costat fosc.</h2>
             <div
               className="duel-stage"
               aria-label="David M i Nacho, de companys a rivals"
@@ -229,59 +298,8 @@ export function MatchComic({
                 ))}
               </div>
             </div>
-            <div className="duel-prologue">
-              <div className="duel-together">
-                <div>
-                  <h3>Quatre divendres. Quatre victòries.</h3>
-                  <p>
-                    En David M i en Nacho, sempre amb la samarreta dels Clars.
-                  </p>
-                </div>
-              </div>
-              <div className="duel-stamps">
-                {sharedWins.map((m, i) => (
-                  <motion.div
-                    key={m._id}
-                    initial={reduced ? false : { y: 7 }}
-                    whileInView={{ y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.07, duration: 0.22 }}
-                  >
-                    <Link
-                      to={"/partit/" + m._id}
-                      aria-description={
-                        "Victòria del " +
-                        m.date +
-                        " · Clars " +
-                        m.localScore +
-                        ", Foscos " +
-                        m.awayScore
-                      }
-                    >
-                      <small>
-                        {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
-                      </small>
-                      <strong>
-                        {m.localScore}–{m.awayScore}
-                      </strong>
-                      <span className="duel-ink-bars" aria-hidden="true">
-                        {[m.localScore, m.awayScore].map((score, side) => (
-                          <i
-                            key={side}
-                            style={{
-                              width: ((score ?? 0) / chartMax) * 100 + "%",
-                            }}
-                          />
-                        ))}
-                      </span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
             <p className="duel-turn">
-              Fins al 18 de desembre: En Nacho continua de clar. En David M
-              passa al costat fosc.
+              En Nacho continua de clar. Avui, cara a cara.
             </p>
             <span className="duel-cue">Baixa per veure el duel ↓</span>
           </div>
@@ -307,6 +325,15 @@ export function MatchComic({
               transition={{ duration: 0.26, ease: "easeOut" }}
               viewport={{ once: true, amount: 0.65 }}
             >
+              <div className="duel-victor" aria-hidden="true">
+                <ImpactLines />
+                <PlayerAvatar
+                  player={players.get(david._id) ?? david}
+                  size={200}
+                  expression="smile"
+                  teamColor="dark"
+                />
+              </div>
               <span>
                 Foscos <b>{last.awayScore}</b>
               </span>
