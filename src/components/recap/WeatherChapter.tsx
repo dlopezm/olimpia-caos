@@ -92,7 +92,11 @@ export function WeatherChapter({
           <h2>
             {albert && hottest.length ? (
               <>
-                A 30 °C o més, l’Albert guanya {wins} de {hottest.length}.
+                A 30 °C o més, l’Albert guanya{" "}
+                <em>
+                  {wins} de {hottest.length}
+                </em>
+                .
               </>
             ) : (
               "Com us prova la calor?"
@@ -101,7 +105,11 @@ export function WeatherChapter({
         </div>
         {albert && (
           <div className="heat-face" aria-hidden="true">
-            <PlayerAvatar player={albert} size={160} />
+            <span className="heat-sun" />
+            <div className="heat-portrait">
+              <PlayerAvatar player={albert} size={160} />
+              <span className="heat-sweat" />
+            </div>
           </div>
         )}
       </div>

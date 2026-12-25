@@ -1,5 +1,5 @@
 .manga-recap .weather-chapter {
-  background: #fff0d6;
+  background: linear-gradient(155deg, #fff2ca 20%, #ffdda2 72%, #f6bf81);
 }
 .heat-splash {
   display: grid;
@@ -8,7 +8,7 @@
   overflow: hidden;
   border: 3px solid var(--ink);
   box-shadow: 4px 5px var(--ink);
-  background: #fcf5e4;
+  background: linear-gradient(115deg, #ffedba, #ffd178);
 }
 .heat-splash > div:first-child {
   align-self: center;
@@ -18,29 +18,82 @@
   font-size: clamp(2.45rem, 6.6vw, 6.5rem);
   text-wrap: initial;
 }
+.heat-splash h2 em {
+  color: #98320e;
+  white-space: nowrap;
+}
 .heat-face {
   position: relative;
   display: grid;
   place-items: end center;
   overflow: hidden;
+  isolation: isolate;
   background:
     repeating-conic-gradient(
-      from 6deg at 54% 58%,
-      transparent 0deg 12deg,
-      #a84b3038 12.2deg 13deg
+      from 7deg at 78% 21%,
+      transparent 0deg 15deg,
+      #fff1a655 15deg 23deg
     ),
-    var(--screen-tone), #f8b461;
+    var(--screen-tone), linear-gradient(#ffca54, #f19342 75%, #d56838);
   clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
 }
-.heat-face .player-avatar {
-  display: block;
-  width: 110%;
+.heat-sun {
+  position: absolute;
+  left: 78%;
+  top: 21%;
+  width: clamp(26px, 5vw, 66px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ad5421;
+  border-radius: 50%;
+  background: #fff3a7;
+  box-shadow:
+    0 0 0 4px #ffd65c,
+    0 0 0 5px #c4742d;
 }
-.heat-face svg {
+.heat-portrait {
+  position: relative;
+  width: min(110%, 250px);
+  aspect-ratio: 1;
+}
+.heat-portrait :is(.player-avatar, svg) {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 250px;
+  height: 100%;
+}
+.heat-sweat {
+  position: absolute;
+  top: 33%;
+  left: 66%;
+  width: 5.6%;
+  aspect-ratio: 0.72;
+  border: 1px solid #274755;
+  border-radius: 85% 15% 65% 45%;
+  background:
+    radial-gradient(ellipse at 38% 55%, #fff 0 14%, transparent 22%), #99dae6;
+  transform: rotate(-15deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heat-sweat {
+    animation: albert-sweats 4.2s ease-in-out infinite;
+  }
+  @keyframes albert-sweats {
+    0%,
+    85%,
+    100% {
+      opacity: 0;
+      transform: translateY(-20%) rotate(-15deg) scale(0.5);
+    }
+    22%,
+    50% {
+      opacity: 1;
+      transform: rotate(-15deg);
+    }
+    76% {
+      opacity: 0;
+      transform: translateY(80%) rotate(-12deg);
+    }
+  }
 }
 .heat-fixtures {
   display: grid;
