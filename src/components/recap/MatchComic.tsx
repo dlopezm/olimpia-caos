@@ -45,6 +45,56 @@ export function MatchComic({
     if (progress >= 0.05) setTriggered(true);
     else if (progress <= 0.005) setTriggered(false);
   });
+  // A fling can carry the document beyond the chapter in a single frame.
+  // Remember gestures from this panel so we can recover that overshoot without
+  // intercepting direct links to later chapters.
+  const gestureAt = useRef(-Infinity);
+  const markGesture = () => {
+    gestureAt.current = performance.now();
+  };
+  useLayoutEffect(() => {
+    const section = chapter.current;
+    const frame = panel.current;
+    if (!triggered || reduced || rivals || !section || !frame) return;
+    const bounds = section.getBoundingClientRect();
+    const fromPanel = performance.now() - gestureAt.current < 1200;
+    gestureAt.current = -Infinity;
+    if (bounds.top > 0 || (bounds.bottom <= window.innerHeight && !fromPanel))
+      return;
+
+    const root = document.documentElement;
+    const start = window.scrollY + bounds.top;
+    const travel = section.offsetHeight - window.innerHeight;
+    // Keep the portrait visible even when the chapter is taller than a phone
+    // held in landscape. Stay beyond the reset threshold on releasing the pin.
+    const portrait = frame.querySelector(".duel-stage");
+    const portraitOffset = portrait
+      ? portrait.getBoundingClientRect().top - frame.getBoundingClientRect().top
+      : 0;
+    const pinY = Math.round(
+      start +
+        Math.min(
+          Math.max(-bounds.top, travel * 0.06),
+          Math.max(travel * 0.1, portraitOffset - 20),
+        ),
+    );
+    root.classList.add("duel-playing");
+    const holdPosition = () => {
+      if (Math.abs(window.scrollY - pinY) > 1)
+        window.scrollTo({ top: pinY, behavior: "instant" });
+    };
+    holdPosition();
+    window.addEventListener("scroll", holdPosition, { passive: true });
+    const release = () => {
+      window.removeEventListener("scroll", holdPosition);
+      root.classList.remove("duel-playing");
+    };
+    window.addEventListener("hashchange", release);
+    return () => {
+      release();
+      window.removeEventListener("hashchange", release);
+    };
+  }, [triggered, reduced, rivals]);
   useEffect(() => {
     if (!triggered || reduced) {
       sequence.set(triggered ? 1 : 0);
@@ -85,6 +135,8 @@ export function MatchComic({
     <>
       <section
         ref={chapter}
+        onTouchMove={markGesture}
+        onWheel={markGesture}
         className="duel-scroll"
         id="duel"
         aria-labelledby="duel-friends-title"

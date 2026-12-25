@@ -587,3 +587,9 @@
 #duel-friends-title > span {
   grid-area: 1 / 1;
 }
+
+html.duel-playing:has(.duel-scroll) {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  scroll-snap-type: none;
+}
