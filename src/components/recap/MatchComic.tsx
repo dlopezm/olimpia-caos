@@ -214,13 +214,13 @@ export function MatchComic({
         onTouchMove={markGesture}
         onWheel={markGesture}
         className="duel-scroll"
-        id="duel-sorteig"
-        aria-labelledby="duel-sorteig-title"
+        id="duel-rivals"
+        aria-labelledby="duel-rivals-title"
       >
         <div ref={panel} className="rec-scene duel-chapter duel-friends">
           <div className="rec-sheet">
-            <div className="rec-cap">18 de desembre · El sorteig</div>
-            <h2 id="duel-sorteig-title">En David M passa al costat fosc.</h2>
+            <div className="rec-cap">18 de desembre · Ara, rivals</div>
+            <h2 id="duel-rivals-title">En David M passa al costat fosc.</h2>
             <div
               className="duel-stage"
               aria-label="David M i Nacho, de companys a rivals"

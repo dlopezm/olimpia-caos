@@ -660,11 +660,11 @@ export default function YearRecap() {
         )}
         <Scene className="rec-shirts">
           {editorial && <TouchlineArt shot="shirt" />}
-          <div className="rec-cap">El sorteig de cada setmana</div>
+          <div className="rec-cap">Clars i Foscos · {year}</div>
           <h2>Quina samarreta ha guanyat més?</h2>
           <p>
-            Els equips se sortegen cada setmana. Aquí comptem les victòries de
-            cada color.
+            Els jugadors canvien d’equip al llarg de l’any. Les victòries, aquí,
+            les comptem per samarreta.
           </p>
           {editorial ? (
             <ShirtRecord
