@@ -5,9 +5,8 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Link,
   useLocation,
@@ -18,27 +17,23 @@ import { motion, useReducedMotion } from "motion/react";
 import { useData } from "../../stores/DataStore";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
-import {
-  headlines2026,
-  splitMatchIds,
-  marcStreakMatches,
-} from "./stories-2026";
-import { RatingHistory, WinRate } from "./PlayerNumbers";
+import { splitMatchIds, marcStreakMatches } from "./stories-2026";
 import { LineupPitch } from "./LineupPitch";
 import { ChapterMenu } from "./ChapterMenu";
-import { ShareSticker } from "./ShareSticker";
 import { StreakFeature } from "./StreakFeature";
 import { HolidayChapter } from "./HolidayChapter";
 import { WeatherChapter } from "./WeatherChapter";
 import { WinReplay } from "./WinReplay";
-import { StoryEvidence } from "./StoryEvidence";
 import { LongPitch } from "./LongPitch";
 import { MatchComic } from "./MatchComic";
-import { portraitTone } from "./match-print";
 import { ShirtRecord } from "./ShirtRecord";
 import { GoalNet } from "./GoalNet";
 import { CoverScoreboard, ImpactLines, MatchBall } from "./OpeningShot";
 import { TouchlineArt } from "./TouchlineArt";
+import { Scene } from "./Scene";
+import { LeagueChapter } from "./LeagueChapter";
+import { PersonalRecap } from "./PersonalRecap";
+import { formatDate, seasonStandings } from "./seasonStats";
 import "./recap.css";
 import "./manga.css";
 import "./portrait-ink.css";
@@ -51,12 +46,6 @@ const months = Array.from({ length: 12 }, (_, i) =>
     Date.UTC(2020, i, 1),
   ),
 );
-const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString("ca", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
 const members = (m: MatchResult) =>
   [...m.localTeam, ...m.awayTeam].filter(Boolean);
 const hasScore = (m: MatchResult) =>
@@ -64,63 +53,6 @@ const hasScore = (m: MatchResult) =>
   m.awayScore != null &&
   !(m.localScore === 1 && m.awayScore === 0) &&
   !(m.localScore === 0 && m.awayScore === 1);
-
-function seasonStandings(games: MatchResult[]) {
-  const people = new Map<
-    string,
-    { id: string; name: string; played: number; wins: number; draws: number }
-  >();
-  const pairs = new Map<
-    string,
-    { ids: string[]; names: string[]; played: number; wins: number }
-  >();
-  for (const game of games) {
-    for (const [result, team] of [
-      ["white", game.localTeam],
-      ["dark", game.awayTeam],
-    ] as const) {
-      const lineup = team.filter((p) => p && !p.isGuest);
-      const win = Number(game.result === result);
-      lineup.forEach((p, i) => {
-        const stats = people.get(p._id) ?? {
-          id: p._id,
-          name: p.name,
-          played: 0,
-          wins: 0,
-          draws: 0,
-        };
-        stats.played++;
-        stats.wins += win;
-        if (game.result === "draw") stats.draws++;
-        people.set(p._id, stats);
-        for (const q of lineup.slice(i + 1)) {
-          const key = JSON.stringify([p._id, q._id].sort());
-          const pair = pairs.get(key) ?? {
-            ids: [p._id, q._id],
-            names: [p.name, q.name].sort(),
-            played: 0,
-            wins: 0,
-          };
-          pair.played++;
-          pair.wins += win;
-          pairs.set(key, pair);
-        }
-      });
-    }
-  }
-  const byAttendance = [...people.values()].sort((a, b) => b.played - a.played);
-  return {
-    table: [...people.values()]
-      .map((p) => ({ ...p, points: 3 * p.wins + p.draws }))
-      .sort(
-        (a, b) => b.points - a.points || a.name.localeCompare(b.name, "ca"),
-      ),
-    regulars: byAttendance.filter((p) => p.played === byAttendance[0].played),
-    pairs: [...pairs.values()]
-      .filter((p) => p.wins > 0)
-      .sort((a, b) => b.wins - a.wins),
-  };
-}
 
 // Each child is one story. Group its slides together so internal reveals
 // (including the two record matches and the three duel slides) stay uninterrupted.
@@ -143,35 +75,6 @@ function RecapChapters({
         ))}
       </div>
     </>
-  );
-}
-
-function Scene({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.section
-      className={"rec-scene " + className}
-      initial={false}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.45 }}
-    >
-      <motion.div
-        className="rec-sheet"
-        initial={reduced ? false : { y: 24 }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.55 }}
-      >
-        {children}
-      </motion.div>
-    </motion.section>
   );
 }
 
@@ -201,7 +104,6 @@ export default function YearRecap() {
     return players.filter((p) => !p.isGuest && ids.has(p._id));
   }, [games, players]);
   const rosterById = new Map(players.map((p) => [p._id, p]));
-  const [expandedTable, setExpandedTable] = useState(false);
   const { regulars, pairs, table } = useMemo(
     () => seasonStandings(games),
     [games],
@@ -218,7 +120,7 @@ export default function YearRecap() {
     topPairs.find(
       (pair) => pair.names.includes("Pau") && pair.names.includes("Uri"),
     );
-  const headline = editorial && player ? headlines2026[player._id] : undefined;
+  const standing = player && table.find((row) => row.id === player._id);
   const streakPlayer = editorial
     ? roster.find((p) => p.name === "Marc M")
     : undefined;
@@ -232,32 +134,6 @@ export default function YearRecap() {
   const doubleRecord = editorial && highlights.length === 2 && record === 27;
   const counts = months.map(
     (_, i) => games.filter((m) => Number(m.date.slice(5, 7)) === i + 1).length,
-  );
-  const own = player
-    ? games.filter((m) => members(m).some((p) => p._id === player._id))
-    : [];
-  const partners = new Map<string, { name: string; count: number }>();
-  const form = own.map((m) => {
-    const light = m.localTeam.some((p) => p?._id === player?._id);
-    for (const p of light ? m.localTeam : m.awayTeam) {
-      if (!p || p.isGuest || p._id === player?._id) continue;
-      partners.set(p._id, {
-        name: p.name,
-        count: (partners.get(p._id)?.count ?? 0) + 1,
-      });
-    }
-    return m.result === "draw"
-      ? "E"
-      : (m.result === "white") === light
-        ? "V"
-        : "D";
-  });
-  const mostTogether = Math.max(
-    0,
-    ...Array.from(partners.values(), (p) => p.count),
-  );
-  const topPartners = Array.from(partners.values()).filter(
-    (p) => p.count === mostTogether,
   );
   const total = (result: MatchResult["result"]) =>
     games.filter((m) => m.result === result).length;
@@ -591,107 +467,12 @@ export default function YearRecap() {
           <MatchComic games={splitGames} players={rosterById} />
         )}
         {editorial && (
-          <Scene className="league-spread">
-            <div className="rec-cap" id="lliga-individual">
-              La lliga individual
-            </div>
-            <h2>Classificació per punts.</h2>
-            <ul className="league-scoring" aria-label="Punts per resultat">
-              <li>
-                Victòria <b>3</b>
-              </li>
-              <li>
-                Empat <b>1</b>
-              </li>
-              <li>
-                Derrota <b>0</b>
-              </li>
-            </ul>
-            <div className="rec-league-scroll">
-              <table
-                className="rec-league"
-                aria-label={"Classificació individual del " + year}
-              >
-                <thead>
-                  <tr>
-                    {[
-                      ["#", "Posició"],
-                      ["Jugador", "Jugador"],
-                      ["PJ", "Partits jugats"],
-                      ["V", "Victòries"],
-                      ["E", "Empats"],
-                      ["D", "Derrotes"],
-                      ["Pts", "Punts"],
-                      ["Pts/PJ", "Punts per partit"],
-                    ].map(([label, title]) => (
-                      <th
-                        key={label}
-                        scope="col"
-                        aria-label={title}
-                        title={title}
-                      >
-                        {label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {table
-                    .filter(
-                      (p) =>
-                        expandedTable || p.points >= (table[4]?.points ?? 0),
-                    )
-                    .map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          {table.findIndex((row) => row.points === p.points) +
-                            1}
-                        </td>
-                        <th scope="row">
-                          {eligibleIds.has(p.id) ? (
-                            <button onClick={() => selectPlayer(p.id)}>
-                              {p.name}
-                            </button>
-                          ) : (
-                            <Link
-                              to={"/jugador/" + p.id}
-                              aria-label={"Fitxa individual · " + p.name}
-                            >
-                              {p.name}
-                            </Link>
-                          )}
-                        </th>
-                        <td>{p.played}</td>
-                        <td>{p.wins}</td>
-                        <td>{p.draws}</td>
-                        <td>{p.played - p.wins - p.draws}</td>
-                        <td>
-                          <strong>{p.points}</strong>
-                        </td>
-                        <td>
-                          {(p.points / p.played).toLocaleString("ca", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-            {table.some((p) => p.points < (table[4]?.points ?? 0)) && (
-              <button
-                className="rec-league-toggle"
-                type="button"
-                aria-expanded={expandedTable}
-                onClick={() => setExpandedTable(!expandedTable)}
-              >
-                {expandedTable
-                  ? "Mostra els primers llocs"
-                  : "Veure la classificació completa (" + table.length + ")"}
-              </button>
-            )}
-          </Scene>
+          <LeagueChapter
+            year={year}
+            table={table}
+            eligibleIds={eligibleIds}
+            selectPlayer={selectPlayer}
+          />
         )}
         <Scene className="rec-shirts">
           {editorial && <TouchlineArt shot="shirt" />}
@@ -750,132 +531,17 @@ export default function YearRecap() {
             ))}
           </div>
         </Scene>
-        {player && (
-          <div key={player._id}>
-            <section
-              className="rec-person"
-              style={
-                {
-                  "--portrait-tone": portraitTone(player._id),
-                } as CSSProperties
-              }
-              tabIndex={-1}
-              ref={personal}
-              key={player._id}
-              aria-label={"El teu any, " + player.name}
-            >
-              <div className="rec-sheet">
-                <div className="personal-splash">
-                  {editorial && <ImpactLines />}
-                  <div className="cover-face">
-                    <PlayerAvatar player={player} size={120} />
-                  </div>
-                  <div className="rec-cap">
-                    {year} · {own.length} partits
-                  </div>
-                  <h2>
-                    El teu any,
-                    <br />
-                    {player.name}.
-                  </h2>
-                </div>
-                {headline && (
-                  <div className="rec-headline">
-                    <h3>{headline.title}</h3>
-                    <p>{headline.detail}</p>
-                  </div>
-                )}
-                <p>
-                  {form.filter((v) => v === "V").length} victòries ·{" "}
-                  {form.filter((v) => v === "E").length} empats ·{" "}
-                  {form.filter((v) => v === "D").length} derrotes
-                </p>
-                {editorial && (
-                  <StoryEvidence
-                    key={player._id}
-                    player={player}
-                    own={own}
-                    players={rosterById}
-                  />
-                )}
-                <ShareSticker
-                  year={year ?? ""}
-                  player={player}
-                  title={headline?.title ?? "El teu any al camp."}
-                  summary={
-                    own.length +
-                    " partits · " +
-                    form.filter((v) => v === "V").length +
-                    " victòries"
-                  }
-                />
-              </div>
-            </section>
-            <Scene className="rec-analytics">
-              {editorial && <TouchlineArt shot="strike" />}
-              <WinRate form={form} illustrated={editorial} />
-            </Scene>
-            <Scene className="rec-skill-chapter">
-              <RatingHistory player={player} own={own} matches={matches} />
-            </Scene>
-            <Scene className="form-spread">
-              <div className="rec-cap">
-                {player.name} · {year}
-              </div>
-              <h2>Partit a partit.</h2>
-              <p>
-                <strong>
-                  {table.find((p) => p.id === player._id)?.points} punts
-                </strong>{" "}
-                a la lliga individual · {own.length} de {games.length} partits
-                jugats.
-              </p>
-              <div className="rec-form">
-                {own.map((m, i) => (
-                  <Link
-                    key={m._id}
-                    data-result={form[i]}
-                    to={"/partit/" + m._id}
-                    aria-label={
-                      formatDate(m.date) +
-                      " · " +
-                      { V: "victòria", E: "empat", D: "derrota" }[form[i]]
-                    }
-                  >
-                    {editorial && (
-                      <small>
-                        {m.date.slice(8, 10)}/{m.date.slice(5, 7)}
-                      </small>
-                    )}
-                    {form[i]}
-                  </Link>
-                ))}
-              </div>
-              <small>
-                Del primer a l’últim partit · V victòria, E empat, D derrota
-              </small>
-              {mostTogether > 0 && (
-                <>
-                  <h3>Amb qui has jugat més?</h3>
-                  <p>
-                    <strong>{topPartners.map((p) => p.name).join(", ")}</strong>{" "}
-                    · {mostTogether} {mostTogether === 1 ? "partit" : "partits"}{" "}
-                    al mateix equip
-                    {topPartners.length > 1 ? " amb cadascun" : ""}.
-                  </p>
-                </>
-              )}
-              <Link
-                className="rec-match-link rec-profile-link"
-                to={"/jugador/" + player._id}
-              >
-                Fitxa completa · {player.name} →
-              </Link>
-              <a href="#tria-jugador" className="rec-match-link">
-                Tria un altre jugador ↑
-              </a>
-            </Scene>
-          </div>
+        {player && standing && (
+          <PersonalRecap
+            key={player._id}
+            player={player}
+            year={year ?? ""}
+            games={games}
+            matches={matches}
+            rosterById={rosterById}
+            standing={standing}
+            coverRef={personal}
+          />
         )}
       </RecapChapters>
     </main>
