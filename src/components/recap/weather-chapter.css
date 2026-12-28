@@ -223,3 +223,67 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.manga-recap .rain-chapter {
+  background:
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 15px,
+      #31567412 16px 17px,
+      transparent 18px 30px
+    ),
+    linear-gradient(160deg, #f3f5ec, #c0d8de);
+}
+.rain-chapter .rain-reply {
+  display: table;
+  margin: 0 0 1em;
+  padding: 0.2em 0.55em;
+  border: 2px solid var(--ink);
+  background: #fffaf0;
+  box-shadow: 3px 3px var(--ink);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.rain-dates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 38rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  list-style: none;
+  background: var(--ink);
+  gap: 2px;
+}
+.rain-dates li {
+  padding: 0.65em 0.2em;
+  background: #e6f4f4;
+  text-align: center;
+}
+.rain-dates strong {
+  display: block;
+  color: #23536a;
+}
+@media (max-width: 420px) {
+  .rain-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rain-score {
+  display: flex;
+  gap: clamp(2rem, 8vw, 6rem);
+  margin: 1rem 0;
+}
+.rain-score > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.rain-score dt {
+  font-weight: 750;
+}
+.rain-score dd {
+  margin: 0;
+  color: #23536a;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 900;
+  line-height: 1;
+}

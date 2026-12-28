@@ -3,7 +3,7 @@ import type { MatchResult } from "../../types/match";
 
 export const seasonFinal2026 = false;
 
-// Editorial copy through 18 December. Keys are stable Sanity player IDs.
+// Editorial copy through 23 December. Keys are stable Sanity player IDs.
 export const headlines2026: Record<string, { title: string; detail: string }> =
   {
     // Albert
@@ -16,7 +16,7 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
       title: "No et vas perdre cap partit decidit per un gol.",
       detail:
-        "Dels 46 partits de l’any, vuit es van decidir per la mínima. Hi eres en tots vuit: quatre victòries i quatre derrotes.",
+        "Dels 47 partits de l’any, vuit es van decidir per la mínima. Hi eres en tots vuit: quatre victòries i quatre derrotes.",
     },
     // Capi
     "25f2d0f7-87c5-4cb1-b625-54e550732bcd": {
@@ -44,13 +44,13 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // David M
     "e6b900b3-2b39-44a9-b223-22f67e862029": {
-      title: "Has jugat 44 dels 46 partits.",
+      title: "Has jugat 45 dels 47 partits.",
       detail:
         "Vas ser al camp en cadascun dels primers 22, del 2 de gener al 29 de maig.",
     },
     // David Roger
     "d6cdf558-2370-47c3-a7f8-fd4ff49e0f26": {
-      title: "Vas guanyar dos partits amb els mateixos tres companys.",
+      title: "Les dues primeres victòries, amb els mateixos tres companys.",
       detail:
         "L’Albert, en David M i l’Andreu eren amb tu tant al 13–8 del setembre com al 8–7 del desembre.",
     },
@@ -108,13 +108,13 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     "27d030d0-4488-4f6b-893e-88c5e36560e1": {
       title: "La primera victòria, un 18–9.",
       detail:
-        "Va ser el 6 d’agost. En les altres tres victòries, en Nacho sempre va jugar al teu costat.",
+        "Va ser el 6 d’agost. En tres de les altres quatre victòries, en Nacho va jugar al teu costat.",
     },
     // Pau
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
       title: "Líder en victòries i en diferència de gols.",
       detail:
-        "Has guanyat 24 partits. Amb tu al camp, els teus equips han marcat 364 gols i n’han rebut 311: +53, el millor balanç de la plantilla.",
+        "Has guanyat 24 partits. Amb tu al camp, els teus equips han marcat 369 gols i n’han rebut 320: +49, el millor balanç de la plantilla.",
     },
     // Roger V
     "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
@@ -127,6 +127,11 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
       title:
         "Amb en Pau vas guanyar 10 de 12 partits; en els altres 12, en vas guanyar 3.",
       detail: "En total, tretze victòries en vint-i-quatre aparicions.",
+    },
+    // Sergio Roger
+    "41ee7cf9-13f5-405b-b16f-f027f9072df5": {
+      title: "Tres partits, tres mesos diferents.",
+      detail: "Un al febrer, un al març i un al desembre.",
     },
     // Uri
     "810ce6bc-b789-4a7c-b3ed-c82be570a39c": {

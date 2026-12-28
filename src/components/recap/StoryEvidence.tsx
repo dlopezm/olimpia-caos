@@ -256,7 +256,7 @@ export function StoryEvidence({
   }
   if (player.name === "David Roger") {
     games = own.filter((m) => result(m, player._id) === "V");
-    label = "Les dues victòries";
+    label = "Les tres victòries";
   }
   if (player.name === "Dídac") {
     games = own.slice(-4);

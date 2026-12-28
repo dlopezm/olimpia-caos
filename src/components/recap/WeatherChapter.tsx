@@ -4,6 +4,7 @@ import type { Player } from "../../data/players";
 import type { MatchResult } from "../../types/match";
 import { PlayerAvatar } from "../shared/PlayerAvatar";
 import { weather2026 } from "./weather-2026";
+import { Scene } from "./Scene";
 import "./weather-chapter.css";
 
 type Fixture = { match: MatchResult; temp: number };
@@ -237,5 +238,47 @@ export function WeatherChapter({
         </div>
       </dialog>
     </>
+  );
+}
+
+// Published 2026 fixtures and AROME rainfall at CEM Bogatell, noon–17:00 local.
+const rainyFridays = [
+  ["13 feb.", "10,5"],
+  ["6 març", "4,2"],
+  ["21 ag.", "11,2"],
+  ["2 oct.", "3,3"],
+] as const;
+
+export function RainChapter() {
+  return (
+    <Scene className="rain-chapter">
+      <h2>Si plou, quedem?</h2>
+      <p className="rain-reply">No pas, no pas</p>
+      <p>
+        Divendres amb almenys 1 mm de pluja al Bogatell entre les 12 i les 17 h
+      </p>
+      <dl className="rain-score">
+        <div>
+          <dt>Sense partit</dt>
+          <dd>{rainyFridays.length}</dd>
+        </div>
+        <div>
+          <dt>Amb partit</dt>
+          <dd>0</dd>
+        </div>
+      </dl>
+      <ul className="rain-dates" aria-label="Pluja acumulada de 12 a 17 h">
+        {rainyFridays.map(([day, amount]) => (
+          <li key={day}>
+            <span>{day}</span>
+            <strong>{amount} mm</strong>
+          </li>
+        ))}
+      </ul>
+      <p>
+        En total, hi va haver 12 divendres sense partit. Només vam jugar sota la
+        pluja el 9 de gener: 0,1 mm entre les 17 i les 18 h.
+      </p>
+    </Scene>
   );
 }

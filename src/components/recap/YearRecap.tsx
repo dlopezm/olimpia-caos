@@ -22,7 +22,7 @@ import { LineupPitch } from "./LineupPitch";
 import { ChapterMenu } from "./ChapterMenu";
 import { StreakFeature } from "./StreakFeature";
 import { HolidayChapter } from "./HolidayChapter";
-import { WeatherChapter } from "./WeatherChapter";
+import { RainChapter, WeatherChapter } from "./WeatherChapter";
 import { WinReplay } from "./WinReplay";
 import { LongPitch } from "./LongPitch";
 import { MatchComic } from "./MatchComic";
@@ -458,9 +458,12 @@ export default function YearRecap() {
           />
         )}
         {editorial && (
-          <Scene className="weather-chapter">
-            <WeatherChapter games={games} roster={roster} />
-          </Scene>
+          <>
+            <Scene className="weather-chapter">
+              <WeatherChapter games={games} roster={roster} />
+            </Scene>
+            <RainChapter />
+          </>
         )}
         {editorial && <HolidayChapter games={games} roster={roster} />}
         {splitGames.length === 5 && (

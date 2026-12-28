@@ -1,6 +1,6 @@
 {
-  "matches": 46,
-  "signature": "872dcc8af20fad1c91b41053b8ae8ce0ca5a908ed223a793a5e098539fc1e132",
+  "matches": 47,
+  "signature": "832062d1530498db9f1b1f61a3d99df1eaa5733546660e49101cb3c75ff3870c",
   "players": {
     "0555cbe0-50b4-434c-8c0c-a5046724189b": {
       "name": "Sergio",
@@ -28,19 +28,19 @@
     },
     "27d030d0-4488-4f6b-893e-88c5e36560e1": {
       "name": "NilV",
-      "played": 13,
-      "wins": 4,
+      "played": 14,
+      "wins": 5,
       "draws": 1
     },
     "371a9e18-b9bb-4989-bb15-fd9cc3e6f9b3": {
       "name": "Marc M",
-      "played": 40,
-      "wins": 14,
+      "played": 41,
+      "wins": 15,
       "draws": 3
     },
     "41ee7cf9-13f5-405b-b16f-f027f9072df5": {
       "name": "Sergio Roger",
-      "played": 2,
+      "played": 3,
       "wins": 0,
       "draws": 0
     },
@@ -112,25 +112,25 @@
     },
     "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
       "name": "Andreu",
-      "played": 42,
+      "played": 43,
       "wins": 17,
       "draws": 3
     },
     "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
       "name": "Roger V",
-      "played": 33,
-      "wins": 14,
+      "played": 34,
+      "wins": 15,
       "draws": 3
     },
     "d6cdf558-2370-47c3-a7f8-fd4ff49e0f26": {
       "name": "David Roger",
-      "played": 3,
-      "wins": 2,
+      "played": 4,
+      "wins": 3,
       "draws": 0
     },
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
       "name": "Pau",
-      "played": 38,
+      "played": 39,
       "wins": 24,
       "draws": 3
     },
@@ -142,19 +142,19 @@
     },
     "e6b900b3-2b39-44a9-b223-22f67e862029": {
       "name": "David M",
-      "played": 44,
-      "wins": 22,
+      "played": 45,
+      "wins": 23,
       "draws": 3
     },
     "f922c76d-7ac1-4d3e-9c3f-055c89fc6451": {
       "name": "David DF",
-      "played": 6,
+      "played": 7,
       "wins": 3,
       "draws": 1
     },
     "fa246e82-5352-47fb-bdf3-d8795d0bf22e": {
       "name": "Albert",
-      "played": 33,
+      "played": 34,
       "wins": 18,
       "draws": 2
     }
