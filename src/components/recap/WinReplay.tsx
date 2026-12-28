@@ -137,6 +137,10 @@ export function WinReplay({
     };
   }, [frames.length]);
 
+  const titles = [
+    "Qui suma més victòries?",
+    ...frames.map((rows, i) => headline(rows, frames[i - 1] ?? [])),
+  ];
   const rows = frames[month] ?? [];
   return (
     <section
@@ -150,9 +154,11 @@ export function WinReplay({
         <div className="rec-sheet">
           <div className="rec-cap">Victòries individuals · 2026</div>
           <h2 className="race-headline">
-            {started
-              ? headline(rows, frames[month - 1] ?? [])
-              : "Qui sumarà més victòries?"}
+            {titles.map((title, i) => (
+              <span key={i} aria-hidden={i !== month + 1}>
+                {title}
+              </span>
+            ))}
           </h2>
           <div className="rec-replay">
             <div className="replay-date">

@@ -2,6 +2,7 @@ import {
   Children,
   Fragment,
   isValidElement,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -180,6 +181,73 @@ export default function YearRecap() {
     }
   }, [player]);
   const ready = !loading && !error && games.length > 0;
+  useEffect(() => {
+    const recap = document.querySelector(".manga-recap");
+    if (!ready || !recap) return;
+    const desktop = matchMedia("(hover: hover) and (pointer: fine)");
+    let timer = 0;
+    let direction = 0;
+
+    function settle() {
+      const down = direction > 0;
+      direction = 0;
+      if (
+        !desktop.matches ||
+        document.documentElement.classList.contains("duel-playing")
+      )
+        return;
+      const slides = recap?.querySelectorAll<HTMLElement>(
+        ".rec-cover, .rec-person, .rec-scene, .race-chapter, .holiday-chapter, .holiday-next, .duel-scroll",
+      );
+      if (!slides) return;
+      let previousBottom = -Infinity;
+      for (const slide of slides) {
+        if (
+          !slide.getClientRects().length ||
+          getComputedStyle(slide).scrollSnapAlign === "none"
+        )
+          continue;
+        const { top, bottom } = slide.getBoundingClientRect();
+        // Keep ordinary scrolling inside tall slides and scroll-driven chapters.
+        if (top <= 1 && bottom >= innerHeight - 1) return;
+        if (top > 1 && previousBottom < innerHeight - 1) {
+          const offset = down ? top : previousBottom - innerHeight;
+          if (Number.isFinite(offset)) {
+            window.scrollBy({
+              top: offset,
+              behavior: reduced ? "instant" : "smooth",
+            });
+          }
+          return;
+        }
+        previousBottom = bottom;
+      }
+    }
+    function schedule() {
+      if (!direction) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 120);
+    }
+    function onWheel(event: WheelEvent) {
+      if (
+        !desktop.matches ||
+        event.ctrlKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        !(event.target instanceof Element) ||
+        event.target.closest("dialog")
+      )
+        return;
+      direction = Math.sign(event.deltaY);
+      schedule();
+    }
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [ready, editorial, reduced]);
   useLayoutEffect(() => {
     // Direct chapter links arrive before the asynchronous match list mounts.
     if (!ready || !hash || player) return;

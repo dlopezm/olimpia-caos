@@ -411,11 +411,15 @@
 .race-months i[data-past="true"] {
   background: #943d2b;
 }
-@media (max-width: 700px) {
-  .manga-recap .race-headline {
-    min-height: 2lh;
-    align-content: end;
-  }
+.manga-recap .race-headline {
+  display: grid;
+}
+.race-headline > span {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+.race-headline > [aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .race-chapter {
@@ -423,6 +427,7 @@
   scroll-snap-align: start;
 }
 .manga-recap .race-chapter .race-spread {
+  align-content: start;
   position: sticky;
   top: min(0px, calc(100svh - var(--race-panel-height, 100svh)));
   scroll-snap-align: none;
