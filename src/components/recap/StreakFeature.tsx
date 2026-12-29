@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -178,6 +179,9 @@ export function StreakFeature({
                 aria-controls="ratxa-alineacio"
                 aria-description={"Victòria " + (i + 1) + ", " + game.date}
                 onClick={() => {
+                  track("recap_interaction", {
+                    action: "streak_step_selected",
+                  });
                   manualAt.current = scrollYProgress.get();
                   setStep(i);
                 }}

@@ -1,3 +1,4 @@
+import { track } from "../analytics";
 import React, {
   createContext,
   useContext,
@@ -79,6 +80,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         error: null,
       });
     } catch (error) {
+      track("app_data_load_failed");
       console.error("Error fetching data:", error);
       setState((prev) => ({
         ...prev,

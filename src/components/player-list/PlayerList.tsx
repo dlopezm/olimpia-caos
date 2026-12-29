@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useMemo, useState } from "react";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
@@ -279,6 +280,13 @@ export const PlayerList = () => {
       {isDesktop ? (
         <div className="player-grid-wrap">
           <DataGrid
+            onSortModelChange={(model) =>
+              track("table_sorted", {
+                table: "players",
+                field: model[0]?.field ?? "none",
+                direction: model[0]?.sort ?? "none",
+              })
+            }
             rows={players}
             columns={columns}
             getRowId={(row) => row._id}
@@ -303,7 +311,15 @@ export const PlayerList = () => {
                 role="tab"
                 className="oc-seg"
                 aria-selected={sortKey === option.key}
-                onClick={() => setSortKey(option.key)}
+                onClick={() => {
+                  if (option.key !== sortKey)
+                    track("table_sorted", {
+                      table: "players",
+                      field: option.key,
+                      direction: "desc",
+                    });
+                  setSortKey(option.key);
+                }}
               >
                 {option.label}
               </button>

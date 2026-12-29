@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import {
   Children,
   Fragment,
@@ -139,6 +140,7 @@ export default function YearRecap() {
   const total = (result: MatchResult["result"]) =>
     games.filter((m) => m.result === result).length;
   function selectPlayer(id: string, source?: HTMLElement | null) {
+    track("recap_player_selected");
     const show = () => {
       setParams({ jugador: id }, { preventScrollReset: true });
       if (player?._id === id) personal.current?.scrollIntoView();
@@ -181,6 +183,24 @@ export default function YearRecap() {
     }
   }, [player]);
   const ready = !loading && !error && games.length > 0;
+  useEffect(() => {
+    if (!ready || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          track("recap_chapter_reached", { chapter: entry.target.id });
+          observer.unobserve(entry.target);
+        }
+      }
+    });
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      ".rec-chapter-dialog a[href^='#']",
+    )) {
+      const chapter = document.getElementById(link.hash.slice(1));
+      if (chapter) observer.observe(chapter);
+    }
+    return () => observer.disconnect();
+  }, [ready, year]);
   useEffect(() => {
     const recap = document.querySelector(".manga-recap");
     if (!ready || !recap) return;

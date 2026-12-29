@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Scene } from "./Scene";
@@ -101,7 +102,10 @@ export function LeagueChapter({
           className="rec-league-toggle"
           type="button"
           aria-expanded={expandedTable}
-          onClick={() => setExpandedTable(!expandedTable)}
+          onClick={() => {
+            track("recap_interaction", { action: "standings_toggled" });
+            setExpandedTable(!expandedTable);
+          }}
         >
           {expandedTable
             ? "Mostra els primers llocs"

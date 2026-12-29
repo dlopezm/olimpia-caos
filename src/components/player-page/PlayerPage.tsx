@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useParams, useNavigate } from "react-router-dom";
 import { useData } from "../../stores/DataStore";
 import { TRUESKILL_CONSTANTS } from "../../constants";
@@ -402,6 +403,13 @@ export const PlayerPage = () => {
           <h2 className="panel-title">Estadístiques amb altres jugadors</h2>
           <div className="pair-stats-table">
             <DataGrid
+              onSortModelChange={(model) =>
+                track("table_sorted", {
+                  table: "pairs",
+                  field: model[0]?.field ?? "none",
+                  direction: model[0]?.sort ?? "none",
+                })
+              }
               rows={tableData}
               columns={columns}
               columnGroupingModel={columnGroupingModel}

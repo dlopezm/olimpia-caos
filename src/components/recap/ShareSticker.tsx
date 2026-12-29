@@ -201,7 +201,7 @@ export function ShareSticker({
         className="sticker-share"
         disabled={!file}
         onClick={() =>
-          file && shareRecapFile(file, "El meu cromo · Olimpia Caos")
+          file && shareRecapFile(file, "El meu cromo · Olimpia Caos", "sticker")
         }
       >
         Comparteix el teu cromo ↗

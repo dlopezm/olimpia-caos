@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useParams, useNavigate } from "react-router-dom";
 import { useData } from "../../stores/DataStore";
 import { Match, MatchResult } from "../../types/match";
@@ -104,6 +105,9 @@ export const MatchPage = () => {
     if (awayPlayerIds.length > 0) params.set("dark", awayPlayerIds.join(","));
 
     // Navigate to match planner with the players
+    track("historical_lineup_reused", {
+      player_count: localPlayerIds.length + awayPlayerIds.length,
+    });
     navigate(`/?${params.toString()}`);
   };
 

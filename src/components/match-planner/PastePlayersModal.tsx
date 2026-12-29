@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useState } from "react";
 import { Player } from "../../data/players";
 import {
@@ -28,6 +29,10 @@ export const PastePlayersModal = ({
 
     const parsedNames = parsePlayerList(pasteText);
     const matchingResult = matchPlayersByName(parsedNames, players);
+    track("roster_paste_processed", {
+      entered: parsedNames.length,
+      matched: matchingResult.matchedPlayers.length,
+    });
     logMatchingResults(matchingResult);
 
     // Return matched players to parent component

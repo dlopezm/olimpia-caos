@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import {
   FaShareNodes,
   FaClipboardCheck,
@@ -17,18 +18,35 @@ export const ShareButton = (props: ShareButtonProps) => {
     <div className="share-wrapper">
       <button
         type="button"
-        onClick={() => {
-          if (canShare) {
-            navigator.share({
-              title: "Partit!",
-              text: props.text,
-              url: window.location.href,
+        onClick={async () => {
+          const method = canShare ? "native" : "clipboard";
+          try {
+            if (canShare) {
+              await navigator.share({
+                title: "Partit!",
+                text: props.text,
+                url: window.location.href,
+              });
+            } else {
+              await navigator.clipboard.writeText(
+                props.text + "\n" + window.location.href,
+              );
+              setCopied(true);
+            }
+            track("share_result", {
+              content: "lineup",
+              method,
+              outcome: "completed",
             });
-          } else {
-            navigator.clipboard.writeText(
-              props.text + "\n" + window.location.href,
-            );
-            setCopied(true);
+          } catch (error) {
+            track("share_result", {
+              content: "lineup",
+              method,
+              outcome:
+                error instanceof Error && error.name === "AbortError"
+                  ? "cancelled"
+                  : "failed",
+            });
           }
         }}
         className="oc-btn"

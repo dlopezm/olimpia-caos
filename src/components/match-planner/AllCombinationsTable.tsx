@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useMemo, useState } from "react";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { FaClipboardCheck, FaRegClipboard } from "react-icons/fa6";
@@ -70,6 +71,10 @@ export const AllCombinationsTable = ({
     } else {
       newSelected.delete(index);
     }
+    track("combination_selection_changed", {
+      selected: checked,
+      selected_count: newSelected.size,
+    });
     setSelectedCombinations(newSelected);
   };
 
@@ -104,10 +109,24 @@ export const AllCombinationsTable = ({
     return selectedCombos.join("\n");
   };
 
-  const handleCopySelected = () => {
+  const handleCopySelected = async () => {
     const textToCopy = formatSelectedCombinations();
     if (textToCopy) {
-      navigator.clipboard.writeText(textToCopy);
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+      } catch {
+        track("share_result", {
+          content: "combinations",
+          method: "clipboard",
+          outcome: "failed",
+        });
+        return;
+      }
+      track("share_result", {
+        content: "combinations",
+        method: "clipboard",
+        outcome: "completed",
+      });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -299,6 +318,13 @@ export const AllCombinationsTable = ({
       {isDesktop ? (
         <div className="combinations-grid-wrap">
           <DataGrid
+            onSortModelChange={(model) =>
+              track("table_sorted", {
+                table: "combinations",
+                field: model[0]?.field ?? "none",
+                direction: model[0]?.sort ?? "none",
+              })
+            }
             rows={rows}
             columns={columns}
             initialState={{

@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
@@ -79,6 +80,9 @@ export function LineupPitch({
                       type="button"
                       aria-haspopup="dialog"
                       onClick={() => {
+                        track("recap_interaction", {
+                          action: "lineup_player_opened",
+                        });
                         setPicked({ id: p._id, name: p.name, light: i === 0 });
                         dialog.current?.showModal();
                       }}

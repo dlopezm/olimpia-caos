@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Player } from "../../data/players";
@@ -95,7 +96,7 @@ export function WeatherChapter({
               <>
                 L’Albert va calent:{" "}
                 <em>{Math.round((100 * wins) / hottest.length)}%</em> de
-                victòries a més de 30 °C
+                victòries a més de 30&nbsp;°C
               </>
             ) : (
               "Com us prova la calor?"
@@ -137,7 +138,10 @@ export function WeatherChapter({
         className="weather-open"
         type="button"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          track("recap_interaction", { action: "weather_table_opened" });
+          dialog.current?.showModal();
+        }}
       >
         Compara els {roster.length} jugadors ↗
       </button>
@@ -190,13 +194,16 @@ export function WeatherChapter({
                     >
                       <button
                         type="button"
-                        onClick={() =>
-                          setSort({
-                            band: i,
-                            descending:
-                              sort?.band === i ? !sort.descending : true,
-                          })
-                        }
+                        onClick={() => {
+                          const descending =
+                            sort?.band === i ? !sort.descending : true;
+                          track("table_sorted", {
+                            table: "weather",
+                            field: b.label,
+                            direction: descending ? "desc" : "asc",
+                          });
+                          setSort({ band: i, descending });
+                        }}
                       >
                         {b.label}{" "}
                         <span aria-hidden="true">

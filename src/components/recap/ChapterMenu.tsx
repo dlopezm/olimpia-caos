@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useRef } from "react";
 import { motion, useScroll } from "motion/react";
 export function ChapterMenu({ editorial }: { editorial: boolean }) {
@@ -24,7 +25,10 @@ export function ChapterMenu({ editorial }: { editorial: boolean }) {
         className="rec-chapter-trigger"
         aria-haspopup="dialog"
         aria-label="Obre l’índex de capítols"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          track("recap_interaction", { action: "chapter_menu_opened" });
+          dialog.current?.showModal();
+        }}
       >
         <motion.span
           className="rec-progress"
@@ -57,6 +61,7 @@ export function ChapterMenu({ editorial }: { editorial: boolean }) {
               key={id}
               href={"#" + id}
               onClick={() => {
+                track("recap_chapter_selected", { chapter: id });
                 dialog.current?.close();
                 const target = document.getElementById(id);
                 if (target) {

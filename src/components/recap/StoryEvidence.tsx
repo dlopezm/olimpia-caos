@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { marcStreakMatches } from "./stories-2026";
 import { StreakComic } from "./StreakComic";
 import { useMemo, useState } from "react";
@@ -70,7 +71,10 @@ function LineupHistory({
             type="button"
             key={m._id}
             aria-pressed={i === step}
-            onClick={() => setStep(i)}
+            onClick={() => {
+              track("recap_interaction", { action: "story_step_selected" });
+              setStep(i);
+            }}
           >
             {dateLabel(m)}
           </button>
@@ -144,7 +148,10 @@ export function StoryEvidence({
               type="button"
               key={i}
               aria-expanded={group === i}
-              onClick={() => setGroup(group === i ? null : i)}
+              onClick={() => {
+                track("recap_interaction", { action: "story_group_toggled" });
+                setGroup(group === i ? null : i);
+              }}
             >
               <b>
                 {i === 0 ? "Amb " : "Sense "}

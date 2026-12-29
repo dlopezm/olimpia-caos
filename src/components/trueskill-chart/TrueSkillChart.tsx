@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import React, { useMemo, useState } from "react";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
@@ -337,6 +338,11 @@ export const TrueSkillChart: React.FC = () => {
         },
         series: {
           connectNulls: false,
+          events: {
+            legendItemClick(this: Highcharts.Series) {
+              track("chart_series_toggled", { visible: !this.visible });
+            },
+          },
         },
       },
       series: series.map((s, index) => ({
@@ -421,7 +427,11 @@ export const TrueSkillChart: React.FC = () => {
             role="tab"
             className="oc-seg"
             aria-selected={selectedMetric === option.key}
-            onClick={() => setSelectedMetric(option.key)}
+            onClick={() => {
+              if (selectedMetric !== option.key)
+                track("chart_metric_changed", { metric: option.key });
+              setSelectedMetric(option.key);
+            }}
           >
             {option.label}
           </button>
@@ -432,7 +442,10 @@ export const TrueSkillChart: React.FC = () => {
         <input
           type="checkbox"
           checked={showLegend}
-          onChange={(e) => setShowLegend(e.target.checked)}
+          onChange={(e) => {
+            track("chart_legend_toggled", { visible: e.target.checked });
+            setShowLegend(e.target.checked);
+          }}
         />
         <span>Mostra la llegenda</span>
       </label>

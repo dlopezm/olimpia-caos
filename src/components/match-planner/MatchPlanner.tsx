@@ -1,3 +1,4 @@
+import { track } from "../../analytics";
 import { useState, useEffect, useMemo } from "react";
 import { Player } from "../../data/players";
 import {
@@ -95,6 +96,7 @@ export const MatchPlanner = () => {
     const allSelected = [...lightTeam, ...darkTeam];
 
     if (allSelected.length > 0) {
+      track("lineup_loaded_from_url", { player_count: allSelected.length });
       setSelectedPlayers(allSelected);
       setTeams(
         sortTeamsAndUpdateDifference(
@@ -114,6 +116,11 @@ export const MatchPlanner = () => {
   }, [teams]);
 
   const handlePlayerSelect = (player: Player) => {
+    const selected = !selectedPlayers.includes(player);
+    track("roster_selection_changed", {
+      selected,
+      player_count: selectedPlayers.length + (selected ? 1 : -1),
+    });
     setSelectedPlayers((prev) =>
       prev.includes(player)
         ? prev.filter((p) => p !== player)
@@ -124,6 +131,10 @@ export const MatchPlanner = () => {
   const onGenerateTeams = () => {
     const teams = generateTeams(selectedPlayers, calculateEnhancedAverage);
     setTeams(teams);
+    track("teams_generated", {
+      player_count: selectedPlayers.length,
+      source: "manual",
+    });
   };
 
   const onAnalyzeAllCombinations = () => {
@@ -131,6 +142,10 @@ export const MatchPlanner = () => {
       selectedPlayers,
       calculateEnhancedAverage,
     );
+    track("combinations_analyzed", {
+      player_count: selectedPlayers.length,
+      combination_count: combinations.length,
+    });
     setAllCombinations(combinations);
     setShowAllCombinations(true);
   };
@@ -145,6 +160,10 @@ export const MatchPlanner = () => {
         setTimeout(() => {
           const teams = generateTeams(matchedPlayers, calculateEnhancedAverage);
           setTeams(teams);
+          track("teams_generated", {
+            player_count: matchedPlayers.length,
+            source: "paste",
+          });
         }, 100); // Small delay to ensure state updates
       }
     }
@@ -154,6 +173,11 @@ export const MatchPlanner = () => {
     if (!teams) return;
     const playerIndex = teams.team1.indexOf(player);
     const playerIndex2 = teams.team2.indexOf(player);
+    if (playerIndex !== -1 || playerIndex2 !== -1) {
+      track("team_player_moved", {
+        destination: playerIndex !== -1 ? "dark" : "light",
+      });
+    }
     if (playerIndex !== -1) {
       setTeams((prev) => {
         if (!prev) return null;
@@ -236,7 +260,10 @@ export const MatchPlanner = () => {
 
       <div className="planner-actions">
         <button
-          onClick={() => setShowPasteModal(true)}
+          onClick={() => {
+            track("roster_paste_opened");
+            setShowPasteModal(true);
+          }}
           className="oc-btn ghost icon"
           title="Enganxa la llista de jugadors"
           aria-label="Enganxa la llista de jugadors"

@@ -189,7 +189,9 @@ export function StreakComic({
         type="button"
         className="sticker-share"
         disabled={!file}
-        onClick={() => file && shareRecapFile(file, "Nou victòries · Marc M")}
+        onClick={() =>
+          file && shareRecapFile(file, "Nou victòries · Marc M", "comic")
+        }
       >
         Comparteix les nou vinyetes ↗
       </button>
