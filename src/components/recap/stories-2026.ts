@@ -8,65 +8,63 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
   {
     // Albert
     "fa246e82-5352-47fb-bdf3-d8795d0bf22e": {
-      title: "Vas guanyar deu d’onze.",
+      title: "Quatre golejades. En totes quatre, eres al bàndol guanyador.",
       detail:
-        "Cinc victòries seguides, una derrota per 11–12 i cinc victòries més.",
+        "Vas guanyar tots quatre partits de l’any que es van decidir per cinc gols o més.",
     },
     // Andreu
     "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
-      title: "No et vas perdre cap partit decidit per un gol.",
+      title: "Amb en Capi, cinc partits i cinc victòries.",
       detail:
-        "Dels 47 partits de l’any, vuit es van decidir per la mínima. Hi eres en tots vuit: quatre victòries i quatre derrotes.",
+        "Sou la parella que més vegades va compartir equip sense cedir cap punt. Vau guanyar junts tant de clars com de foscos.",
     },
     // Capi
     "25f2d0f7-87c5-4cb1-b625-54e550732bcd": {
-      title: "Dues derrotes. Després, sis victòries seguides.",
-      detail: "D · D · V · V · V · V · V · V",
+      title: "2,25 punts per partit i sis victòries per acabar.",
+      detail:
+        "Amb 18 punts en vuit partits, comparteixes la millor mitjana amb en David Roger entre els qui n’han jugat almenys tres. En gols a favor per partit vas primer tot sol: 96 en vuit partits, 12 de mitjana.",
     },
     // Carlos
     "dd9eed33-a50b-45f3-8d84-a468141c0836": {
-      title: "La meitat de les teves victòries van arribar contra en Marcos.",
+      title: "Cada cop que vas guanyar, el teu equip va arribar als deu gols.",
       detail:
-        "Us vau trobar tres vegades com a rivals i les vas guanyar totes tres: 13–11 al gener, 12–9 al febrer i 10–7 al novembre.",
+        "En les teves sis victòries vau marcar 13, 12, 10, 11, 12 i 10 gols.",
     },
     // David Codony
     "5d2033ad-c9ef-4daa-a43b-a99f5ccf7396": {
-      title:
-        "Després de perdre el primer partit per un gol, en vas guanyar cinc de seguits.",
+      title: "Onze partits i cap empat. O guanyaves o perdies.",
       detail:
-        "Vas començar amb un 8–9 al febrer. Al 18 de desembre sumaves set victòries en onze partits.",
+        "Set victòries i quatre derrotes. Ningú més va jugar tants partits sense empatar-ne cap.",
     },
     // David DF
     "f922c76d-7ac1-4d3e-9c3f-055c89fc6451": {
-      title: "En Marc M era al teu costat en totes tres victòries.",
+      title: "Set partits. En David M, sempre a l’altre equip.",
       detail:
-        "El 12–11 del juliol en va ser la més ajustada. A l’altra banda, l’Albert encadenava cinc victòries i en David M, quatre.",
+        "Després de set duels, vau quedar ben igualats: tres victòries cadascun i un empat.",
     },
     // David M
     "e6b900b3-2b39-44a9-b223-22f67e862029": {
       title: "Has jugat 45 dels 47 partits.",
-      detail:
-        "Vas ser al camp en cadascun dels primers 22, del 2 de gener al 29 de maig.",
+      detail: "Eres al camp en 792 dels 831 gols de l’any.",
     },
     // David Roger
     "d6cdf558-2370-47c3-a7f8-fd4ff49e0f26": {
-      title: "Les dues primeres victòries, amb els mateixos tres companys.",
+      title: "Quatre partits, sempre de clar i sempre amb en David M.",
       detail:
-        "L’Albert, en David M i l’Andreu eren amb tu tant al 13–8 del setembre com al 8–7 del desembre.",
+        "En vau guanyar tres: el 13–8 del setembre, el 8–7 i el 9–5 del desembre.",
     },
     // Dídac
     "7674a63a-f79e-4aee-946a-3ff16afcceed": {
-      title:
-        "Tres de les teves quatre victòries han arribat en els últims quatre partits.",
+      title: "Dos dies que vas aturar una ratxa de vuit.",
       detail:
-        "Vas guanyar el 10–7 del novembre i, al desembre, el 5–3 i el 7–5.",
+        "El 7–7 d’abril va posar fi a vuit victòries seguides de l’Uri. Al desembre, el teu 7–5 va ser la primera derrota d’en Nacho després de vuit partits invicte.",
     },
     // Gerard
     "8dd92c87-bbdb-491b-869a-b3e4fb88172f": {
       title:
-        "Amb en Roger V vau passar de quatre derrotes seguides a guanyar tot el juliol.",
+        "Quan el partit es decidia per un gol, en guanyaves dos de cada tres.",
       detail:
-        "Vau perdre les primeres quatre vegades que vau compartir equip. Al juliol vau coincidir tres cops i els vau guanyar tots tres.",
+        "Quatre victòries en sis partits ajustats. En la resta, cinc en dinou.",
     },
     // Hector
     "aaa95cd2-3d68-48cc-b1ae-ba56c92fe75c": {
@@ -89,14 +87,15 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // Marc M
     "371a9e18-b9bb-4989-bb15-fd9cc3e6f9b3": {
-      title: "Nou victòries seguides amb nou alineacions diferents.",
+      title: "Vas viure les dues ratxes més llargues de l’any.",
       detail:
-        "Vas compartir equip amb 14 companys de la plantilla durant la ratxa. Cap d’ells va jugar els nou partits amb tu.",
+        "Nou victòries seguides de l’abril al juny i sis derrotes seguides entre el novembre i el desembre.",
     },
     // Marcos
     "55133309-7c3a-43cf-a2d8-3cade9ad7f45": {
-      title: "12 de les teves 15 victòries van ser amb l’Uri.",
-      detail: "Vau compartir samarreta 20 vegades i en vau guanyar 12.",
+      title: "Vint partits amb vint gols o més. Hi eres en tots vint.",
+      detail:
+        "Cada cop que clars i foscos van sumar almenys vint gols, tu eres al camp.",
     },
     // Nacho
     "1dbd1a1f-17f8-44cd-a671-34d0f0736024": {
@@ -106,15 +105,14 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // NilV
     "27d030d0-4488-4f6b-893e-88c5e36560e1": {
-      title: "La primera victòria, un 18–9.",
-      detail:
-        "Va ser el 6 d’agost. En tres de les altres quatre victòries, en Nacho va jugar al teu costat.",
+      title: "Quan guanyaves, guanyaves per tres gols o més.",
+      detail: "La primera victòria, un 18–9.",
     },
     // Pau
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
-      title: "Líder en victòries i en diferència de gols.",
+      title: "Ets l’únic que ha guanyat un partit cada mes de l’any.",
       detail:
-        "Has guanyat 24 partits. Amb tu al camp, els teus equips han marcat 369 gols i n’han rebut 320: +49, el millor balanç de la plantilla.",
+        "Líder en victòries i en diferència de gols: 24 partits guanyats i un balanç de +49.",
     },
     // Roger V
     "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
@@ -135,9 +133,9 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // Uri
     "810ce6bc-b789-4a7c-b3ed-c82be570a39c": {
-      title: "Amb en Pau vau encadenar onze partits sense perdre.",
+      title: "23 victòries. Totes en divendres.",
       detail:
-        "Les primeres onze vegades que vau compartir equip vau sumar deu victòries i un empat. La primera derrota junts va arribar el 8 de maig.",
+        "Vas jugar cinc partits fora de divendres. No en vas guanyar cap.",
     },
   };
 export const splitMatchIds = [

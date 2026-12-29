@@ -20,15 +20,7 @@ function side(m: MatchResult, id: string) {
     m.localTeam.some((p) => p?._id === id) ? m.localTeam : m.awayTeam
   ).filter(Boolean);
 }
-function MatchMarks({
-  matches,
-  id,
-  showLossScore,
-}: {
-  matches: MatchResult[];
-  id: string;
-  showLossScore: boolean;
-}) {
+function MatchMarks({ matches, id }: { matches: MatchResult[]; id: string }) {
   return (
     <div className="story-marks">
       {matches.map((m) => (
@@ -41,12 +33,7 @@ function MatchMarks({
           }
           to={"/partit/" + m._id}
         >
-          {showLossScore && result(m, id) === "D"
-            ? (m.localTeam.some((p) => p?._id === id)
-                ? [m.localScore, m.awayScore]
-                : [m.awayScore, m.localScore]
-              ).join("–")
-            : result(m, id)}
+          {result(m, id)}
         </Link>
       ))}
     </div>
@@ -112,14 +99,12 @@ function LineupHistory({
 }
 const partner: Record<string, string> = {
   Sergio: "Pau",
+  Andreu: "Capi",
   Isaac: "David M",
-  Marcos: "Uri",
-  "David DF": "Marc M",
-  Gerard: "Roger V",
   Lin: "Marc M",
-  NilV: "Nacho",
-  Uri: "Pau",
 };
+const rivals: Record<string, string> = { "David DF": "David M" };
+
 export function StoryEvidence({
   player,
   own,
@@ -131,7 +116,21 @@ export function StoryEvidence({
 }) {
   const [group, setGroup] = useState<number | null>(null);
   if (player.name === "Marc M")
-    return <LineupHistory own={own} player={player} players={players} />;
+    return (
+      <>
+        <LineupHistory own={own} player={player} players={players} />
+        <div className="story-evidence">
+          <b>Les sis derrotes seguides</b>
+          <MatchMarks
+            matches={own.filter(
+              (m) =>
+                m.date >= "2026-11-06" && m.date.slice(0, 10) <= "2026-12-18",
+            )}
+            id={player._id}
+          />
+        </div>
+      </>
+    );
   const mate = partner[player.name];
   if (mate) {
     const together = (m: MatchResult) =>
@@ -206,25 +205,22 @@ export function StoryEvidence({
   }
   let games = own;
   let label = "Els teus resultats";
-  if (player.name === "Albert") {
-    const run = own
-      .map((m) => result(m, player._id))
-      .join("")
-      .indexOf("VVVVVDVVVVV");
-    if (run >= 0) {
-      games = own.slice(run, run + 11);
-      label = "Els onze partits de la ratxa";
-    }
+  if (player.name === "Albert" || player.name === "Gerard") {
+    const big = player.name === "Albert";
+    games = own.filter((m) => {
+      if (m.localScore == null || m.awayScore == null) return false;
+      const margin = Math.abs(m.localScore - m.awayScore);
+      return big ? margin >= 5 : margin === 1;
+    });
+    label = big ? "Les quatre golejades" : "Partits decidits per un gol";
   }
-  if (player.name === "Andreu") {
-    games = own.filter(
-      (m) =>
-        m.localScore != null &&
-        m.awayScore != null &&
-        Math.abs(m.localScore - m.awayScore) === 1 &&
-        m.localScore + m.awayScore > 1,
-    );
-    label = "Partits decidits per un gol";
+  if (player.name === "Carlos" || player.name === "NilV") {
+    games = own.filter((m) => result(m, player._id) === "V");
+    label = "Les teves victòries";
+  }
+  if (player.name === "Marcos") {
+    games = own.filter((m) => (m.localScore ?? 0) + (m.awayScore ?? 0) >= 20);
+    label = "Els vint partits amb vint gols o més";
   }
   if (player.name === "Roger V") {
     games = own.filter((m) =>
@@ -232,44 +228,40 @@ export function StoryEvidence({
     );
     label = "Els dos 12–11";
   }
-  if (player.name === "Carlos") {
-    games = own.filter(
-      (m) =>
-        !side(m, player._id).some((p) => p.name === "Marcos") &&
-        [...m.localTeam, ...m.awayTeam].some((p) => p?.name === "Marcos"),
-    );
-    label = "Contra en Marcos";
-  }
   if (player.name === "Nacho") {
     games = own.filter(
       (m) => m.date >= "2026-10-16" && m.date.slice(0, 10) <= "2026-12-11",
     );
     label = "Vuit partits sense perdre";
   }
-  if (player.name === "David Codony") {
-    games = own.slice(0, 6);
-    label = "Del primer partit a la cinquena victòria";
+  if (player.name === "Dídac") {
+    games = own.filter((m) =>
+      ["2026-04-03", "2026-12-18"].includes(m.date.slice(0, 10)),
+    );
+    label = "Els dos finals de ratxa";
+  }
+  if (player.name === "Uri") {
+    games = own.filter((m) => result(m, player._id) === "V");
+    label = "Les 23 victòries en divendres";
+  }
+  const rival = rivals[player.name];
+  if (rival) {
+    games = own.filter((m) => {
+      const isLight = m.localTeam.some((p) => p?._id === player._id);
+      return (isLight ? m.awayTeam : m.localTeam).some(
+        (p) => p?.name === rival,
+      );
+    });
+    label = "Els duels amb " + rival;
   }
   if (player.name === "Hector") {
     games = [own[0], own[own.length - 1]];
     label = "Primer i últim partit";
   }
-  if (player.name === "David Roger") {
-    games = own.filter((m) => result(m, player._id) === "V");
-    label = "Les tres victòries";
-  }
-  if (player.name === "Dídac") {
-    games = own.slice(-4);
-    label = "Els últims quatre partits";
-  }
   return (
     <div className="story-evidence">
       <b>{label}</b>
-      <MatchMarks
-        matches={games}
-        id={player._id}
-        showLossScore={player.name === "Albert"}
-      />
+      <MatchMarks matches={games} id={player._id} />
     </div>
   );
 }
