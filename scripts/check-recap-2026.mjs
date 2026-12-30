@@ -78,7 +78,7 @@ try {
   const current = { matches: games.length, signature, players: summary };
   if (missingDates.size)
     console.error(
-      "Missing 17:00 weather for:",
+      "Missing kickoff weather for:",
       [...missingDates].sort().join(", "),
     );
   if (uncovered.length)

@@ -139,7 +139,11 @@ export function WinReplay({
 
   const titles = [
     "Qui suma més victòries?",
-    ...frames.map((rows, i) => headline(rows, frames[i - 1] ?? [])),
+    ...frames.map((rows, i) =>
+      seasonFinal2026 && i === frames.length - 1
+        ? "La 25a d’en Pau."
+        : headline(rows, frames[i - 1] ?? []),
+    ),
   ];
   const rows = frames[month] ?? [];
   return (

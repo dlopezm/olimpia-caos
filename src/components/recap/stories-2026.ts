@@ -1,16 +1,16 @@
 import type { AvatarExpression } from "../../utils/avatar-utils";
 import type { MatchResult } from "../../types/match";
 
-export const seasonFinal2026 = false;
+export const seasonFinal2026 = true;
 
-// Editorial copy through 23 December. Keys are stable Sanity player IDs.
+// Editorial copy through 30 December. Keys are stable Sanity player IDs.
 export const headlines2026: Record<string, { title: string; detail: string }> =
   {
     // Albert
     "fa246e82-5352-47fb-bdf3-d8795d0bf22e": {
-      title: "Quatre golejades. En totes quatre, eres al bàndol guanyador.",
+      title: "Cinc golejades. Cinc victòries.",
       detail:
-        "Vas guanyar tots quatre partits de l’any que es van decidir per cinc gols o més.",
+        "Tots cinc partits decidits per cinc gols o més van acabar amb tu a l’equip guanyador.",
     },
     // Andreu
     "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
@@ -20,9 +20,10 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // Capi
     "25f2d0f7-87c5-4cb1-b625-54e550732bcd": {
-      title: "2,25 punts per partit i sis victòries per acabar.",
+      title:
+        "Vas perdre els dos primers. Després en vas guanyar sis de seguits.",
       detail:
-        "Amb 18 punts en vuit partits, comparteixes la millor mitjana amb en David Roger entre els qui n’han jugat almenys tres. En gols a favor per partit vas primer tot sol: 96 en vuit partits, 12 de mitjana.",
+        "Amb tu al camp, el teu equip va marcar 104 gols en nou partits: 11,6 per partit, la millor mitjana entre els jugadors amb més de 2 partits.",
     },
     // Carlos
     "dd9eed33-a50b-45f3-8d84-a468141c0836": {
@@ -44,14 +45,14 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // David M
     "e6b900b3-2b39-44a9-b223-22f67e862029": {
-      title: "Has jugat 45 dels 47 partits.",
-      detail: "Eres al camp en 792 dels 831 gols de l’any.",
+      title: "Has jugat 46 dels 48 partits.",
+      detail: "Eres al camp en 816 dels 855 gols de l’any.",
     },
     // David Roger
     "d6cdf558-2370-47c3-a7f8-fd4ff49e0f26": {
-      title: "Quatre partits, sempre de clar i sempre amb en David M.",
+      title: "2,25 punts per partit. Ningú més hi arriba.",
       detail:
-        "En vau guanyar tres: el 13–8 del setembre, el 8–7 i el 9–5 del desembre.",
+        "En quatre partits vas sumar 9 punts i el teu equip va rebre 7,5 gols per partit: la millor mitjana en totes dues categories entre els jugadors amb més de 2 partits.",
     },
     // Dídac
     "7674a63a-f79e-4aee-946a-3ff16afcceed": {
@@ -64,7 +65,7 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
       title:
         "Quan el partit es decidia per un gol, en guanyaves dos de cada tres.",
       detail:
-        "Quatre victòries en sis partits ajustats. En la resta, cinc en dinou.",
+        "Quatre victòries en sis partits ajustats. En la resta, cinc en vint.",
     },
     // Hector
     "aaa95cd2-3d68-48cc-b1ae-ba56c92fe75c": {
@@ -93,9 +94,9 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // Marcos
     "55133309-7c3a-43cf-a2d8-3cade9ad7f45": {
-      title: "Vint partits amb vint gols o més. Hi eres en tots vint.",
+      title: "Només et vas perdre un partit amb vint gols o més: l’últim.",
       detail:
-        "Cada cop que clars i foscos van sumar almenys vint gols, tu eres al camp.",
+        "Havies jugat els primers vint. El 8–16 de l’últim dia va ser el vint-i-unè.",
     },
     // Nacho
     "1dbd1a1f-17f8-44cd-a671-34d0f0736024": {
@@ -112,7 +113,7 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
       title: "Ets l’únic que ha guanyat un partit cada mes de l’any.",
       detail:
-        "Líder en victòries i en diferència de gols: 24 partits guanyats i un balanç de +49.",
+        "Líder en victòries i en diferència de gols: 25 partits guanyats i un balanç de +57.",
     },
     // Roger V
     "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
@@ -122,20 +123,19 @@ export const headlines2026: Record<string, { title: string; detail: string }> =
     },
     // Sergio
     "0555cbe0-50b4-434c-8c0c-a5046724189b": {
-      title:
-        "Amb en Pau vas guanyar 10 de 12 partits; en els altres 12, en vas guanyar 3.",
-      detail: "En total, tretze victòries en vint-i-quatre aparicions.",
+      title: "Amb en Pau vas guanyar 10 de 12 partits; sense ell, 3 de 13.",
+      detail: "En total, tretze victòries en vint-i-cinc aparicions.",
     },
     // Sergio Roger
     "41ee7cf9-13f5-405b-b16f-f027f9072df5": {
-      title: "Tres partits, tres mesos diferents.",
-      detail: "Un al febrer, un al març i un al desembre.",
+      title: "La primera victòria, a l’últim partit.",
+      detail:
+        "Amb el 8–16 final vas deixar el teu balanç de gols exactament igualat: 38 a favor i 38 en contra.",
     },
     // Uri
     "810ce6bc-b789-4a7c-b3ed-c82be570a39c": {
       title: "23 victòries. Totes en divendres.",
-      detail:
-        "Vas jugar cinc partits fora de divendres. No en vas guanyar cap.",
+      detail: "Vas jugar sis partits fora de divendres. No en vas guanyar cap.",
     },
   };
 export const splitMatchIds = [

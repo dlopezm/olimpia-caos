@@ -1,5 +1,5 @@
 // Météo-France AROME archive, CEM Bogatell (41.39433, 2.20137).
-// Temperature at 17:00 Europe/Madrid; rainfall during the following hour.
+// Temperature at kickoff (17:00 Europe/Madrid, except 11:00 on 30 December); rainfall during the following hour.
 export const weather2026: Record<
   string,
   readonly [number, number] | undefined
@@ -50,4 +50,5 @@ export const weather2026: Record<
   "2026-12-11": [15.2, 0.0],
   "2026-12-18": [13.6, 0.0],
   "2026-12-23": [13.7, 0.0],
+  "2026-12-30": [13.7, 0.0],
 };

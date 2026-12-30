@@ -1,10 +1,10 @@
 {
-  "matches": 47,
-  "signature": "832062d1530498db9f1b1f61a3d99df1eaa5733546660e49101cb3c75ff3870c",
+  "matches": 48,
+  "signature": "621b4498f46c2d2f581c8aa86a9519d360b82663891ed6df315a501e12773167",
   "players": {
     "0555cbe0-50b4-434c-8c0c-a5046724189b": {
       "name": "Sergio",
-      "played": 24,
+      "played": 25,
       "wins": 13,
       "draws": 1
     },
@@ -22,7 +22,7 @@
     },
     "25f2d0f7-87c5-4cb1-b625-54e550732bcd": {
       "name": "Capi",
-      "played": 8,
+      "played": 9,
       "wins": 6,
       "draws": 0
     },
@@ -34,14 +34,14 @@
     },
     "371a9e18-b9bb-4989-bb15-fd9cc3e6f9b3": {
       "name": "Marc M",
-      "played": 41,
-      "wins": 15,
+      "played": 42,
+      "wins": 16,
       "draws": 3
     },
     "41ee7cf9-13f5-405b-b16f-f027f9072df5": {
       "name": "Sergio Roger",
-      "played": 3,
-      "wins": 0,
+      "played": 4,
+      "wins": 1,
       "draws": 0
     },
     "55133309-7c3a-43cf-a2d8-3cade9ad7f45": {
@@ -76,13 +76,13 @@
     },
     "810ce6bc-b789-4a7c-b3ed-c82be570a39c": {
       "name": "Uri",
-      "played": 42,
+      "played": 43,
       "wins": 23,
       "draws": 2
     },
     "8dd92c87-bbdb-491b-869a-b3e4fb88172f": {
       "name": "Gerard",
-      "played": 25,
+      "played": 26,
       "wins": 9,
       "draws": 1
     },
@@ -112,8 +112,8 @@
     },
     "c286fa00-00df-4abf-a1c3-5ddd161a150e": {
       "name": "Andreu",
-      "played": 43,
-      "wins": 17,
+      "played": 44,
+      "wins": 18,
       "draws": 3
     },
     "d3c06fe8-02ec-4208-9b67-ec33a6c153b7": {
@@ -130,8 +130,8 @@
     },
     "dd4873e3-c9f4-4ce4-bd4c-af6fc2982ad8": {
       "name": "Pau",
-      "played": 39,
-      "wins": 24,
+      "played": 40,
+      "wins": 25,
       "draws": 3
     },
     "dd9eed33-a50b-45f3-8d84-a468141c0836": {
@@ -142,7 +142,7 @@
     },
     "e6b900b3-2b39-44a9-b223-22f67e862029": {
       "name": "David M",
-      "played": 45,
+      "played": 46,
       "wins": 23,
       "draws": 3
     },
@@ -154,8 +154,8 @@
     },
     "fa246e82-5352-47fb-bdf3-d8795d0bf22e": {
       "name": "Albert",
-      "played": 34,
-      "wins": 18,
+      "played": 35,
+      "wins": 19,
       "draws": 2
     }
   }

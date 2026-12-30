@@ -219,7 +219,7 @@ export function StoryEvidence({
       const margin = Math.abs(m.localScore - m.awayScore);
       return big ? margin >= 5 : margin === 1;
     });
-    label = big ? "Les quatre golejades" : "Partits decidits per un gol";
+    label = big ? "Les cinc golejades" : "Partits decidits per un gol";
   }
   if (player.name === "Carlos" || player.name === "NilV") {
     games = own.filter((m) => result(m, player._id) === "V");
@@ -227,7 +227,7 @@ export function StoryEvidence({
   }
   if (player.name === "Marcos") {
     games = own.filter((m) => (m.localScore ?? 0) + (m.awayScore ?? 0) >= 20);
-    label = "Els vint partits amb vint gols o més";
+    label = "Els vint partits de vint gols o més que vas jugar";
   }
   if (player.name === "Roger V") {
     games = own.filter((m) =>

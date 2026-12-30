@@ -20,9 +20,10 @@ export function LeagueChapter({
   return (
     <Scene className="league-spread">
       <div className="rec-cap" id="lliga-individual">
-        La lliga individual
+        Classificació per punts
       </div>
-      <h2>Classificació per punts.</h2>
+      <h2>Campió olímpiac</h2>
+      <p>En Pau, amb 78 punts: 25 victòries i 3 empats.</p>
       <ul className="league-scoring" aria-label="Punts per resultat">
         <li>
           Victòria <b>3</b>
